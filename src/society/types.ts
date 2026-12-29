@@ -15,6 +15,7 @@ export type Issue = IssueInput & {
 export type Policy = {
   pressure: number
   sharing: number
+  checking: number
   mutation: number
   capacity: number
   resources: number

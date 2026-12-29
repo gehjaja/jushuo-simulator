@@ -1,0 +1,56 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createSociety } from '../src/society/engine.ts'
+import { launch, progress } from '../src/society/parallel.ts'
+import { sceneIds } from '../src/society/scenarios.ts'
+import { estimate, summarize, trial } from '../src/society/study.ts'
+
+const run = (seed: number, plan: 'institutions' | 'behavior' = 'institutions') =>
+  trial(progress(launch(createSociety({ seed }), 0, plan)))
+test('the paired study distinguishes a transient unanimous gap from its endpoint', () => {
+  const first = run(42)
+  assert.equal(first.lanes[0].ever, 1)
+  assert.equal(first.lanes[0].finalAll, 0)
+  assert.ok(first.lanes[0].gap > 0)
+  assert.equal(first.lanes[1].gap, 0)
+  const second = run(7)
+  const result = summarize([first, second])
+  assert.equal(result.n, 2)
+  assert.equal(result.lanes[0].difference.mean, 0)
+  assert.equal(result.lanes[0].ever, first.lanes[0].ever + second.lanes[0].ever)
+  assert.equal(
+    result.lanes[1].difference.mean,
+    estimate([first, second].map((r) => r.lanes[1].gap - r.lanes[0].gap)).mean,
+  )
+  assert.equal(result.lanes[1].lower, 2)
+  assert.equal(result.lanes[1].higher, 0)
+  assert.deepEqual(estimate([3]), { mean: 3, se: null, interval: null })
+  assert.equal(estimate([1, 2, 3]).mean, 2)
+  assert.equal(estimate([1, 2, 3]).se, 0.57735)
+  assert.equal(estimate([4, 4, 4]).se, 0)
+  assert.throws(() => estimate([]))
+})
+test('only finished worlds, paired seeds and comparable designs enter a study', () => {
+  const a = run(4)
+  assert.throws(() => trial(launch(createSociety())))
+  assert.throws(() => summarize([]))
+  assert.throws(() => summarize([a, a]))
+  assert.throws(() => summarize([a, run(3, 'behavior')]))
+  const other = run(6)
+  other.lanes.reverse()
+  assert.throws(() => summarize([a, other]))
+  const different = trial(progress(launch(createSociety({ seed: 7, population: 22 }))))
+  assert.throws(() => summarize([a, different]))
+})
+test('all scripted observations can be computed for all four synchronized branches', () => {
+  for (const scenario of sceneIds) {
+    const t = trial(progress(launch(createSociety({ scenario, seed: 0 }))))
+    const summary = summarize([t])
+    assert.ok(summary.metric)
+    assert.ok(t.lanes.every((l) => Number.isFinite(l.event) && l.gap <= 1 && l.gap >= 0))
+    assert.deepEqual(
+      summary.lanes.map((l) => l.id),
+      ['A', 'B', 'C', 'D'],
+    )
+  }
+})

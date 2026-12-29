@@ -21,7 +21,9 @@
     "verify:offline": "npm run build && node scripts/verify-offline.ts",
     "robustness": "node scripts/robustness.ts",
     "test:e2e": "npm run build && playwright test",
-    "model": "node scripts/with-model.ts"
+    "model": "node scripts/with-model.ts",
+    "society": "node scripts/society.ts",
+    "audit:society": "node scripts/audit-society.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

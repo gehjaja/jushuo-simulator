@@ -130,6 +130,7 @@ export function apply(world: Society, mode: Mode, input: Operation) {
     const labels = {
       pressure: '社会压力',
       sharing: '分享倾向',
+      checking: '自主查证倾向',
       mutation: '改写倾向',
       resources: '人均物资',
       capacity: '记忆容量',

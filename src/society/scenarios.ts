@@ -123,6 +123,7 @@ export const sceneIds = Object.keys(scenarios) as Scene[]
 export const defaults: Policy = {
   pressure: 0.82,
   sharing: 0.64,
+  checking: 0.055,
   mutation: 0.16,
   capacity: 10,
   resources: 1.25,
@@ -149,6 +150,7 @@ export function policy(patch: Partial<Policy>, base = defaults): Policy {
   return {
     pressure: inRange(p.pressure, 0, 1, false),
     sharing: inRange(p.sharing, 0, 1, false),
+    checking: inRange(p.checking, 0, 1, false),
     mutation: inRange(p.mutation, 0, 1, false),
     capacity: inRange(p.capacity, 1, 30),
     resources: inRange(p.resources, 0, 3, false),

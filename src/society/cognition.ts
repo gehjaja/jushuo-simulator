@@ -1,4 +1,4 @@
-import { randomStream, round, unit } from '../core/random.ts'
+import { localSeed, randomStream, round, unit } from '../core/random.ts'
 import { promptFor } from './scenarios.ts'
 import type { Citizen, Contact, Mind, Policy, Reading, Review, Signal, Speech } from './types.ts'
 
@@ -80,7 +80,7 @@ function copyMind(m: Mind): Mind {
 export function viewOf(person: Citizen, policy: Policy, tick: number, entropy: number) {
   const { id, mood, traits, neighborhood, interest } = person
   const { extraversion, skepticism, conformity, honesty, emotion, memory: recall } = traits
-  const { pressure, sharing, mutation, capacity, resources, countVoices } = policy
+  const { pressure, sharing, checking, mutation, capacity, resources, countVoices } = policy
   const contacts = person.contacts.map(
     ({ id, name, trust, initial, kind, allied, excluded, interest, affinity, prestige }) => ({
       id,
@@ -114,7 +114,7 @@ export function viewOf(person: Citizen, policy: Policy, tick: number, entropy: n
       interest: traits.interest,
       memory: recall,
     },
-    rules: { pressure, sharing, mutation, capacity, resources, countVoices },
+    rules: { pressure, sharing, checking, mutation, capacity, resources, countVoices },
     contacts,
     signals,
     memory: person.memory.map(copyReading),
@@ -312,7 +312,7 @@ function retell(m: Mind, b: Beliefs, letters: Reading[], roll: () => number): Sp
     .map((c) => c.id)
   if (!recipients.length) return null
   const chance = b.rules.sharing * (0.45 + 0.6 * t.extraversion + 0.2 * b.mood + (latest.signed ? 0.55 : 0))
-  if (roll() > chance) return null
+  if (roll() >= chance) return null
   const base = { topic: m.prompt.id, parent: latest.id, to: recipients, cite: latest.signed || roll() < 0.59 }
   if (!latest.signed && roll() < t.skepticism * 0.45)
     return {
@@ -383,10 +383,15 @@ export function decide(inbox: Reading[], beliefs: Beliefs) {
     if (speech) {
       speak.push(speech)
       mind.sent.push(speech.parent!)
-      if (speech.kind === 'challenge' && b.tick - mind.lastCheck >= 3 && roll() < 0.32) {
-        checks.push({ topic, message: speech.parent! })
-        mind.lastCheck = b.tick
-      }
+    }
+    // Checking is a private act. Use a dedicated stream so the decision is
+    // not coupled to the number of random draws used when composing a reply.
+    const verify = randomStream(localSeed(b.entropy, topic, 1, b.tick))
+    const unconfirmed = letters.findLast((r) => r.side !== 0 && !r.signed)
+    const curiosity = b.rules.checking * (0.5 + b.traits.skepticism)
+    if (!certified && unconfirmed && b.tick - mind.lastCheck >= 3 && verify() < curiosity) {
+      checks.push({ topic, message: unconfirmed.id })
+      mind.lastCheck = b.tick
     }
     return { ...mind, ...action }
   })

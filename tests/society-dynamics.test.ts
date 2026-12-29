@@ -125,3 +125,12 @@ test('without new usage a dialect is not forced to diverge by district label alo
   const { inbox, beliefs } = viewOf(me, w.rules, 1, 3)
   assert.equal(decide(inbox, beliefs).minds[0].term, me.minds[0].term)
 })
+test('switching off automatic sharing does not disable personal checks', () => {
+  const run = (checking: number) => advance(createSociety({ rules: { checking, sharing: 0 } }), 5)
+  const curious = run(1),
+    quiet = run(0)
+  assert.equal(quiet.messages.length, 1)
+  assert.ok(curious.messages.slice(1).length > 10)
+  assert.ok(curious.messages.slice(1).every((m) => m.kind === 'check'))
+  assert.ok(current(curious).doubtingAction < current(quiet).doubtingAction)
+})

@@ -9,7 +9,8 @@ import type { Operation, PlayerMove, Society } from '../src/society/types.ts'
 const god = { role: 'god' } as const
 const player = (world: Society, id: number, move: PlayerMove) =>
   apply(world, { role: 'resident', id }, { type: 'move', actor: id, move })
-const sample = () => createSociety({ population: 8, density: 1, seed: 19, rules: { sharing: 0 } })
+const sample = () =>
+  createSociety({ population: 8, density: 1, seed: 19, rules: { sharing: 0, checking: 0 } })
 test('same seed, immutable world and synchronous next-tick deliveries', () => {
   const before = sample()
   const orig = structuredClone(before)
