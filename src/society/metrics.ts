@@ -52,6 +52,7 @@ export function countFrame(w: Society, topic: number): Frame {
     leaders,
     alliances: edges.filter((c) => c.allied).length,
     excluded: edges.filter((c) => c.excluded).length,
+    groupExclusions: w.groups.reduce((total, g) => total + g.barred.length, 0),
     groups: w.groups.length,
     conflicts: edges.filter((c) => c.kind === '敌对').length,
     receipts: messages.reduce((s, m) => s + m.to.length, 0),

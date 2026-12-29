@@ -169,6 +169,7 @@ const deltaKeys = [
   'meanTrust',
   'alliances',
   'excluded',
+  'groupExclusions',
   'conflicts',
   'groups',
   'forgotten',
@@ -276,18 +277,18 @@ export function markdown(r: Report) {
     `命题为“${safe(r.claim)}”。行动统计选择“${safe(r.yes)}”的人数。`,
     `种子 ${r.config.seed}，${r.config.population} 人，第 ${r.fork} 步分支，统计到第 ${r.tick} 步。`,
     '',
-    '| 世界 | 相信 | 行动 | Δ 行动 | 不信却行动 | 误判多数 | 平均信任 | 敌对 | 排斥 | 组织 | 遗忘 |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    '| 世界 | 相信 | 行动 | Δ 行动 | 不信却行动 | 误判多数 | 平均信任 | 敌对 | 个人排斥 | 集体排斥 | 组织 | 遗忘 |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
   ]
   for (const row of r.rows) {
     const f = row.frame
     lines.push(
-      `| ${row.id} ${row.title} | ${f.affirm} | ${f.acting} | ${sign(row.delta.acting)} | ${f.doubtingAction} | ${f.wrongMajority} | ${pct(f.meanTrust)} | ${f.conflicts} | ${f.excluded} | ${f.groups} | ${f.forgotten} |`,
+      `| ${row.id} ${row.title} | ${f.affirm} | ${f.acting} | ${sign(row.delta.acting)} | ${f.doubtingAction} | ${f.wrongMajority} | ${pct(f.meanTrust)} | ${f.conflicts} | ${f.excluded} | ${f.groupExclusions} | ${f.groups} | ${f.forgotten} |`,
     )
   }
   lines.push(
     '',
-    '行动差值以 A 为基准。个人相信程度高于 50% 算相信，低于 50% 且听过消息又选择对应行动算不信却行动。关系按有向边计，遗忘按已处理但不在记忆中的消息份数计。',
+    '行动差值以 A 为基准。个人相信程度高于 50% 算相信，低于 50% 且听过消息又选择对应行动算不信却行动。个人关系按有向边计，集体排斥按组织与被限制居民的配对计，遗忘按已处理但不在记忆中的消息份数计。',
   )
   for (const row of r.rows) {
     const { id, title, changed, detail, first, firstAction, keyPeople, peak, peakCount, turn } = row

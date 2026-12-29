@@ -54,3 +54,14 @@ test('all scripted observations can be computed for all four synchronized branch
     )
   }
 })
+test('the study report interprets transience, constraints and exclusion counts from the supplied runs', async () => {
+  const { summaryText } = await import('../src/society/study-report.ts')
+  const sample = (scenario: 'party' | 'morning' | 'utopia') =>
+    summarize([trial(progress(launch(createSociety({ scenario, seed: 42 }), 0, 'script')))])
+  const md = summaryText({ seeds: [42], samples: [sample('morning'), sample('party'), sample('utopia')] })
+  assert.match(md, /早八.*1 组曾.*末步.*0 组/)
+  assert.match(md, /9 人.*直接.*成团/)
+  assert.match(md, /集体排斥/)
+  assert.match(md, /新增敌对/)
+  assert.doesNotMatch(md, /100 组|6800 个|undefined|NaN/)
+})

@@ -106,6 +106,7 @@ export function viewOf(person: Citizen, policy: Policy, tick: number, entropy: n
     tick,
     entropy,
     roster: [...person.roster],
+    barred: [...person.barred],
     penalties: [...person.penalties],
     traits: {
       extraversion,

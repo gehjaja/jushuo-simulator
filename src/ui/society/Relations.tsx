@@ -41,7 +41,7 @@ export function Relations({
         {[
           [Network, '居民组织', f.groups],
           [HeartHandshake, '结盟关系', f.alliances],
-          [UserMinus, '排斥关系', f.excluded],
+          [UserMinus, '个人排斥', f.excluded],
           [UsersRound, '敌对关系', f.conflicts],
           [HeartHandshake, '平均信任', pc(f.meanTrust, 1)],
         ].map(([icon, name, num]) => {
@@ -65,7 +65,9 @@ export function Relations({
                 <UsersRound size={19} />
                 居民组织
               </h2>
-              <small>共 {w.groups.length} 个</small>
+              <small>
+                {w.groups.length} 个组织 · {f.groupExclusions} 项集体排斥
+              </small>
             </div>
             {w.groups.map((g) => (
               <div className="sx-club" key={g.id}>
@@ -91,11 +93,15 @@ export function Relations({
                 <small>
                   <Crown size={15} /> 代表 {w.people[g.leader].name} · 主要兴趣为{g.interest}
                 </small>
+                {!!g.barred.length && (
+                  <small>暂停邀请 {g.barred.map((id) => w.people[id].name).join('、')}</small>
+                )}
               </div>
             ))}
             {w.groups.length === 0 && <Empty social>还没有至少三人相互推举成团</Empty>}
             <p className="sx-note">
               居民依据自己的信任与利益选择合作人。沿着相互推举的关系能连起三人，就会成立组织。
+              超过半数成员拒绝联系同一名外部居民时，组织下一步暂停邀请此人。每步重新计票，私人联系由各人决定。
             </p>
           </section>
           <section className="sx-card sx-pad sx-stack">

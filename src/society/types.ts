@@ -114,6 +114,7 @@ export type Citizen = {
   minds: Mind[]
   organization: number | null
   roster: number[]
+  barred: number[]
   delegate: number | null
   endorse: number[]
   penalties: number[]
@@ -151,6 +152,7 @@ export type Organization = {
   id: number
   name: string
   members: number[]
+  barred: number[]
   leader: number
   created: number
   interest: string
@@ -159,6 +161,8 @@ export type SocialKind =
   | '结盟'
   | '解盟'
   | '排斥'
+  | '集体排斥'
+  | '解除排斥'
   | '接纳'
   | '背叛'
   | '交友'
@@ -200,6 +204,7 @@ export type Frame = {
   leaders: { id: number; votes: number }[]
   alliances: number
   excluded: number
+  groupExclusions: number
   groups: number
   conflicts: number
   receipts: number

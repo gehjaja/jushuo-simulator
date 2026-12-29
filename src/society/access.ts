@@ -15,6 +15,7 @@ export function residentView(w: Society, id: number) {
         name: association.name,
         leader: w.people[association.leader].name,
         members: association.members.map((i) => w.people[i].name),
+        barred: association.barred.map((i) => w.people[i].name),
       }
     : null
   return {

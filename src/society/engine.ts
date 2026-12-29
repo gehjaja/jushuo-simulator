@@ -241,6 +241,7 @@ export function step(world: Society) {
     const group = groups.find((g) => g.members.includes(p.id))
     p.organization = group?.id ?? null
     p.roster = group ? [...group.members] : []
+    p.barred = group ? [...group.barred] : []
     p.signals = p.contacts
       .filter((c) => !c.excluded)
       .flatMap((c) =>

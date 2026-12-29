@@ -48,6 +48,22 @@ for (const s of data.samples) {
         Number((observations.reduce((a, b) => a + b, 0) / (frames.length * world.people.length)).toFixed(6)),
       )
       assert.equal(lane.acting, world.people.filter((p) => p.minds[0].act).length)
+      let bans = 0
+      for (const g of world.groups) {
+        const barred = world.people
+          .filter(
+            (p) =>
+              !g.members.includes(p.id) &&
+              g.members.filter((i) => world.people[i].contacts.some((c) => c.id === p.id && c.excluded))
+                .length >
+                g.members.length / 2,
+          )
+          .map((p) => p.id)
+        assert.deepEqual(g.barred, barred)
+        for (const i of g.members) assert.deepEqual(world.people[i].barred, barred)
+        bans += barred.length
+      }
+      assert.equal(lane.groupExclusions, bans)
       assert.ok(world.people.every((p) => p.memory.length <= world.rules.capacity))
       for (const m of world.messages) {
         if (m.parent !== null) {

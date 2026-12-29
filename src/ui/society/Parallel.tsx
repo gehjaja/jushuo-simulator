@@ -33,7 +33,8 @@ const metrics = {
   meanTrust: '平均信任',
   expectation: '群体预期',
   groups: '组织数量',
-  excluded: '排斥关系',
+  excluded: '个人排斥',
+  groupExclusions: '集体排斥',
 }
 type Metric = keyof typeof metrics
 function Curves({ comparison, r }: { comparison: Comparison; r: Report }) {
@@ -47,7 +48,7 @@ function Curves({ comparison, r }: { comparison: Comparison; r: Report }) {
   const index = hover !== null && hover >= r.fork && hover <= r.tick ? hover : r.tick
   const high = ratio
     ? 1
-    : ['groups', 'excluded'].includes(metric)
+    : ['groups', 'excluded', 'groupExclusions'].includes(metric)
       ? Math.max(4, ...series.flat())
       : r.config.population
   const x = (t: number) => (1000 * (t - r.fork)) / (r.config.duration - r.fork)
@@ -194,9 +195,9 @@ function Arm({ row, i, adopt }: { row: Report['rows'][number]; i: number; adopt:
         <b>{pc(f.meanTrust, 1)}</b>
       </div>
       <div className="sx-line">
-        <small>组织 / 排斥</small>
+        <small>组织 / 集体排斥</small>
         <b>
-          {f.groups} / {f.excluded}
+          {f.groups} / {f.groupExclusions}
         </b>
       </div>
       <div className="sx-line">
@@ -228,13 +229,24 @@ function Differences({ r, jump }: { r: Report; jump: (t: number) => void }) {
           ]}
         />
       </div>
-      {r.rows.map(({ id, outcome, first, firstAction, turn, keyPeople, peak }, i) => (
+      {r.rows.map(({ id, outcome, first, firstAction, turn, keyPeople, peak, peakCount }, i) => (
         <div className="sx-diff" key={id}>
           <b style={colorStyle(colors[i])}>{id}</b>
           <div>
             <strong>{outcome}</strong>
             <p>
-              不信却行动最多 {peak.doubtingAction} 人。
+              {r.tick > r.fork &&
+                (peak.doubtingAction ? (
+                  <>
+                    不信却行动最多 {peak.doubtingAction} 人，首次出现在{' '}
+                    <button className="sx-link" onClick={() => jump(peak.tick)}>
+                      {stamp(peak.tick)}
+                    </button>
+                    。{peakCount > 0 && `共有 ${peakCount} 步全员如此。`}
+                  </>
+                ) : (
+                  '分支后尚未出现不信却行动的情况。'
+                ))}
               {turn && (
                 <>
                   行动人数变化最大的一步为{' '}

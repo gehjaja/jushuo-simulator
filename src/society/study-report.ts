@@ -22,10 +22,32 @@ export function pairedCSV(trials: Trial[]) {
   )
 }
 
+const percent = (x: number) => (100 * x).toFixed(2) + '%'
+export function highlight(s: Summary) {
+  const [a, b] = s.lanes
+  const { scenario, rules, population } = s.design
+  if (scenario === 'morning') {
+    const compare =
+      s.plan === 'script' && b.changed
+        ? `自主查证倾向从 ${percent(rules.checking)} 调至 0 后，末步有 ${b.finalAll} 组仍全员如此。`
+        : `${b.title}条件下，末步有 ${b.finalAll} 组仍全员如此。`
+    return `早八实验的 ${s.n} 组基准世界中，${a.ever} 组曾出现全员不信却缺席，末步还有 ${a.finalAll} 组。${compare}`
+  }
+  if (scenario === 'party' && s.plan === 'script' && s.fork === 0) {
+    const quorum = Math.ceil(population * 0.3)
+    return `开团实验中，${s.lanes.map((l) => l.title + '的成团率为 ' + percent(l.event.mean)).join('，')}。D 的 ${s.lanes[3].title}直接达到 ${quorum} 人的成团门槛。`
+  }
+  if (scenario === 'utopia' && s.plan === 'script')
+    return `乌托邦实验中，平均新增敌对关系次数分别为${s.lanes.map((l) => l.title + ' ' + Number(l.event.mean.toFixed(2))).join('，')}。统计包括同一对人缓和后再次敌对的情况。`
+  return ''
+}
 export function summaryText({ seeds, samples }: Study) {
   const n = seeds.length
-  const percent = (x: number) => (100 * x).toFixed(2) + '%'
   const points = (v: number) => sign(Number((100 * v).toFixed(2)))
+  const findings = samples
+    .filter((s) => s.plan === 'script')
+    .map(highlight)
+    .filter(Boolean)
   const lines = [
     '# 《据说》V2.0 · 平行世界实验记录',
     '',
@@ -33,12 +55,14 @@ export function summaryText({ seeds, samples }: Study) {
     '',
     '> ' + explanation,
     '',
+    ...(findings.length ? ['## 主要观察', '', ...findings.map((t) => '- ' + t), ''] : []),
     '## 读表方式',
     '',
+    '- 同一组种子会在各剧本和方案中复用。配对比较以种子为单位，所有分支的运行总数不等于独立样本量。',
     '- “不信却行动”指已处理过消息，个人相信程度低于 50%，仍选择该说法对应的肯定行动。50% 代表未决。分母是分支后全部居民与步数的乘积。',
     '- “曾全员”和“末步全员”分别记录分支后至少一次全员不信却行动、最后一步全员仍如此的实验次数。不同剧本中的行动含义不同。',
     '- 差值按相同种子用各分支减 A，再取均值。95% 区间用配对差均值 ± 1.96 倍蒙特卡洛标准误估计，少于 30 组不计算。它仅反映本次抽样的数值波动。',
-    '- 平均信任、组织数和排斥关系均看最后一步。排斥按有向关系计。新增敌对与分裂按事件计。实验统计保留 6 位小数。',
+    '- 平均信任、组织数和排斥关系均看最后一步。个人排斥按有向关系计，集体排斥按组织与被限制居民的配对计。新增敌对与分裂按事件计。实验统计保留 6 位小数。',
     '',
     '## 实验指标',
     '',
@@ -63,8 +87,8 @@ export function summaryText({ seeds, samples }: Study) {
       s.lanes.map((l) => l.id + ' ' + l.title).join('，') + '。',
       `每个世界 ${population} 人，首位指定居民编号 ${firstSpeaker}，第 ${s.fork} 步分支，运行至第 ${duration} 步。`,
       '',
-      '| 世界 | 曾全员 | 末步全员 | 不信却行动 | Δ 百分点 | 95% 区间 | 降 / 平 / 升 | 平均信任 | 组织数 | 排斥 |',
-      '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+      '| 世界 | 曾全员 | 末步全员 | 不信却行动 | Δ 百分点 | 95% 区间 | 降 / 平 / 升 | 平均信任 | 组织数 | 个人排斥 | 集体排斥 |',
+      '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     )
     for (const l of s.lanes) {
       const ci = l.difference.interval?.map(points).join(' 至 ') ?? '—'
@@ -73,7 +97,7 @@ export function summaryText({ seeds, samples }: Study) {
           ? '— | — | —'
           : `${points(l.difference.mean)} | ${ci} | ${l.lower} / ${l.tied} / ${l.higher}`
       lines.push(
-        `| ${l.id} ${l.title}${!l.changed && l.id !== 'A' ? '（条件已满足）' : ''} | ${l.ever} | ${l.finalAll} | ${percent(l.gap.mean)} | ${effect} | ${percent(l.meanTrust.mean)} | ${l.groups.mean.toFixed(2)} | ${l.excluded.mean.toFixed(2)} |`,
+        `| ${l.id} ${l.title}${!l.changed && l.id !== 'A' ? '（条件已满足）' : ''} | ${l.ever} | ${l.finalAll} | ${percent(l.gap.mean)} | ${effect} | ${percent(l.meanTrust.mean)} | ${l.groups.mean.toFixed(2)} | ${l.excluded.mean.toFixed(2)} | ${l.groupExclusions.mean.toFixed(2)} |`,
       )
     }
     lines.push(
@@ -84,6 +108,8 @@ export function summaryText({ seeds, samples }: Study) {
   lines.push(
     '',
     '## 模型边界',
+    '',
+    '早八开场给所有人一条较弱的肯定传言，单凭这条证据无法让个人相信程度过半。模型会把发言与可见行动当作他人信念的信号，因此可能高估支持率。签名回执对私人判断有很强的约束。巴别塔两区的初始词义倾向和第一条口头解释已有差异。',
     '',
     '制度对照 B 在分支时公开可用原始记录，并每三步刷新，报名表每步刷新。C 把核验回执定向发给获提名较多的居民，名额为人口的 12% 向上取整，以后每三步重新选人。D 把记忆缩至至多两条。已删除的档案无法恢复。',
     '',

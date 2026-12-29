@@ -3,7 +3,7 @@ import { ChartColumn, Play } from 'lucide-react'
 import { plans, sign, type Plan } from '../../society/parallel.ts'
 import { scenarios } from '../../society/scenarios.ts'
 import { summarize, type Trial } from '../../society/study.ts'
-import { pairedCSV } from '../../society/study-report.ts'
+import { highlight, pairedCSV } from '../../society/study-report.ts'
 import type { Society } from '../../society/types.ts'
 import { Modal, saveFile } from '../common.tsx'
 import { Action, Exports, Message, pc } from './controls.tsx'
@@ -81,6 +81,7 @@ export function Batch({ w, plan, close }: { w: Society; plan: Plan; close: () =>
         {summary && (
           <>
             <h3>100 组已完成</h3>
+            {highlight(summary) && <Message>{highlight(summary)}</Message>}
             <div className="sx-table-wrap">
               <table className="sx-table">
                 <thead>

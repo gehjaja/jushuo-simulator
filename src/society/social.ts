@@ -65,7 +65,8 @@ export function adapt(inbox: Reading[], b: Beliefs, decision: ReturnType<typeof 
       note(allied ? '结盟' : '解盟', allied ? '利益接近并愿意合作' : '因分歧或失信解除合作')
     const valuation =
       trust * 0.69 + c.affinity * 0.16 + 0.09 * alignment + (allied ? 0.12 : 0) + (common ? 0.06 : 0)
-    if (!excluded && valuation >= 0.635) endorsements.push({ id: c.id, weight: valuation })
+    if (!excluded && !b.barred.includes(c.id) && valuation >= 0.635)
+      endorsements.push({ id: c.id, weight: valuation })
     const ranking =
       trust * 0.68 +
       c.prestige * 0.16 +
@@ -145,13 +146,37 @@ export function organize(people: Citizen[], before: Organization[], nextGroup: n
     const { leader, interest } = elected(members, people)
     const id = prev?.id ?? nextGroup++
     const name = prev?.name ?? interest + '同盟 ' + id
-    const g = { id, name, members, leader, interest, created: prev?.created ?? tick }
+    // An individual refusal counts as one vote. Non-contacts abstain and
+    // still count towards the denominator. No private trust scores are shared.
+    const refusals = new Map<number, number>()
+    for (const member of members)
+      for (const c of people[member].contacts)
+        if (c.excluded && !members.includes(c.id)) refusals.set(c.id, (refusals.get(c.id) ?? 0) + 1)
+    const barred = [...refusals]
+      .filter(([, count]) => count * 2 > members.length)
+      .map(([other]) => other)
+      .sort((a, b) => a - b)
+    const g = { id, name, members, barred, leader, interest, created: prev?.created ?? tick }
     const from = links.filter((l) => l.i === i).map((l) => l.prev)
     if (from.length > 1) note('合并', g, from.map((o) => o.name).join('、') + ' 合为 ' + name)
     else if (!prev) note('成立', g, `${members.length} 人互相推举，成立 ${name}`)
     else if (members.join(',') !== prev.members.join(','))
       note('成员变化', g, `${name} 从 ${prev.members.length} 人调整为 ${members.length} 人`)
     if (prev && prev.leader !== leader) note('换届', g, `${people[leader].name} 当选 ${name} 的新代表`)
+    for (const other of new Set([...(prev?.barred ?? []), ...barred])) {
+      const blocked = barred.includes(other)
+      if (blocked === (prev?.barred.includes(other) ?? false)) continue
+      const action = blocked ? '暂停邀请' : '可重新邀请'
+      const count = refusals.get(other) ?? 0
+      events.push({
+        kind: blocked ? '集体排斥' : '解除排斥',
+        tick,
+        group: id,
+        actor: leader,
+        other,
+        text: `${name} 有 ${count}/${members.length} 人拒绝联系，${action}${people[other].name}`,
+      })
+    }
     return g
   })
   for (const prev of before) {

@@ -135,6 +135,8 @@ export function Resident({
               {self.organization && (
                 <small>
                   我在{self.organization.name}，代表是{self.organization.leader}。
+                  {!!self.organization.barred.length &&
+                    '组织暂停邀请' + self.organization.barred.join('、') + '。'}
                 </small>
               )}
             </section>

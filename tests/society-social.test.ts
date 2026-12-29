@@ -110,3 +110,33 @@ test('observable actions shift ties, allies earn endorsements and excluded peers
   assert.ok(x.events.some((e) => e.kind === '排斥'))
   assert.equal(foe.excluded, false)
 })
+test('a strict majority of members can block an admission, a personal refusal alone cannot', () => {
+  const { people, rules } = sample()
+  for (const p of people.slice(0, 3)) p.endorse = [0, 1, 2].filter((i) => i !== p.id)
+  const edge = (i: number) => people[i].contacts.find((c) => c.id === 3)!
+  edge(0).excluded = true
+  const none = organize(people, [], 1, 1)
+  assert.deepEqual(none.groups[0].barred, [])
+  edge(1).excluded = true
+  const ban = organize(people, none.groups, none.nextGroup, 2)
+  assert.deepEqual(ban.groups[0].barred, [3])
+  assert.ok(ban.events.some((e) => e.kind === '集体排斥' && e.other === 3))
+  const me = people[2]
+  for (const c of me.contacts) {
+    c.trust = 0.12
+    c.affinity = 0.02
+  }
+  Object.assign(edge(2), { trust: 0.96, affinity: 1, interest: me.interest })
+  const votes = () => {
+    const { inbox, beliefs } = viewOf(me, rules, 3, 8)
+    return adapt(inbox, beliefs, decide(inbox, beliefs))
+  }
+  assert.ok(votes().endorse.includes(3))
+  me.barred = ban.groups[0].barred
+  assert.ok(!votes().endorse.includes(3))
+  assert.ok(!votes().contacts.find((c) => c.id === 3)?.excluded)
+  edge(0).excluded = false
+  const readmit = organize(people, ban.groups, ban.nextGroup, 3)
+  assert.deepEqual(readmit.groups[0].barred, [])
+  assert.ok(readmit.events.some((e) => e.kind === '解除排斥' && e.other === 3))
+})

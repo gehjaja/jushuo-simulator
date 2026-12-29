@@ -309,6 +309,7 @@ export function makeCitizens(config: Config, issues: Issue[]): Citizen[] {
       signals: [],
       organization: null,
       roster: [],
+      barred: [],
       delegate: null,
       endorse: [],
       penalties: [],

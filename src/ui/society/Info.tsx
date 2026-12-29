@@ -146,6 +146,12 @@ export function Metrics({ w, topic }: { w: Society; topic: number }) {
     ['遗忘份数', f.forgotten, '已处理但已离开个人记忆的消息总份数。所有议题共享记忆容量。'],
     ['平均信任', pc(f.meanTrust, 1), '所有有向联系的平均信任值，无关系时记为零。'],
     ['组织', f.groups, '至少三人通过相互提名组成的群体数。'],
+    ['个人排斥', f.excluded, '一名居民拒绝与另一人直接通信算一条，双方互相拒绝算两条。'],
+    [
+      '集体排斥',
+      f.groupExclusions,
+      '组织过半成员拒绝联系同一名外部居民后，组织暂停邀请他。每个组织和每名被限制者组成一对。',
+    ],
   ]
   return (
     <div className="sx-stack sx-pad">
