@@ -1,0 +1,43 @@
+{
+  "name": "jushuo-simulator",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && vite build && node scripts/offline.ts",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "format:check": "prettier --check src tests scripts e2e index.html tsconfig.json *.config.ts",
+    "test": "node --test tests/*.test.ts",
+    "experiment": "node scripts/campus.ts",
+    "study": "node scripts/study.ts",
+    "audit": "node scripts/audit-study.ts",
+    "knowledge": "node scripts/knowledge.ts",
+    "audit:knowledge": "node scripts/audit-knowledge.ts",
+    "verify:offline": "npm run build && node scripts/verify-offline.ts",
+    "robustness": "node scripts/robustness.ts",
+    "test:e2e": "npm run build && playwright test",
+    "model": "node scripts/with-model.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "lucide-react": "^1.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0"
+  }
+}

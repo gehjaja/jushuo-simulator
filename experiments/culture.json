@@ -1,0 +1,19 @@
+{
+  "config": {
+    "name": "文化馆",
+    "agenda": [
+      { "time": "周五下午三点", "venue": "文化馆", "organizer": "文化馆", "activity": "合唱排练" },
+      { "time": "周五下午三点", "venue": "文化馆", "organizer": "文化馆", "activity": "美术课" },
+      { "time": "周六下午三点", "venue": "文化馆", "organizer": "文化馆", "activity": "书法课" },
+      { "time": "周五下午三点", "venue": "剧院", "organizer": "剧院", "activity": "音乐会" }
+    ]
+  },
+  "event": {
+    "event": "绘画展布展",
+    "time": "周五下午三点",
+    "location": "文化馆东厅",
+    "impact": "临时封闭文化馆东厅两小时",
+    "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时"
+  },
+  "target": "文化馆取消合唱排练"
+}

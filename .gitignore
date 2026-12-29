@@ -1,0 +1,15 @@
+node_modules/
+dist/
+results/
+test-results/
+playwright-report/
+scratch/
+library-files/
+shared/
+*.local
+*.log
+model.snapshot.json
+jushuo-v1.zip
+jushuo-v2.zip
+jushuo-v3.zip
+.DS_Store

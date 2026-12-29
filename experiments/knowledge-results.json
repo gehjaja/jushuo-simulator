@@ -1,0 +1,3454 @@
+{
+  "format": "jushuo-knowledge/1",
+  "focus": 0,
+  "response": 0,
+  "claim": "学校取消夜跑",
+  "series": {
+    "repeat": {
+      "start": 0,
+      "count": 100,
+      "cells": {
+        "shared-0": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 0,
+            "inferred": 0,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 59,
+            "considered": 0,
+            "inferred": 0,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "paired": {
+            "neither": 100,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 0,
+            "delta": 0
+          },
+          "outcomes": []
+        },
+        "bundle-20": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 3,
+            "inferred": 1,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80
+            ],
+            "hits": 1,
+            "interval": [
+              0.0017674320641406468,
+              0.054486196178705315
+            ],
+            "expanded": 59,
+            "considered": 10,
+            "inferred": 5,
+            "gone": 1,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              }
+            ],
+            "received": 1,
+            "relayed": 1,
+            "retained": 1,
+            "unawareReceived": 1,
+            "unawareRelayed": 1,
+            "unawareRetained": 1,
+            "people": {
+              "received": 11,
+              "relayed": 5,
+              "retained": 7,
+              "unawareReceived": 8,
+              "unawareRelayed": 3,
+              "unawareRetained": 6
+            }
+          },
+          "paired": {
+            "neither": 99,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 1,
+            "delta": 0.01
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 80
+              }
+            }
+          ]
+        },
+        "independent-20": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 8,
+            "inferred": 2,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              0,
+              80,
+              82
+            ],
+            "hits": 3,
+            "interval": [
+              0.010254524024038923,
+              0.0845193642905276
+            ],
+            "expanded": 59,
+            "considered": 23,
+            "inferred": 7,
+            "gone": 3,
+            "instead": [
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 3
+              }
+            ],
+            "received": 3,
+            "relayed": 2,
+            "retained": 3,
+            "unawareReceived": 3,
+            "unawareRelayed": 2,
+            "unawareRetained": 2,
+            "people": {
+              "received": 17,
+              "relayed": 6,
+              "retained": 10,
+              "unawareReceived": 13,
+              "unawareRelayed": 4,
+              "unawareRetained": 8
+            }
+          },
+          "paired": {
+            "neither": 97,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 3,
+            "delta": 0.03
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 68
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 62
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 57
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 14
+              }
+            }
+          ]
+        },
+        "bundle-40": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 5,
+            "inferred": 3,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80
+            ],
+            "hits": 1,
+            "interval": [
+              0.0017674320641406468,
+              0.054486196178705315
+            ],
+            "expanded": 59,
+            "considered": 21,
+            "inferred": 9,
+            "gone": 1,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              }
+            ],
+            "received": 1,
+            "relayed": 1,
+            "retained": 1,
+            "unawareReceived": 1,
+            "unawareRelayed": 1,
+            "unawareRetained": 1,
+            "people": {
+              "received": 11,
+              "relayed": 5,
+              "retained": 7,
+              "unawareReceived": 7,
+              "unawareRelayed": 2,
+              "unawareRetained": 5
+            }
+          },
+          "paired": {
+            "neither": 99,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 1,
+            "delta": 0.01
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 5,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 9
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 80
+              }
+            }
+          ]
+        },
+        "independent-40": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 11,
+            "inferred": 4,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80,
+              82
+            ],
+            "hits": 2,
+            "interval": [
+              0.005501967550162352,
+              0.0700117907285439
+            ],
+            "expanded": 59,
+            "considered": 35,
+            "inferred": 12,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 2
+              }
+            ],
+            "received": 2,
+            "relayed": 1,
+            "retained": 2,
+            "unawareReceived": 2,
+            "unawareRelayed": 1,
+            "unawareRetained": 1,
+            "people": {
+              "received": 13,
+              "relayed": 5,
+              "retained": 8,
+              "unawareReceived": 8,
+              "unawareRelayed": 2,
+              "unawareRetained": 5
+            }
+          },
+          "paired": {
+            "neither": 98,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 2,
+            "delta": 0.02
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 44
+              },
+              "relaxed": {
+                "worlds": 4,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 9
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 44
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 80
+              }
+            }
+          ]
+        },
+        "bundle-50": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 5,
+            "inferred": 3,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80
+            ],
+            "hits": 1,
+            "interval": [
+              0.0017674320641406468,
+              0.054486196178705315
+            ],
+            "expanded": 59,
+            "considered": 26,
+            "inferred": 11,
+            "gone": 1,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              }
+            ],
+            "received": 1,
+            "relayed": 1,
+            "retained": 1,
+            "unawareReceived": 1,
+            "unawareRelayed": 1,
+            "unawareRetained": 1,
+            "people": {
+              "received": 11,
+              "relayed": 5,
+              "retained": 7,
+              "unawareReceived": 5,
+              "unawareRelayed": 2,
+              "unawareRetained": 3
+            }
+          },
+          "paired": {
+            "neither": 99,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 1,
+            "delta": 0.01
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 6,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 80
+              }
+            }
+          ]
+        },
+        "independent-50": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 12,
+            "inferred": 4,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80,
+              87
+            ],
+            "hits": 2,
+            "interval": [
+              0.005501967550162352,
+              0.0700117907285439
+            ],
+            "expanded": 59,
+            "considered": 37,
+            "inferred": 13,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 2
+              }
+            ],
+            "received": 2,
+            "relayed": 1,
+            "retained": 2,
+            "unawareReceived": 1,
+            "unawareRelayed": 1,
+            "unawareRetained": 1,
+            "people": {
+              "received": 13,
+              "relayed": 5,
+              "retained": 8,
+              "unawareReceived": 5,
+              "unawareRelayed": 2,
+              "unawareRetained": 3
+            }
+          },
+          "paired": {
+            "neither": 98,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 2,
+            "delta": 0.02
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 44
+              },
+              "relaxed": {
+                "worlds": 6,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 80
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 44
+              }
+            }
+          ]
+        },
+        "bundle-60": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 6,
+            "inferred": 3,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80,
+              94
+            ],
+            "hits": 2,
+            "interval": [
+              0.005501967550162352,
+              0.0700117907285439
+            ],
+            "expanded": 59,
+            "considered": 28,
+            "inferred": 13,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 2
+              }
+            ],
+            "received": 2,
+            "relayed": 2,
+            "retained": 2,
+            "unawareReceived": 2,
+            "unawareRelayed": 2,
+            "unawareRetained": 2,
+            "people": {
+              "received": 14,
+              "relayed": 6,
+              "retained": 8,
+              "unawareReceived": 6,
+              "unawareRelayed": 2,
+              "unawareRetained": 3
+            }
+          },
+          "paired": {
+            "neither": 98,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 2,
+            "delta": 0.02
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 6,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 80
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 44
+              }
+            }
+          ]
+        },
+        "independent-60": {
+          "n": 100,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.03699349820698568
+            ],
+            "expanded": 37,
+            "considered": 12,
+            "inferred": 4,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80,
+              87,
+              94
+            ],
+            "hits": 3,
+            "interval": [
+              0.010254524024038923,
+              0.0845193642905276
+            ],
+            "expanded": 59,
+            "considered": 37,
+            "inferred": 13,
+            "gone": 3,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 2
+              },
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 1
+              }
+            ],
+            "received": 3,
+            "relayed": 2,
+            "retained": 3,
+            "unawareReceived": 2,
+            "unawareRelayed": 2,
+            "unawareRetained": 2,
+            "people": {
+              "received": 16,
+              "relayed": 6,
+              "retained": 9,
+              "unawareReceived": 6,
+              "unawareRelayed": 2,
+              "unawareRetained": 3
+            }
+          },
+          "paired": {
+            "neither": 97,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 3,
+            "delta": 0.03
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 44
+              },
+              "relaxed": {
+                "worlds": 5,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 80
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 9
+              }
+            }
+          ]
+        },
+        "bundle-80": {
+          "n": 100,
+          "baseline": {
+            "seeds": [
+              44
+            ],
+            "hits": 1,
+            "interval": [
+              0.0017674320641406468,
+              0.054486196178705315
+            ],
+            "expanded": 37,
+            "considered": 11,
+            "inferred": 4,
+            "gone": 1,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              }
+            ],
+            "received": 1,
+            "relayed": 0,
+            "retained": 1,
+            "unawareReceived": 1,
+            "unawareRelayed": 0,
+            "unawareRetained": 1,
+            "people": {
+              "received": 2,
+              "relayed": 0,
+              "retained": 1,
+              "unawareReceived": 1,
+              "unawareRelayed": 0,
+              "unawareRetained": 1
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80,
+              94
+            ],
+            "hits": 2,
+            "interval": [
+              0.005501967550162352,
+              0.0700117907285439
+            ],
+            "expanded": 59,
+            "considered": 37,
+            "inferred": 13,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 2
+              }
+            ],
+            "received": 2,
+            "relayed": 2,
+            "retained": 2,
+            "unawareReceived": 2,
+            "unawareRelayed": 2,
+            "unawareRetained": 2,
+            "people": {
+              "received": 14,
+              "relayed": 6,
+              "retained": 8,
+              "unawareReceived": 5,
+              "unawareRelayed": 2,
+              "unawareRetained": 3
+            }
+          },
+          "paired": {
+            "neither": 97,
+            "both": 0,
+            "onlyA": 1,
+            "onlyB": 2,
+            "delta": 0.01
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 6,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 44
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 80
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 44
+              }
+            }
+          ]
+        },
+        "independent-80": {
+          "n": 100,
+          "baseline": {
+            "seeds": [
+              44
+            ],
+            "hits": 1,
+            "interval": [
+              0.0017674320641406468,
+              0.054486196178705315
+            ],
+            "expanded": 37,
+            "considered": 16,
+            "inferred": 5,
+            "gone": 1,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              }
+            ],
+            "received": 1,
+            "relayed": 0,
+            "retained": 1,
+            "unawareReceived": 1,
+            "unawareRelayed": 0,
+            "unawareRetained": 1,
+            "people": {
+              "received": 2,
+              "relayed": 0,
+              "retained": 1,
+              "unawareReceived": 1,
+              "unawareRelayed": 0,
+              "unawareRetained": 1
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80,
+              94
+            ],
+            "hits": 2,
+            "interval": [
+              0.005501967550162352,
+              0.0700117907285439
+            ],
+            "expanded": 59,
+            "considered": 42,
+            "inferred": 13,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 2
+              }
+            ],
+            "received": 2,
+            "relayed": 2,
+            "retained": 2,
+            "unawareReceived": 2,
+            "unawareRelayed": 2,
+            "unawareRetained": 2,
+            "people": {
+              "received": 14,
+              "relayed": 6,
+              "retained": 8,
+              "unawareReceived": 5,
+              "unawareRelayed": 2,
+              "unawareRetained": 3
+            }
+          },
+          "paired": {
+            "neither": 97,
+            "both": 0,
+            "onlyA": 1,
+            "onlyB": 2,
+            "delta": 0.01
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 5,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 4,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 44
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 80
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 1,
+                "firstSeed": 9
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 76
+              },
+              "relaxed": {
+                "worlds": 0,
+                "firstSeed": null
+              }
+            }
+          ]
+        },
+        "shared-100": {
+          "n": 100,
+          "baseline": {
+            "seeds": [
+              44
+            ],
+            "hits": 1,
+            "interval": [
+              0.0017674320641406468,
+              0.054486196178705315
+            ],
+            "expanded": 37,
+            "considered": 17,
+            "inferred": 5,
+            "gone": 1,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              }
+            ],
+            "received": 1,
+            "relayed": 0,
+            "retained": 1,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 2,
+              "relayed": 0,
+              "retained": 1,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              80,
+              94
+            ],
+            "hits": 2,
+            "interval": [
+              0.005501967550162352,
+              0.0700117907285439
+            ],
+            "expanded": 59,
+            "considered": 42,
+            "inferred": 13,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 2
+              }
+            ],
+            "received": 2,
+            "relayed": 2,
+            "retained": 2,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 14,
+              "relayed": 6,
+              "retained": 8,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "paired": {
+            "neither": 97,
+            "both": 0,
+            "onlyA": 1,
+            "onlyB": 2,
+            "delta": 0.01
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 57
+              },
+              "relaxed": {
+                "worlds": 6,
+                "firstSeed": 14
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 9
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 3,
+                "firstSeed": 0
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 44
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 80
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 2,
+                "firstSeed": 9
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 76
+              },
+              "relaxed": {
+                "worlds": 0,
+                "firstSeed": null
+              }
+            }
+          ]
+        }
+      }
+    },
+    "holdout": {
+      "start": 100,
+      "count": 1000,
+      "cells": {
+        "shared-0": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.0038267584855551234
+            ],
+            "expanded": 374,
+            "considered": 0,
+            "inferred": 0,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [],
+            "hits": 0,
+            "interval": [
+              0,
+              0.0038267584855551234
+            ],
+            "expanded": 630,
+            "considered": 0,
+            "inferred": 0,
+            "gone": 0,
+            "instead": [],
+            "received": 0,
+            "relayed": 0,
+            "retained": 0,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 0,
+              "relayed": 0,
+              "retained": 0,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "paired": {
+            "neither": 1000,
+            "both": 0,
+            "onlyA": 0,
+            "onlyB": 0,
+            "delta": 0
+          },
+          "outcomes": []
+        },
+        "bundle-20": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              681
+            ],
+            "hits": 1,
+            "interval": [
+              0.00017654637062607795,
+              0.0056425585979579355
+            ],
+            "expanded": 374,
+            "considered": 24,
+            "inferred": 5,
+            "gone": 1,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              }
+            ],
+            "received": 1,
+            "relayed": 1,
+            "retained": 1,
+            "unawareReceived": 1,
+            "unawareRelayed": 1,
+            "unawareRetained": 1,
+            "people": {
+              "received": 3,
+              "relayed": 1,
+              "retained": 2,
+              "unawareReceived": 3,
+              "unawareRelayed": 1,
+              "unawareRetained": 2
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              217,
+              499,
+              537,
+              681,
+              856
+            ],
+            "hits": 5,
+            "interval": [
+              0.002137535527324461,
+              0.011650955373375111
+            ],
+            "expanded": 630,
+            "considered": 145,
+            "inferred": 46,
+            "gone": 5,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 5
+              }
+            ],
+            "received": 5,
+            "relayed": 3,
+            "retained": 5,
+            "unawareReceived": 5,
+            "unawareRelayed": 3,
+            "unawareRetained": 5,
+            "people": {
+              "received": 16,
+              "relayed": 3,
+              "retained": 11,
+              "unawareReceived": 13,
+              "unawareRelayed": 3,
+              "unawareRetained": 9
+            }
+          },
+          "paired": {
+            "neither": 995,
+            "both": 1,
+            "onlyA": 0,
+            "onlyB": 4,
+            "delta": 0.004
+          },
+          "outcomes": [
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 935
+              },
+              "relaxed": {
+                "worlds": 10,
+                "firstSeed": 261
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 179
+              },
+              "relaxed": {
+                "worlds": 8,
+                "firstSeed": 314
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 798
+              },
+              "relaxed": {
+                "worlds": 8,
+                "firstSeed": 351
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 8,
+                "firstSeed": 157
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 8,
+                "firstSeed": 176
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 681
+              },
+              "relaxed": {
+                "worlds": 5,
+                "firstSeed": 217
+              }
+            }
+          ]
+        },
+        "independent-20": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              681,
+              798
+            ],
+            "hits": 2,
+            "interval": [
+              0.0005486435881207272,
+              0.007262807863492176
+            ],
+            "expanded": 374,
+            "considered": 39,
+            "inferred": 8,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 2
+              }
+            ],
+            "received": 2,
+            "relayed": 2,
+            "retained": 2,
+            "unawareReceived": 2,
+            "unawareRelayed": 2,
+            "unawareRetained": 2,
+            "people": {
+              "received": 10,
+              "relayed": 3,
+              "retained": 5,
+              "unawareReceived": 9,
+              "unawareRelayed": 3,
+              "unawareRetained": 5
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              217,
+              499,
+              537,
+              667,
+              681,
+              798,
+              856,
+              870,
+              934,
+              991
+            ],
+            "hits": 10,
+            "interval": [
+              0.005440754445529249,
+              0.01830946887031477
+            ],
+            "expanded": 630,
+            "considered": 230,
+            "inferred": 69,
+            "gone": 10,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              },
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 9
+              }
+            ],
+            "received": 10,
+            "relayed": 4,
+            "retained": 9,
+            "unawareReceived": 10,
+            "unawareRelayed": 4,
+            "unawareRetained": 8,
+            "people": {
+              "received": 30,
+              "relayed": 4,
+              "retained": 17,
+              "unawareReceived": 25,
+              "unawareRelayed": 4,
+              "unawareRetained": 14
+            }
+          },
+          "paired": {
+            "neither": 990,
+            "both": 2,
+            "onlyA": 0,
+            "onlyB": 8,
+            "delta": 0.008
+          },
+          "outcomes": [
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 179
+              },
+              "relaxed": {
+                "worlds": 17,
+                "firstSeed": 176
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 16,
+                "firstSeed": 157
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 604
+              },
+              "relaxed": {
+                "worlds": 13,
+                "firstSeed": 296
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 681
+              },
+              "relaxed": {
+                "worlds": 10,
+                "firstSeed": 217
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 331
+              },
+              "relaxed": {
+                "worlds": 8,
+                "firstSeed": 225
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 8,
+                "firstSeed": 271
+              }
+            }
+          ]
+        },
+        "bundle-40": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              331,
+              681
+            ],
+            "hits": 2,
+            "interval": [
+              0.0005486435881207272,
+              0.007262807863492176
+            ],
+            "expanded": 374,
+            "considered": 43,
+            "inferred": 7,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 2
+              }
+            ],
+            "received": 2,
+            "relayed": 1,
+            "retained": 2,
+            "unawareReceived": 2,
+            "unawareRelayed": 1,
+            "unawareRetained": 2,
+            "people": {
+              "received": 5,
+              "relayed": 1,
+              "retained": 3,
+              "unawareReceived": 5,
+              "unawareRelayed": 1,
+              "unawareRetained": 3
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              331,
+              381,
+              499,
+              537,
+              681,
+              856,
+              886
+            ],
+            "hits": 10,
+            "interval": [
+              0.005440754445529249,
+              0.01830946887031477
+            ],
+            "expanded": 630,
+            "considered": 244,
+            "inferred": 68,
+            "gone": 10,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 10
+              }
+            ],
+            "received": 10,
+            "relayed": 7,
+            "retained": 10,
+            "unawareReceived": 10,
+            "unawareRelayed": 4,
+            "unawareRetained": 9,
+            "people": {
+              "received": 37,
+              "relayed": 9,
+              "retained": 23,
+              "unawareReceived": 23,
+              "unawareRelayed": 5,
+              "unawareRetained": 15
+            }
+          },
+          "paired": {
+            "neither": 990,
+            "both": 2,
+            "onlyA": 0,
+            "onlyB": 8,
+            "delta": 0.008
+          },
+          "outcomes": [
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 935
+              },
+              "relaxed": {
+                "worlds": 15,
+                "firstSeed": 261
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 14,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 179
+              },
+              "relaxed": {
+                "worlds": 12,
+                "firstSeed": 181
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 331
+              },
+              "relaxed": {
+                "worlds": 10,
+                "firstSeed": 216
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 798
+              },
+              "relaxed": {
+                "worlds": 10,
+                "firstSeed": 351
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 10,
+                "firstSeed": 119
+              }
+            }
+          ]
+        },
+        "independent-40": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              331,
+              681
+            ],
+            "hits": 2,
+            "interval": [
+              0.0005486435881207272,
+              0.007262807863492176
+            ],
+            "expanded": 374,
+            "considered": 70,
+            "inferred": 12,
+            "gone": 2,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              },
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 1
+              }
+            ],
+            "received": 2,
+            "relayed": 1,
+            "retained": 2,
+            "unawareReceived": 2,
+            "unawareRelayed": 1,
+            "unawareRetained": 2,
+            "people": {
+              "received": 5,
+              "relayed": 1,
+              "retained": 3,
+              "unawareReceived": 5,
+              "unawareRelayed": 1,
+              "unawareRetained": 3
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              331,
+              381,
+              499,
+              529,
+              537,
+              667,
+              681,
+              856,
+              870,
+              886,
+              991,
+              1082
+            ],
+            "hits": 15,
+            "interval": [
+              0.009110978804081673,
+              0.0246009769269068
+            ],
+            "expanded": 630,
+            "considered": 334,
+            "inferred": 105,
+            "gone": 15,
+            "instead": [
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 10
+              },
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 5
+              }
+            ],
+            "received": 15,
+            "relayed": 8,
+            "retained": 14,
+            "unawareReceived": 15,
+            "unawareRelayed": 4,
+            "unawareRetained": 11,
+            "people": {
+              "received": 51,
+              "relayed": 10,
+              "retained": 29,
+              "unawareReceived": 32,
+              "unawareRelayed": 5,
+              "unawareRetained": 18
+            }
+          },
+          "paired": {
+            "neither": 985,
+            "both": 2,
+            "onlyA": 0,
+            "onlyB": 13,
+            "delta": 0.013
+          },
+          "outcomes": [
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 4,
+                "firstSeed": 179
+              },
+              "relaxed": {
+                "worlds": 21,
+                "firstSeed": 119
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 794
+              },
+              "relaxed": {
+                "worlds": 21,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 604
+              },
+              "relaxed": {
+                "worlds": 20,
+                "firstSeed": 294
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 666
+              },
+              "relaxed": {
+                "worlds": 19,
+                "firstSeed": 146
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 798
+              },
+              "relaxed": {
+                "worlds": 18,
+                "firstSeed": 157
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 331
+              },
+              "relaxed": {
+                "worlds": 15,
+                "firstSeed": 216
+              }
+            }
+          ]
+        },
+        "bundle-50": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              331,
+              353,
+              681
+            ],
+            "hits": 3,
+            "interval": [
+              0.0010207838811386188,
+              0.008783014053503173
+            ],
+            "expanded": 374,
+            "considered": 58,
+            "inferred": 12,
+            "gone": 3,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 3
+              }
+            ],
+            "received": 3,
+            "relayed": 2,
+            "retained": 3,
+            "unawareReceived": 3,
+            "unawareRelayed": 1,
+            "unawareRetained": 3,
+            "people": {
+              "received": 10,
+              "relayed": 2,
+              "retained": 6,
+              "unawareReceived": 6,
+              "unawareRelayed": 1,
+              "unawareRetained": 4
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              286,
+              331,
+              353,
+              381,
+              499,
+              537,
+              567,
+              681,
+              856,
+              886,
+              994
+            ],
+            "hits": 14,
+            "interval": [
+              0.008357575130423922,
+              0.02336203411753566
+            ],
+            "expanded": 630,
+            "considered": 286,
+            "inferred": 84,
+            "gone": 14,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 14
+              }
+            ],
+            "received": 14,
+            "relayed": 9,
+            "retained": 13,
+            "unawareReceived": 13,
+            "unawareRelayed": 4,
+            "unawareRetained": 10,
+            "people": {
+              "received": 49,
+              "relayed": 11,
+              "retained": 29,
+              "unawareReceived": 24,
+              "unawareRelayed": 5,
+              "unawareRetained": 15
+            }
+          },
+          "paired": {
+            "neither": 986,
+            "both": 3,
+            "onlyA": 0,
+            "onlyB": 11,
+            "delta": 0.011
+          },
+          "outcomes": [
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 145
+              },
+              "relaxed": {
+                "worlds": 18,
+                "firstSeed": 261
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 587
+              },
+              "relaxed": {
+                "worlds": 18,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 5,
+                "firstSeed": 179
+              },
+              "relaxed": {
+                "worlds": 17,
+                "firstSeed": 181
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 331
+              },
+              "relaxed": {
+                "worlds": 14,
+                "firstSeed": 216
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 798
+              },
+              "relaxed": {
+                "worlds": 12,
+                "firstSeed": 217
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 11,
+                "firstSeed": 119
+              }
+            }
+          ]
+        },
+        "independent-50": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              331,
+              353,
+              681
+            ],
+            "hits": 3,
+            "interval": [
+              0.0010207838811386188,
+              0.008783014053503173
+            ],
+            "expanded": 374,
+            "considered": 84,
+            "inferred": 18,
+            "gone": 3,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 1
+              },
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 2
+              }
+            ],
+            "received": 3,
+            "relayed": 2,
+            "retained": 3,
+            "unawareReceived": 3,
+            "unawareRelayed": 1,
+            "unawareRetained": 3,
+            "people": {
+              "received": 10,
+              "relayed": 2,
+              "retained": 6,
+              "unawareReceived": 6,
+              "unawareRelayed": 1,
+              "unawareRetained": 4
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              286,
+              331,
+              353,
+              381,
+              499,
+              529,
+              537,
+              567,
+              667,
+              681,
+              856,
+              886,
+              991,
+              994,
+              1082
+            ],
+            "hits": 18,
+            "interval": [
+              0.011415740009567793,
+              0.02827325517050735
+            ],
+            "expanded": 630,
+            "considered": 361,
+            "inferred": 117,
+            "gone": 18,
+            "instead": [
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 12
+              },
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 6
+              }
+            ],
+            "received": 18,
+            "relayed": 10,
+            "retained": 16,
+            "unawareReceived": 16,
+            "unawareRelayed": 4,
+            "unawareRetained": 12,
+            "people": {
+              "received": 60,
+              "relayed": 12,
+              "retained": 34,
+              "unawareReceived": 30,
+              "unawareRelayed": 5,
+              "unawareRetained": 17
+            }
+          },
+          "paired": {
+            "neither": 982,
+            "both": 3,
+            "onlyA": 0,
+            "onlyB": 15,
+            "delta": 0.015
+          },
+          "outcomes": [
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 794
+              },
+              "relaxed": {
+                "worlds": 27,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 6,
+                "firstSeed": 145
+              },
+              "relaxed": {
+                "worlds": 24,
+                "firstSeed": 119
+              }
+            },
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 512
+              },
+              "relaxed": {
+                "worlds": 24,
+                "firstSeed": 261
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 587
+              },
+              "relaxed": {
+                "worlds": 22,
+                "firstSeed": 157
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 331
+              },
+              "relaxed": {
+                "worlds": 18,
+                "firstSeed": 216
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 666
+              },
+              "relaxed": {
+                "worlds": 17,
+                "firstSeed": 146
+              }
+            }
+          ]
+        },
+        "bundle-60": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              331,
+              353,
+              599,
+              681,
+              794,
+              976
+            ],
+            "hits": 6,
+            "interval": [
+              0.002752669141876374,
+              0.013028168241852088
+            ],
+            "expanded": 374,
+            "considered": 71,
+            "inferred": 16,
+            "gone": 6,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 6
+              }
+            ],
+            "received": 6,
+            "relayed": 4,
+            "retained": 5,
+            "unawareReceived": 6,
+            "unawareRelayed": 2,
+            "unawareRetained": 4,
+            "people": {
+              "received": 21,
+              "relayed": 5,
+              "retained": 10,
+              "unawareReceived": 12,
+              "unawareRelayed": 2,
+              "unawareRetained": 5
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              286,
+              331,
+              353,
+              381,
+              499,
+              537,
+              567,
+              627,
+              638,
+              681,
+              856,
+              886,
+              946,
+              976,
+              994
+            ],
+            "hits": 18,
+            "interval": [
+              0.011415740009567793,
+              0.02827325517050735
+            ],
+            "expanded": 630,
+            "considered": 324,
+            "inferred": 94,
+            "gone": 18,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 18
+              }
+            ],
+            "received": 18,
+            "relayed": 11,
+            "retained": 16,
+            "unawareReceived": 17,
+            "unawareRelayed": 4,
+            "unawareRetained": 13,
+            "people": {
+              "received": 60,
+              "relayed": 13,
+              "retained": 34,
+              "unawareReceived": 26,
+              "unawareRelayed": 4,
+              "unawareRetained": 16
+            }
+          },
+          "paired": {
+            "neither": 980,
+            "both": 4,
+            "onlyA": 2,
+            "onlyB": 14,
+            "delta": 0.012
+          },
+          "outcomes": [
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 145
+              },
+              "relaxed": {
+                "worlds": 21,
+                "firstSeed": 261
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 6,
+                "firstSeed": 179
+              },
+              "relaxed": {
+                "worlds": 19,
+                "firstSeed": 181
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 6,
+                "firstSeed": 331
+              },
+              "relaxed": {
+                "worlds": 18,
+                "firstSeed": 216
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 587
+              },
+              "relaxed": {
+                "worlds": 18,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 798
+              },
+              "relaxed": {
+                "worlds": 16,
+                "firstSeed": 194
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 12,
+                "firstSeed": 119
+              }
+            }
+          ]
+        },
+        "independent-60": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              331,
+              353,
+              599,
+              681,
+              794,
+              976
+            ],
+            "hits": 6,
+            "interval": [
+              0.002752669141876374,
+              0.013028168241852088
+            ],
+            "expanded": 374,
+            "considered": 92,
+            "inferred": 19,
+            "gone": 6,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 3
+              },
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 3
+              }
+            ],
+            "received": 6,
+            "relayed": 4,
+            "retained": 5,
+            "unawareReceived": 6,
+            "unawareRelayed": 2,
+            "unawareRetained": 4,
+            "people": {
+              "received": 21,
+              "relayed": 5,
+              "retained": 10,
+              "unawareReceived": 12,
+              "unawareRelayed": 2,
+              "unawareRetained": 5
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              286,
+              331,
+              353,
+              381,
+              499,
+              529,
+              537,
+              567,
+              627,
+              638,
+              667,
+              681,
+              856,
+              886,
+              946,
+              976,
+              991,
+              994,
+              1082
+            ],
+            "hits": 22,
+            "interval": [
+              0.014572707764791063,
+              0.03308567334739964
+            ],
+            "expanded": 630,
+            "considered": 377,
+            "inferred": 122,
+            "gone": 22,
+            "instead": [
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 12
+              },
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 10
+              }
+            ],
+            "received": 22,
+            "relayed": 12,
+            "retained": 19,
+            "unawareReceived": 20,
+            "unawareRelayed": 4,
+            "unawareRetained": 15,
+            "people": {
+              "received": 71,
+              "relayed": 14,
+              "retained": 39,
+              "unawareReceived": 32,
+              "unawareRelayed": 4,
+              "unawareRetained": 18
+            }
+          },
+          "paired": {
+            "neither": 976,
+            "both": 4,
+            "onlyA": 2,
+            "onlyB": 18,
+            "delta": 0.016
+          },
+          "outcomes": [
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 512
+              },
+              "relaxed": {
+                "worlds": 28,
+                "firstSeed": 261
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 6,
+                "firstSeed": 145
+              },
+              "relaxed": {
+                "worlds": 25,
+                "firstSeed": 119
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 4,
+                "firstSeed": 587
+              },
+              "relaxed": {
+                "worlds": 25,
+                "firstSeed": 157
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 6,
+                "firstSeed": 331
+              },
+              "relaxed": {
+                "worlds": 22,
+                "firstSeed": 216
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 21,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 666
+              },
+              "relaxed": {
+                "worlds": 19,
+                "firstSeed": 146
+              }
+            }
+          ]
+        },
+        "bundle-80": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              308,
+              331,
+              353,
+              599,
+              681,
+              794,
+              976
+            ],
+            "hits": 7,
+            "interval": [
+              0.0033948684009907646,
+              0.014378315465766588
+            ],
+            "expanded": 374,
+            "considered": 85,
+            "inferred": 19,
+            "gone": 7,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 7
+              }
+            ],
+            "received": 7,
+            "relayed": 5,
+            "retained": 6,
+            "unawareReceived": 6,
+            "unawareRelayed": 2,
+            "unawareRetained": 5,
+            "people": {
+              "received": 30,
+              "relayed": 9,
+              "retained": 17,
+              "unawareReceived": 9,
+              "unawareRelayed": 2,
+              "unawareRetained": 5
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              286,
+              308,
+              331,
+              353,
+              381,
+              499,
+              537,
+              567,
+              627,
+              638,
+              681,
+              856,
+              886,
+              946,
+              976,
+              994,
+              1080
+            ],
+            "hits": 20,
+            "interval": [
+              0.012983682916415136,
+              0.030690005229717786
+            ],
+            "expanded": 630,
+            "considered": 370,
+            "inferred": 114,
+            "gone": 20,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 20
+              }
+            ],
+            "received": 20,
+            "relayed": 12,
+            "retained": 17,
+            "unawareReceived": 10,
+            "unawareRelayed": 2,
+            "unawareRetained": 6,
+            "people": {
+              "received": 71,
+              "relayed": 17,
+              "retained": 41,
+              "unawareReceived": 13,
+              "unawareRelayed": 2,
+              "unawareRetained": 6
+            }
+          },
+          "paired": {
+            "neither": 978,
+            "both": 5,
+            "onlyA": 2,
+            "onlyB": 15,
+            "delta": 0.013
+          },
+          "outcomes": [
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 145
+              },
+              "relaxed": {
+                "worlds": 25,
+                "firstSeed": 261
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 6,
+                "firstSeed": 179
+              },
+              "relaxed": {
+                "worlds": 22,
+                "firstSeed": 181
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 512
+              },
+              "relaxed": {
+                "worlds": 22,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 7,
+                "firstSeed": 308
+              },
+              "relaxed": {
+                "worlds": 20,
+                "firstSeed": 216
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 798
+              },
+              "relaxed": {
+                "worlds": 20,
+                "firstSeed": 194
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 1,
+                "firstSeed": 666
+              },
+              "relaxed": {
+                "worlds": 19,
+                "firstSeed": 119
+              }
+            }
+          ]
+        },
+        "independent-80": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              308,
+              331,
+              353,
+              599,
+              681,
+              794,
+              976
+            ],
+            "hits": 7,
+            "interval": [
+              0.0033948684009907646,
+              0.014378315465766588
+            ],
+            "expanded": 374,
+            "considered": 100,
+            "inferred": 21,
+            "gone": 7,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 5
+              },
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 2
+              }
+            ],
+            "received": 7,
+            "relayed": 5,
+            "retained": 6,
+            "unawareReceived": 6,
+            "unawareRelayed": 2,
+            "unawareRetained": 5,
+            "people": {
+              "received": 30,
+              "relayed": 9,
+              "retained": 17,
+              "unawareReceived": 9,
+              "unawareRelayed": 2,
+              "unawareRetained": 5
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              286,
+              308,
+              331,
+              353,
+              381,
+              499,
+              529,
+              537,
+              567,
+              627,
+              638,
+              667,
+              681,
+              856,
+              886,
+              946,
+              976,
+              994,
+              1080,
+              1082
+            ],
+            "hits": 23,
+            "interval": [
+              0.01537427693299292,
+              0.03427645066222667
+            ],
+            "expanded": 630,
+            "considered": 405,
+            "inferred": 135,
+            "gone": 23,
+            "instead": [
+              {
+                "impact": "所在场地全面停用",
+                "worlds": 8
+              },
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 15
+              }
+            ],
+            "received": 23,
+            "relayed": 13,
+            "retained": 19,
+            "unawareReceived": 13,
+            "unawareRelayed": 2,
+            "unawareRetained": 8,
+            "people": {
+              "received": 80,
+              "relayed": 18,
+              "retained": 45,
+              "unawareReceived": 17,
+              "unawareRelayed": 2,
+              "unawareRetained": 8
+            }
+          },
+          "paired": {
+            "neither": 975,
+            "both": 5,
+            "onlyA": 2,
+            "onlyB": 18,
+            "delta": 0.016
+          },
+          "outcomes": [
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 0,
+                "firstSeed": null
+              },
+              "relaxed": {
+                "worlds": 30,
+                "firstSeed": 261
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 8,
+                "firstSeed": 145
+              },
+              "relaxed": {
+                "worlds": 27,
+                "firstSeed": 176
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 512
+              },
+              "relaxed": {
+                "worlds": 26,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 587
+              },
+              "relaxed": {
+                "worlds": 25,
+                "firstSeed": 157
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 666
+              },
+              "relaxed": {
+                "worlds": 24,
+                "firstSeed": 109
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 7,
+                "firstSeed": 308
+              },
+              "relaxed": {
+                "worlds": 23,
+                "firstSeed": 216
+              }
+            }
+          ]
+        },
+        "shared-100": {
+          "n": 1000,
+          "baseline": {
+            "seeds": [
+              308,
+              331,
+              353,
+              362,
+              599,
+              681,
+              794,
+              976
+            ],
+            "hits": 8,
+            "interval": [
+              0.004059195818806102,
+              0.01570633453098014
+            ],
+            "expanded": 374,
+            "considered": 109,
+            "inferred": 25,
+            "gone": 8,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 8
+              }
+            ],
+            "received": 8,
+            "relayed": 5,
+            "retained": 6,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 31,
+              "relayed": 9,
+              "retained": 17,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "relaxed": {
+            "seeds": [
+              216,
+              217,
+              225,
+              286,
+              308,
+              309,
+              331,
+              353,
+              381,
+              499,
+              510,
+              537,
+              565,
+              567,
+              599,
+              627,
+              638,
+              681,
+              684,
+              856,
+              886,
+              946,
+              976,
+              994,
+              1080
+            ],
+            "hits": 25,
+            "interval": [
+              0.016990131293434074,
+              0.0366452892678433
+            ],
+            "expanded": 630,
+            "considered": 416,
+            "inferred": 143,
+            "gone": 25,
+            "instead": [
+              {
+                "impact": "学校取消体能训练",
+                "worlds": 25
+              }
+            ],
+            "received": 25,
+            "relayed": 14,
+            "retained": 21,
+            "unawareReceived": 0,
+            "unawareRelayed": 0,
+            "unawareRetained": 0,
+            "people": {
+              "received": 92,
+              "relayed": 26,
+              "retained": 59,
+              "unawareReceived": 0,
+              "unawareRelayed": 0,
+              "unawareRetained": 0
+            }
+          },
+          "paired": {
+            "neither": 973,
+            "both": 6,
+            "onlyA": 2,
+            "onlyB": 19,
+            "delta": 0.017
+          },
+          "outcomes": [
+            {
+              "impact": "学校推迟体能训练",
+              "baseline": {
+                "worlds": 4,
+                "firstSeed": 145
+              },
+              "relaxed": {
+                "worlds": 31,
+                "firstSeed": 112
+              }
+            },
+            {
+              "impact": "学校调整体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 183
+              },
+              "relaxed": {
+                "worlds": 28,
+                "firstSeed": 109
+              }
+            },
+            {
+              "impact": "学校取消体能训练",
+              "baseline": {
+                "worlds": 2,
+                "firstSeed": 512
+              },
+              "relaxed": {
+                "worlds": 28,
+                "firstSeed": 128
+              }
+            },
+            {
+              "impact": "学校推迟夜跑",
+              "baseline": {
+                "worlds": 3,
+                "firstSeed": 593
+              },
+              "relaxed": {
+                "worlds": 27,
+                "firstSeed": 194
+              }
+            },
+            {
+              "impact": "学校调整夜跑",
+              "baseline": {
+                "worlds": 7,
+                "firstSeed": 179
+              },
+              "relaxed": {
+                "worlds": 26,
+                "firstSeed": 181
+              }
+            },
+            {
+              "impact": "学校取消夜跑",
+              "baseline": {
+                "worlds": 8,
+                "firstSeed": 308
+              },
+              "relaxed": {
+                "worlds": 25,
+                "firstSeed": 216
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "primary": {
+    "group": "holdout",
+    "mode": "independent",
+    "percent": 50,
+    "alpha": 0.05,
+    "p": 0.00006103515625
+  },
+  "examples": {
+    "repeat": {
+      "seed": 0,
+      "cell": {
+        "mode": "independent",
+        "percent": 20
+      },
+      "arm": "relaxed"
+    },
+    "holdout": {
+      "seed": 216,
+      "cell": {
+        "mode": "bundle",
+        "percent": 40
+      },
+      "arm": "relaxed"
+    }
+  }
+}

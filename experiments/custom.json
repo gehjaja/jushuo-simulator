@@ -1,0 +1,22 @@
+{
+  "config": { "name":"海湾集市", "template":"community", "population":30, "density":0.19, "duration":12 },
+  "source": 2,
+  "event": {
+    "time": "本周六",
+    "location":"松林街区",
+    "event":"手作集市开放预约",
+    "impact":"少数摊位需预约",
+    "modifiers": []
+  },
+  "rules":{
+    "mutation":0.2,
+    "evolution":{
+      "weights":{"scope":2,"consequence":0,"assert":1,"time":1,"place":1,"omit":1,"qualify":2},
+      "qualifiers":["摊主说","据说","刚听说"],
+      "responses":["延期举办","暂停"],
+      "substitutions":[{"name":"改变入场要求","slot":"impact","find":"需预约","replace":"要买票","weight":2}]
+    }
+  },
+  "mutationB":0.8,
+  "target":"要买票"
+}

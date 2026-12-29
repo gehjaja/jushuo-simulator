@@ -1,0 +1,174 @@
+.rule-editor {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fbfbff;
+  font-size: 13px;
+}
+.rule-editor[open] {
+  border-color: #cfc5fa;
+}
+.rule-editor summary,
+.edit-controls,
+.edit-controls > div,
+.editor-transfer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rule-editor summary {
+  list-style: none;
+  cursor: pointer;
+  color: #4c378e;
+  padding: 13px;
+}
+.rule-editor summary::-webkit-details-marker {
+  display: none;
+}
+.rule-editor summary small {
+  margin-left: auto;
+  font-size: 11.5px;
+}
+.rule-editor summary svg:first-child {
+  color: var(--violet);
+}
+.rule-editor[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.edit-content,
+.edit-box,
+.weights {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.edit-content {
+  gap: 14px;
+  padding: 0 13px 15px;
+}
+.edit-content p.note {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #62657a;
+}
+.edit-box {
+  padding: 12px;
+  gap: 10px;
+  border-radius: 9px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.edit-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.edit-controls .text-btn,
+.edit-content .text-btn {
+  font-size: 12px;
+  gap: 4px;
+  align-self: center;
+}
+.edit-controls .icon-btn {
+  width: 22px;
+  height: 22px;
+}
+.edit-controls .icon-btn svg {
+  width: 15px;
+}
+.weights {
+  margin-top: -8px;
+}
+.edit-content .weights label {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.edit-content .weights label > span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.edit-content .weights label small {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.form-body .weights label input[type='number'] {
+  width: 72px;
+  min-height: 32px;
+  padding: 5px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.edit-box .form-grid {
+  gap: 9px;
+}
+.edit-box .select {
+  width: 100%;
+}
+.edit-content .editor-transfer {
+  justify-content: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  gap: 20px;
+}
+.form-body .edit-controls input[hidden] {
+  display: none;
+}
+.rule-detail {
+  padding: 10px 12px;
+  background: #f4f1ff;
+  border-radius: 8px;
+  color: #4c378e;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.rule-detail p {
+  margin: 5px 0 0;
+}
+@media (max-width: 480px) {
+  .edit-content .weights label > span {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .rule-editor summary {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  .rule-editor summary small {
+    font-size: 10px;
+  }
+  .edit-content {
+    padding-inline: 10px;
+  }
+  .edit-controls > div {
+    gap: 7px;
+  }
+}
+.audience-preview,
+.audience-list {
+  max-height: 152px;
+  overflow: auto;
+}
+.audience-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+  gap: 6px;
+  padding: 3px;
+}
+.audience-list button {
+  font-size: 12px;
+  min-height: 31px;
+  color: #5c6175;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.audience-list button[aria-pressed='true'] {
+  color: #5531ca;
+  border-color: #c5b5ff;
+  background: var(--tint);
+}

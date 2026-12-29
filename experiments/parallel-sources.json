@@ -1,0 +1,19 @@
+{
+  "config": {
+    "name": "渡口",
+    "template": "community",
+    "population": 12,
+    "density": 1,
+    "agenda": [{ "time": "周五", "venue": "码头", "organizer": "船社", "activity": "渡运" }]
+  },
+  "event": { "event": "维护", "time": "周五", "location": "码头", "impact": "所在场地全面停用" },
+  "rules": {
+    "sharing": 1,
+    "mutation": 1,
+    "evolution": {
+      "responses": ["暂停"],
+      "weights": { "consequence": 1, "scope": 0, "time": 0, "place": 0, "omit": 0, "qualify": 0, "assert": 0 }
+    }
+  },
+  "mutationB": 0.6
+}

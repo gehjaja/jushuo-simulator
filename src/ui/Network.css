@@ -1,0 +1,348 @@
+.network {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background-color: #fcfcff;
+  background-image: radial-gradient(circle, #e2e3f1 1px, transparent 1.15px);
+  background-size: 18px 18px;
+  background-position: center;
+}
+body:has(.network-full),
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.network.network-full {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  z-index: 25;
+  background-color: #fbfbff;
+}
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 6px;
+  position: relative;
+  z-index: 5;
+}
+.segmented {
+  background: #f1f2f8;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid #e9e9f2;
+  gap: 2px;
+}
+.segmented button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 8px 13px;
+  color: #62687c;
+  font-weight: 500;
+  border-radius: 6px;
+}
+.segmented button:hover {
+  color: var(--accent);
+}
+.segmented button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 4px #2b30591a;
+  font-weight: 620;
+  color: var(--accent);
+}
+.map-actions {
+  display: flex;
+  padding: 3px 4px;
+  align-items: center;
+  gap: 2px;
+  background: #fffffff7;
+  border: 1px solid #e3e4ee;
+  border-radius: 9px;
+  box-shadow: 0 1px 3px #34315507;
+}
+.map-actions .icon-btn {
+  width: 29px;
+  height: 29px;
+  color: #555b70;
+}
+.map-actions .icon-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+.map-actions .separator {
+  height: 15px;
+  margin: 0 4px;
+}
+.zoom-reset {
+  font-size: 12px;
+  min-width: 40px;
+  color: #4a5064;
+  font-weight: 540;
+  line-height: 28px;
+}
+.zoom-reset:hover {
+  color: var(--violet);
+}
+.map-toolbar .search-pop {
+  right: 20px;
+  top: calc(100% + 1px);
+  width: 245px;
+}
+.search-pop > div {
+  display: flex;
+  align-items: center;
+  padding-left: 9px;
+  gap: 7px;
+}
+.search-pop input {
+  flex: 1;
+  border: none;
+  outline: none;
+}
+.search-pop input:focus-visible {
+  outline: 0;
+}
+.search-pop p {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 12px 8px;
+}
+.search-pop small {
+  margin-left: auto;
+}
+.map-viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  margin: 0 12px;
+}
+.map-viewport.pannable {
+  cursor: grab;
+  touch-action: none;
+}
+.map-viewport.pannable:active {
+  cursor: grabbing;
+}
+.map-plane {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  user-select: none;
+}
+.map-edges {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  pointer-events: none;
+  overflow: visible;
+  stroke-linecap: round;
+}
+.map-edges path {
+  transition: opacity 0.16s;
+}
+.person {
+  position: absolute;
+  z-index: 1;
+  width: var(--diameter);
+  height: var(--diameter);
+  transform: translate(-50%, -50%);
+  display: block;
+  transition: opacity 0.15s;
+  color: #323448;
+  isolation: isolate;
+}
+.origin {
+  --state: #7148ee;
+}
+.heard {
+  --state: #9676f2;
+}
+.altered {
+  --state: #ff9847;
+}
+.doubted {
+  --state: #25b89b;
+}
+.idle {
+  --state: #c9cddc;
+}
+.friend {
+  --state: #795de4;
+}
+.stranger {
+  --state: #aab4c5;
+}
+.hostile {
+  --state: #ee6575;
+}
+.social {
+  --state: #9a86e1;
+}
+.portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: relative;
+  background: white;
+  border: 2.5px solid var(--state);
+  padding: 2px;
+  box-shadow:
+    0 0 0 2px #ffffffd9,
+    0 2px 5px #24234a14;
+  transition:
+    transform 0.18s cubic-bezier(0.25, 0.5, 0.2, 1.33),
+    box-shadow 0.18s;
+}
+.person .avatar {
+  width: 100%;
+  height: 100%;
+}
+.person.idle .portrait {
+  border-width: 2px;
+}
+.person.idle .avatar {
+  filter: saturate(0.43);
+  opacity: 0.83;
+}
+.person.idle .person-name {
+  color: #686e85;
+}
+.person.origin .portrait {
+  transform: scale(1.12);
+  border-width: 3px;
+  box-shadow:
+    0 0 0 4px #e9e2ff,
+    0 0 0 7px #7444ef1c,
+    0 3px 7px #6941cf25;
+}
+.portrait i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: -5px;
+  bottom: -2px;
+  width: calc(var(--diameter) * 0.39);
+  height: calc(var(--diameter) * 0.39);
+  color: white;
+  background: var(--state);
+  border-radius: 50%;
+  border: 1.5px solid white;
+}
+.portrait i svg {
+  max-width: 82%;
+  max-height: 82%;
+  stroke-width: 2.6;
+}
+.person.origin .portrait i {
+  top: -3px;
+  right: -5px;
+  bottom: auto;
+  width: 44%;
+  height: 44%;
+}
+.person-name {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  line-height: 1.4;
+  font-size: 12px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 550;
+  background: #fcfcffeb;
+  text-shadow:
+    0 0 3px white,
+    0 0 4px white;
+}
+.origin .person-name {
+  top: calc(100% + 9px);
+  color: #6440d9;
+  font-weight: 680;
+}
+.person.hot {
+  z-index: 3;
+}
+.person.hot .portrait {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 4px white,
+    0 0 0 6px var(--state),
+    0 4px 12px #39295930;
+}
+.person.hot .person-name {
+  top: calc(100% + 8px);
+}
+.person.dim {
+  opacity: 0.35;
+}
+.person.tiny .person-name {
+  font-size: 10px;
+  font-weight: 500;
+}
+.person.tiny .portrait {
+  border-width: 1.75px;
+  padding: 1px;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 8px 18px;
+  font-size: 12px;
+  gap: clamp(18px, 2.3vw, 38px);
+  color: #676c82;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--state);
+}
+.legend .origin i {
+  box-shadow: 0 0 0 3px #e6e0ff;
+}
+.legend .heard i {
+  background: #bcabf8;
+}
+.legend :is(.friend, .stranger, .hostile) i {
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+}
+.legend .stranger i {
+  background: none;
+  border-top: 2px dashed var(--state);
+}
+.map-plane .person-name {
+  transform-origin: center top;
+  transform: translateX(-50%) scale(var(--label-scale, 1));
+}
+.compact .person:not(.hot) .person-name {
+  display: none;
+}
+.compact .person.hot .person-name {
+  background: #fff;
+  padding: 2px 4px;
+  box-shadow: 0 1px 4px #16183521;
+}
+.compact .map-edges > path {
+  opacity: 0.45;
+}
