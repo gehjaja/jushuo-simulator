@@ -22,6 +22,7 @@ import type { Mind, Society, Transmission } from '../../society/types.ts'
 import { current, outcome } from '../../society/metrics.ts'
 import { authorName, provenance } from '../../society/messages.ts'
 import { Avatar } from '../Avatar.tsx'
+import { Trajectory } from './Trajectory.tsx'
 import { Action, Empty, Icon, PersonLabel, colorStyle, kinds, pc, stamp } from './controls.tsx'
 
 const measures = [
@@ -265,11 +266,13 @@ export function PersonInfo({
   topic,
   id,
   inspect,
+  rewind,
 }: {
   w: Society
   topic: number
   id: number
   inspect: (id: number) => void
+  rewind: (to: number) => void
 }) {
   const p = w.people[id],
     m = p.minds[topic],
@@ -304,8 +307,8 @@ export function PersonInfo({
           </span>
         ))}
       </div>
-      <h3>当下的判断</h3>
-      <PrivateScales m={m} />
+      <Trajectory w={w} topic={topic} id={id} rewind={rewind} />
+      <h3>当下的判断 · {stamp(w.tick)}</h3>
       <p className="sx-prose">
         {m.reason}。<br />
         观察到 {m.peerCount} 位发言或行动的居民。行动得分 {pc(m.score, 1)}，阈值 {pc(m.threshold, 1)}。

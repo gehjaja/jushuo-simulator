@@ -211,7 +211,15 @@ function Arm({ row, i, adopt }: { row: Report['rows'][number]; i: number; adopt:
   )
 }
 
-function Differences({ r, jump }: { r: Report; jump: (t: number) => void }) {
+function Differences({
+  r,
+  jump,
+  inspect,
+}: {
+  r: Report
+  jump: (t: number) => void
+  inspect: (i: number, person: number) => void
+}) {
   return (
     <section className="sx-card sx-pad sx-stack">
       <div className="sx-line sx-wrap-row">
@@ -288,12 +296,17 @@ function Differences({ r, jump }: { r: Report; jump: (t: number) => void }) {
             <div className="sx-key">
               <small>与 A 行动不同的步数 · 最大信念差距</small>
               {keyPeople.slice(0, 3).map((p) => (
-                <span key={p.id}>
-                  {p.name}
+                <button
+                  className="sx-link"
+                  key={p.id}
+                  aria-label={`查看世界 ${id} 的居民 ${p.name} ${p.steps} 步 · ${(p.beliefGap * 100).toFixed(1)} 个百分点`}
+                  onClick={() => inspect(i, p.id)}
+                >
+                  {p.name} <ArrowUpRight size={14} />
                   <b>
                     {p.steps} 步 · {(p.beliefGap * 100).toFixed(1)} 个百分点
                   </b>
-                </span>
+                </button>
               ))}
             </div>
           )}
@@ -313,7 +326,7 @@ export function Parallel({
   original: Society
   topic: number
   initial: Comparison
-  adopt: (c: Comparison, i: number) => void
+  adopt: (c: Comparison, i: number, person?: number) => void
   save: (b: Comparison) => void
 }) {
   const earliest = original.issues[topic].opened
@@ -433,6 +446,7 @@ export function Parallel({
       <Curves comparison={c} r={r} />
       <Differences
         r={r}
+        inspect={(i, id) => adopt(c, i, id)}
         jump={(t) => {
           play(false)
           jump(t)

@@ -114,6 +114,9 @@ test('society views and player forms meet WCAG color and naming checks', async (
   test.setTimeout(120000)
   await p.goto('/?society=morning')
   await audit(p, 'society')
+  await go(p, '王浩的档案')
+  await audit(p, 'resident trajectory')
+  await p.keyboard.press('Escape')
   for (const label of ['切换剧本', '实验存档', '实验说明', '切换身份']) {
     await go(p, label)
     await audit(p, label)
@@ -151,6 +154,6 @@ test('standalone society artifact cold starts with all network access blocked', 
   await go(p, '批量复核')
   await go(p, '运行 100 组')
   await expect(p.getByRole('dialog')).toContainText('100 组已完成', { timeout: 50000 })
-  await expect(p.getByRole('dialog')).toContainText('40.73%')
+  await expect(p.getByRole('dialog')).toContainText('40.45%')
   expect(requests).toEqual([])
 })

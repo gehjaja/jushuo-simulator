@@ -21,7 +21,6 @@ export function countFrame(w: Society, topic: number): Frame {
   const affirm = people.filter((p) => p.belief > 0.5).length
   const acting = people.filter((p) => p.act).length
   const edges = w.people.flatMap((p) => p.contacts)
-  const publicOpinion = affirm > people.length / 2
   const nominations = new Map<number, number>()
   for (const p of w.people)
     if (p.delegate !== null) nominations.set(p.delegate, 1 + (nominations.get(p.delegate) ?? 0))
@@ -45,8 +44,10 @@ export function countFrame(w: Society, topic: number): Frame {
     falseAction: resolved ? people.filter((p) => p.known && p.act !== truth).length : 0,
     belief: mean(people.map((p) => p.belief)),
     expectation: mean(people.map((p) => p.expectation)),
-    wrongMajority: people.filter((p) => p.expectation !== 0.5 && p.expectation > 0.5 !== publicOpinion)
-      .length,
+    wrongMajority: people.filter((p) => {
+      const amongOthers = affirm - Number(p.belief > 0.5) > (people.length - 1) / 2
+      return p.expectation !== 0.5 && p.expectation > 0.5 !== amongOthers
+    }).length,
     forgotten: minds.reduce((s, m) => s + (m.heard - m.used.length), 0),
     meanTrust: mean(edges.map((c) => c.trust)),
     leaders,

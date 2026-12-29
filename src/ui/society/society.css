@@ -1384,3 +1384,29 @@ main.sx-wrap > .sx-error {
 .sx-visit {
   margin-bottom: var(--sx-space);
 }
+.sx-run {
+  display: flex;
+  flex-direction: column;
+}
+.sx-run > .sx-time {
+  margin: 0 0 var(--sx-space);
+}
+.sx-chain {
+  scroll-margin-top: 10px;
+}
+@media (min-width: 861px) {
+  .sx-run:has(.sx-primary) {
+    flex-direction: column-reverse;
+  }
+  .sx-run:has(.sx-primary) > .sx-time {
+    margin: var(--sx-space) 0 0;
+  }
+}
+@media (max-width: 860px) {
+  .sx-parallel > .sx-design {
+    order: -2;
+  }
+  .sx-parallel > .sx-time {
+    order: -1;
+  }
+}

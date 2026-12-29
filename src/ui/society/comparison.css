@@ -216,10 +216,16 @@
   color: #575e72;
   margin-left: auto;
 }
-.sx-key span {
+.sx-key button {
   display: flex;
-  gap: 14px;
-  justify-content: space-between;
+  gap: 4px;
+  padding-block: 3px;
+  font-size: 12px;
+}
+.sx-key button b {
+  margin-left: auto;
+  color: #575e72;
+  padding-left: 5px;
 }
 .sx-table-wrap {
   max-width: 100%;

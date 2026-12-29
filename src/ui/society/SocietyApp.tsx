@@ -202,9 +202,18 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     set((s) => ({ ...s, topic }))
     focusMessage(null)
   }
-  function inspect(id: number) {
+  function inspect(id: number, scroll = true) {
     focusMessage(id)
-    browse('sources')
+    if (tab !== 'sources' || panel) browse('sources')
+    else play(false)
+    if (scroll)
+      requestAnimationFrame(() => {
+        const chain = document.querySelector<HTMLElement>('.sx-chain')
+        if (!chain) return
+        chain.scrollTop = 0
+        const box = chain.getBoundingClientRect()
+        if (box.top < 0 || box.top > window.innerHeight / 2) chain.scrollIntoView({ block: 'start' })
+      })
   }
   function replace(next: Session, target: Tab = 'map', batch: Comparison | null = null) {
     set(next)
@@ -275,7 +284,19 @@ export function SocietyApp({ exit }: { exit: () => void }) {
       case 'metrics':
         return <Metrics w={w} topic={topic} />
       case 'person':
-        return <PersonInfo w={w} topic={topic} id={person} inspect={inspect} />
+        return (
+          <PersonInfo
+            w={w}
+            topic={topic}
+            id={person}
+            inspect={inspect}
+            rewind={(to) => {
+              jump(to)
+              close()
+              browse('map')
+            }}
+          />
+        )
       case 'archive':
         return (
           <Library
@@ -370,39 +391,60 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             original={w}
             initial={comparison}
             topic={topic}
-            adopt={(batch, index) => {
+            adopt={(batch, index, selected) => {
               const lane = batch.lanes[index]
               const next = lane.world
               replace({
                 ...fresh(next, archive(s)),
                 topic: Math.min(topic, next.issues.length - 1),
-                person: Math.min(person, next.people.length - 1),
+                person: selected ?? Math.min(person, next.people.length - 1),
               })
               setVisit({
                 source: remember(s),
                 comparison: saveComparison({ ...batch, topic }),
                 lane: lane.id + ' · ' + lane.title,
               })
+              if (selected !== undefined) open('person')
             }}
             save={compare}
           />
         ) : (
           <>
             <Brief w={w} topic={topic} metrics={() => open('metrics')} change={change} />
-            {tab === 'map' && (
-              <div className="sx-primary">
-                <MapBoard w={w} topic={topic} focus={person} pick={pick} detail={detail} />
-                <Profile
-                  w={w}
-                  topic={topic}
-                  focus={person}
-                  pick={pick}
-                  detail={detail}
-                  inspect={inspect}
-                  playAs={() => role('resident')}
-                />
-              </div>
-            )}
+            <div className="sx-run">
+              <Timebar
+                tick={w.tick}
+                duration={config.duration}
+                to={jump}
+                playing={playing}
+                play={play}
+                side={
+                  <Action
+                    compact
+                    icon={GitCompareArrows}
+                    onClick={() => browse('compare')}
+                    other="sx-compare-link"
+                  >
+                    分支对照
+                    <ChevronRight size={14} />
+                  </Action>
+                }
+              />
+              {tab === 'map' && (
+                <div className="sx-primary">
+                  <MapBoard w={w} topic={topic} focus={person} pick={pick} detail={detail} />
+                  <Profile
+                    w={w}
+                    topic={topic}
+                    focus={person}
+                    pick={pick}
+                    detail={detail}
+                    inspect={inspect}
+                    playAs={() => role('resident')}
+                  />
+                </div>
+              )}
+            </div>
             {tab === 'sources' && (
               <Sources
                 w={w}
@@ -417,24 +459,6 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             {tab === 'groups' && (
               <Relations w={w} topic={topic} person={person} choose={pick} detail={detail} />
             )}
-            <Timebar
-              tick={w.tick}
-              duration={config.duration}
-              to={jump}
-              playing={playing}
-              play={play}
-              side={
-                <Action
-                  compact
-                  icon={GitCompareArrows}
-                  onClick={() => browse('compare')}
-                  other="sx-compare-link"
-                >
-                  分支对照
-                  <ChevronRight size={14} />
-                </Action>
-              }
-            />
             {tab === 'map' && (
               <Results w={w} topic={topic} browse={() => browse('sources')} inspect={inspect} />
             )}

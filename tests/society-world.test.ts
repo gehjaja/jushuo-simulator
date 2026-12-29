@@ -200,3 +200,15 @@ test('a queued reply cannot send forgotten content after a same-tick memory rest
   assert.ok(!result.people[1].minds[0].sent.includes(0))
   assert.ok(step(world).messages.some((m) => m.from === 1 && m.parent === 0))
 })
+test('each perceived majority is scored against the other residents, including an evenly split population', async () => {
+  const { countFrame } = await import('../src/society/metrics.ts')
+  const w = step(sample())
+  for (const p of w.people) {
+    const yes = p.id < 4
+    p.minds[0].belief = yes ? 0.8 : 0.2
+    p.minds[0].expectation = yes ? 0.4 : 0.6
+  }
+  assert.equal(countFrame(w, 0).wrongMajority, 0)
+  for (const p of w.people) p.minds[0].expectation = 1 - p.minds[0].expectation
+  assert.equal(countFrame(w, 0).wrongMajority, 8)
+})

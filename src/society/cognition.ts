@@ -166,17 +166,19 @@ export function weigh(
 
 function localEstimate(m: Mind, letters: Reading[], signals: Signal[], b: Beliefs) {
   const { traits: t } = b
-  const peer = signals.filter((s) => s.topic === m.prompt.id)
+  const peer = signals.filter((s) => s.topic === m.prompt.id && s.from !== b.id)
   const voices = new Map<number, number>()
+  // A copy of my own public post is a memory, not an observation of another person.
   for (const message of letters)
-    if (message.side && message.from >= 0) voices.set(message.from, message.side === 1 ? 0.94 : 0.06)
+    if (message.side && message.from >= 0 && message.from !== b.id)
+      voices.set(message.from, message.side === 1 ? 0.94 : 0.06)
   for (const observation of peer) voices.set(observation.from, observation.act ? 0.97 : 0.03)
   let norm = 0.5
   if (voices.size) {
     const sample = ([...voices.values()].reduce((s, v) => s + v, 0) + 0.22) / (voices.size + 0.44)
     norm = 0.18 * m.expectation + 0.82 * sample
   } else if (m.heard) norm = 0.5 + (m.expectation - 0.5) * 0.7
-  const usage = letters.filter((l) => l.side !== 0 && l.from >= 0 && !l.signed)
+  const usage = letters.filter((l) => l.side !== 0 && l.from >= 0 && l.from !== b.id && !l.signed)
   const term =
     m.term === null
       ? null

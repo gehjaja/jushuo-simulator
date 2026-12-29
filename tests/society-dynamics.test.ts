@@ -14,10 +14,15 @@ test('the action gap can emerge and disappear with identical weak reports', () =
     a.people.map((p) => p.minds[0].belief),
     b.people.map((p) => p.minds[0].belief),
   )
-  assert.equal(current(a).doubtingAction, 30)
+  assert.equal(current(a).doubtingAction, 29)
+  assert.equal(a.people[0].minds[0].expectation, 0.5)
+  const next = step(a)
+  assert.equal(current(next).doubtingAction, 30)
+  assert.ok(next.people[0].minds[0].peerCount > 0)
   assert.equal(current(b).doubtingAction, 0)
   assert.equal(current(a).truth, false)
-  assert.equal(current(a).wrongMajority, 30)
+  assert.equal(current(a).wrongMajority, 29)
+  assert.equal(current(next).wrongMajority, 30)
 })
 test('the naive listener can be convinced by five relays while the ledger still has one source', () => {
   const run = (countVoices: boolean) => {

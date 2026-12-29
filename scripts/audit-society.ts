@@ -48,6 +48,13 @@ for (const s of data.samples) {
         Number((observations.reduce((a, b) => a + b, 0) / (frames.length * world.people.length)).toFixed(6)),
       )
       assert.equal(lane.acting, world.people.filter((p) => p.minds[0].act).length)
+      const misses = world.people.filter((p) => {
+        const others = world.people.filter((o) => o.id !== p.id)
+        const majority = others.filter((o) => o.minds[0].belief > 0.5).length > others.length / 2
+        const estimate = p.minds[0].expectation
+        return estimate !== 0.5 && estimate > 0.5 !== majority
+      })
+      assert.equal(lane.wrongMajority, misses.length)
       let bans = 0
       for (const g of world.groups) {
         const barred = world.people

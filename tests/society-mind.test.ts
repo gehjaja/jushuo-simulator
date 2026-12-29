@@ -111,3 +111,13 @@ test('limited memory evicts earlier evidence without deleting the outside messag
   assert.equal(out.reviews.length, 4)
   assert.equal(self.inbox.length, 4)
 })
+test('reading a copy of my own announcement does not make me count myself as somebody else', () => {
+  const { self, rules } = sample()
+  self.inbox = [{ ...letter(self.id, self.id), kind: 'claim', hop: 0 }]
+  const { inbox, beliefs } = viewOf(self, rules, 1, 42)
+  const m = decide(inbox, beliefs).minds[0]
+  assert.equal(m.heard, 1)
+  assert.equal(m.peerCount, 0)
+  assert.equal(m.expectation, 0.5)
+  assert.ok(m.belief < 0.5)
+})

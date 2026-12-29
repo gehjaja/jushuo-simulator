@@ -108,7 +108,7 @@ type Props = {
   person: number
   choose: (id: number) => void
   id: number | null
-  inspect: (id: number) => void
+  inspect: (id: number, scroll?: boolean) => void
   example: () => void
 }
 export function Sources({ w, topic, person, choose, id, inspect, example }: Props) {
@@ -149,7 +149,7 @@ export function Sources({ w, topic, person, choose, id, inspect, example }: Prop
         (kind === 'proof' && m.signed) ||
         m.kind === kind,
     )
-    if (m) inspect(m.id)
+    if (m) inspect(m.id, false)
   }
   return (
     <div className="sx-sources">
