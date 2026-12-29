@@ -9,23 +9,6 @@ type Cursor = { topic: number; person: number; tick: number }
 export type Saved = Cursor & { data: Book }
 export type Session = Cursor & { full: Society; past: Saved[] }
 export type Visit = { source: Saved; comparison: string; lane: string }
-export function societyRoute() {
-  return (
-    document.documentElement.dataset.society === 'true' || new URLSearchParams(location.search).has('society')
-  )
-}
-export function setSocietyRoute(active: boolean) {
-  if (!/^https?:$/.test(location.protocol)) return
-  const url = new URL(location.href)
-  url.searchParams.delete('society')
-  url.searchParams.delete('seed')
-  url.searchParams.delete('t')
-  url.searchParams.delete('resident')
-  url.searchParams.delete('compare')
-  url.searchParams.delete('audience')
-  if (active) url.searchParams.set('society', '')
-  if (url.href !== location.href) history.replaceState(history.state, '', url)
-}
 
 const valid = (n: number, high: number) => Number.isInteger(n) && n >= 0 && n <= high
 export function remember(s: Session): Saved {
@@ -53,6 +36,48 @@ export function fresh(full: Society, past: Saved[] = []): Session {
   return { full, tick: full.tick, person: full.config.firstSpeaker, topic: full.issues.length - 1, past }
 }
 
+// Only validate the fields shown in the archive list here. Opening an entry
+// still verifies its entire replay, without replaying 10 worlds on every boot.
+function readable(item: Saved) {
+  const config = item?.data?.config
+  return (
+    item?.data?.format === 'jushuo-society/2' &&
+    sceneIds.includes(config?.scenario) &&
+    valid(config.population, 60) &&
+    valid(config.seed, 4294967295) &&
+    valid(item.tick, 48)
+  )
+}
+
+export function storeSession(
+  s: Session,
+  mode: Mode,
+  visit?: Visit,
+  comparison?: Comparison,
+  preserve = false,
+) {
+  const payload = JSON.stringify({
+    current: remember(s),
+    visit,
+    past: s.past,
+    ...(comparison && mode.role !== 'resident'
+      ? {
+          comparison: {
+            plan: comparison.plan,
+            fork: comparison.fork,
+            tick: comparison.lanes[0].world.tick,
+          },
+        }
+      : {}),
+    ...(mode.role === 'resident' ? { actor: mode.id } : {}),
+  })
+  if (preserve) {
+    const previous = localStorage.getItem(sessionKey)
+    if (previous !== null) localStorage.setItem(sessionKey + ':backup:' + Date.now(), previous)
+  }
+  localStorage.setItem(sessionKey, payload)
+}
+
 export function openSession(): {
   s: Session
   warning: string
@@ -71,8 +96,10 @@ export function openSession(): {
     const raw = localStorage.getItem(sessionKey)
     if (raw) {
       const file = JSON.parse(raw)
-      if (!Array.isArray(file.past) || file.past.length > 10) throw new Error()
-      const s = recall(file.current, file.past)
+      past = Array.isArray(file.past) ? file.past.filter(readable).slice(0, 10) : []
+      if (!Array.isArray(file.past) || past.length !== file.past.length)
+        warning = '部分历史存档无法读取，已保留可用记录。'
+      const s = recall(file.current, past)
       if (!linked && resident === null && !plan) {
         const role: Mode = valid(file.actor, s.full.people.length - 1)
           ? { role: 'resident', id: file.actor }

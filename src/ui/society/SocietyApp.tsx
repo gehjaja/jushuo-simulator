@@ -33,12 +33,12 @@ import {
   recall,
   remember,
   seek,
-  sessionKey,
-  setSocietyRoute,
+  storeSession,
   visible,
   type Session,
   type Visit,
 } from './session.ts'
+import { setSocietyRoute } from './route.ts'
 import { ChooseRole, Gallery, Intervention } from './Forms.tsx'
 import { Guide, Library, Metrics } from './Info.tsx'
 import { Brief, PersonInfo, Profile, Results } from './Scene.tsx'
@@ -71,6 +71,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const [comparison, compare] = useState<Comparison | null>(initial.comparison ?? null)
   const [visit, setVisit] = useState<Visit | undefined>(initial.visit)
   const [error, warn] = useState(initial.warning)
+  const [paused, pauseSaving] = useState(!!initial.warning)
   const [toast, notify] = useState('')
   const w = useMemo(() => visible(s), [s.full, s.tick])
   const { config } = w
@@ -88,31 +89,27 @@ export function SocietyApp({ exit }: { exit: () => void }) {
       document.title = old
     }
   }, [])
+  const activeComparison = tab === 'compare' ? (comparison ?? undefined) : undefined
+  const storageFailure = '无法保存到本机，请在实验存档中导出备份。'
   useEffect(() => {
-    if (initial.warning) return
+    if (paused) return
     try {
-      localStorage.setItem(
-        sessionKey,
-        JSON.stringify({
-          current: remember(s),
-          visit,
-          past: s.past,
-          ...(tab === 'compare' && comparison && mode.role !== 'resident'
-            ? {
-                comparison: {
-                  plan: comparison.plan,
-                  fork: comparison.fork,
-                  tick: comparison.lanes[0].world.tick,
-                },
-              }
-            : {}),
-          ...(mode.role === 'resident' ? { actor: mode.id } : {}),
-        }),
-      )
+      storeSession(s, mode, visit, activeComparison)
     } catch {
-      warn('无法保存到本机，请在实验存档中导出备份。')
+      warn(storageFailure)
     }
-  }, [s, mode, visit, initial.warning, tab, comparison])
+  }, [s, mode, visit, paused, activeComparison])
+  function saveCopy() {
+    const next = { ...s, past: archive(s) }
+    try {
+      storeSession(next, mode, visit, activeComparison, paused)
+    } catch {
+      throw new Error(storageFailure)
+    }
+    pauseSaving(false)
+    if (paused || error === storageFailure) warn('')
+    set(next)
+  }
   useEffect(() => {
     if (!toast) return
     const timer = setTimeout(() => notify(''), 2900)
@@ -313,7 +310,8 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             w={w}
             items={s.past}
             upload={upload}
-            save={() => set({ ...s, past: archive(s) })}
+            paused={paused}
+            save={saveCopy}
             load={(saved) => replace(recall(saved, archive(s)))}
           />
         )
@@ -339,7 +337,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
       <main className="sx-wrap">
         {error && (
           <div className="sx-line sx-error" role="alert">
-            {error}
+            {error} {paused && '自动保存已暂停，请在实验存档中另存进度。'}
             <Icon label="关闭提示" icon={X} onClick={() => warn('')} />
           </div>
         )}

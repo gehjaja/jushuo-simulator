@@ -157,3 +157,26 @@ test('standalone society artifact cold starts with all network access blocked', 
   await expect(p.getByRole('dialog')).toContainText('40.45%')
   expect(requests).toEqual([])
 })
+test('a direct resident visit leaves the propagation workspace untouched and downloads its code only on exit', async ({
+  page: p,
+}) => {
+  await p.goto('/?society=morning&resident=4')
+  await expect(p.getByRole('heading', { name: '我是苏晴' })).toBeVisible()
+  const legacyStored = () => p.evaluate(() => !!localStorage.getItem('jushuo:workspace:v3'))
+  expect(await legacyStored()).toBe(false)
+  const scripts = () =>
+    p.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .map((r) => r.name)
+        .filter((n) => /\/assets\/.+\.js$/.test(n)),
+    )
+  const before = await scripts()
+  await go(p, '结束扮演')
+  await go(p, '传播实验')
+  await expect(p.getByRole('button', { name: '模拟实验' })).toBeVisible()
+  expect(await legacyStored()).toBe(true)
+  expect((await scripts()).length).toBeGreaterThan(before.length)
+  await go(p, '社会实验室')
+  await expect(p.getByRole('region', { name: '居民认知' })).toBeVisible()
+})

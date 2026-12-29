@@ -1410,3 +1410,10 @@ main.sx-wrap > .sx-error {
     order: -1;
   }
 }
+.sx-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  color: #5846a3;
+  font-size: 15px;
+}

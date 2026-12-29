@@ -24,9 +24,7 @@ import {
   addRun,
   addPair,
   branchOff,
-  demo,
   edit,
-  loadLab,
   move,
   saveLab,
   selectTopic,
@@ -34,6 +32,7 @@ import {
   watch,
   type Lab,
 } from './lab.ts'
+import { storeKey, type PropagationSession } from './propagation-session.ts'
 import { Network } from './ui/Network.tsx'
 import { Announcement, Feed, Overview, Transport } from './ui/Dashboard.tsx'
 import { EventDetails, ForkForm, InjectForm, RulesForm, WorldForm } from './ui/Forms.tsx'
@@ -43,10 +42,7 @@ import { Compare } from './ui/Compare.tsx'
 import { Archive } from './ui/Archive.tsx'
 import { Knowledge } from './ui/Knowledge.tsx'
 import { knowledgeLink, setKnowledgeLink } from './knowledge-link.ts'
-import { SocietyApp } from './ui/society/SocietyApp.tsx'
-import { societyRoute, setSocietyRoute } from './ui/society/session.ts'
 
-const storeKey = 'jushuo:workspace:v3'
 const pages = [
   { key: 'lab', label: '模拟实验', icon: FlaskConical },
   { key: 'compare', label: '分支对照', icon: GitCompareArrows },
@@ -66,15 +62,6 @@ type Panel =
   | 'guide'
   | { kind: 'person'; id: number }
   | { kind: 'path'; world: World; id: number; entry?: Entry }
-
-function start(): { lab: Lab; error: string } {
-  try {
-    const stored = localStorage.getItem(storeKey) ?? localStorage.getItem('jushuo:workspace:v2')
-    return { lab: stored ? loadLab(stored) : demo(), error: '' }
-  } catch {
-    return { lab: demo(), error: '无法恢复本地记录，已打开校园示例。请导出快照以保存新进度。' }
-  }
-}
 
 function WorldBar({
   lab,
@@ -262,17 +249,22 @@ function Guide() {
   )
 }
 
-export default function App() {
-  const [initial] = useState(start)
+export default function App({
+  initial,
+  hidden,
+  enter,
+}: {
+  initial: PropagationSession
+  hidden: boolean
+  enter: () => void
+}) {
   const [lab, setLab] = useState(initial.lab)
   const [error, setError] = useState(initial.error)
   const [study, setStudy] = useState(() => studyLink(window.location.search))
   const [knowledge] = useState(() => (study ? undefined : knowledgeLink(window.location.search)))
   const [visited, visit] = useState(!!knowledge)
   const sampleWorld = useRef<World | null>(null)
-  const [page, setPage] = useState<Page>(
-    study ? 'compare' : knowledge ? 'knowledge' : societyRoute() ? 'society' : 'lab',
-  )
+  const [page, setPage] = useState<Page>(study ? 'compare' : knowledge ? 'knowledge' : 'lab')
   const [panel, setPanel] = useState<Panel | null>(null)
   const [speed, setSpeed] = useState(1)
   const [playing, setPlaying] = useState(false)
@@ -284,14 +276,14 @@ export default function App() {
   const finished = world.tick >= world.config.duration
 
   useEffect(() => {
-    if (initial.error) return
+    if (initial.error || lab === initial.lab) return
     try {
       localStorage.setItem(storeKey, saveLab(lab))
       setError('')
     } catch {
       setError('浏览器存储空间不足，请导出快照以保存进度。')
     }
-  }, [lab, initial.error])
+  }, [lab, initial])
   useEffect(() => {
     if (!toast) return
     const timer = setTimeout(() => setToast(''), 2800)
@@ -318,10 +310,12 @@ export default function App() {
     if (next !== 'compare') leaveStudy()
     if (next === 'knowledge') visit(true)
     else if (page === 'knowledge') setKnowledgeLink()
-    if (next === 'society' || page === 'society') setSocietyRoute(next === 'society')
     setPlaying(false)
     close()
-    setPage(next)
+    if (next === 'society') {
+      setPage('lab')
+      enter()
+    } else setPage(next)
   }
   function apply(next: Lab, message = '') {
     navigate('lab')
@@ -365,7 +359,7 @@ export default function App() {
     return () => window.clearInterval(timer)
   }, [playing, speed, finished])
   useEffect(() => {
-    if (page !== 'lab' || panel) return
+    if (hidden || page !== 'lab' || panel) return
     const key = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLElement &&
@@ -383,7 +377,7 @@ export default function App() {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [page, panel, toggle, seek, world.tick, finished])
+  }, [hidden, page, panel, toggle, seek, world.tick, finished])
 
   const showPath = (id: number) => open({ kind: 'path', world, id })
   const inspect = (entry: Entry) =>
@@ -479,7 +473,7 @@ export default function App() {
     }
   }
 
-  if (page === 'society') return <SocietyApp exit={() => navigate('lab')} />
+  if (hidden) return null
   return (
     <>
       <header className="topbar">

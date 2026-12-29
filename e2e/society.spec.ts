@@ -447,3 +447,47 @@ test('the selected local example, its link and file replay give matching diverge
   await p.getByLabel('消息类型').selectOption('proof')
   await expect(p.getByRole('region', { name: '消息链' })).toContainText('反对说法')
 })
+test('a broken archive entry leaves the current timeline usable and can be safely backed up', async ({
+  page: p,
+}) => {
+  await start(p)
+  await expect(clock(p)).toHaveValue('1')
+  const broken = await p.evaluate(() => {
+    const k = 'jushuo:human-lab:2'
+    const data = JSON.parse(localStorage.getItem(k)!)
+    const text = JSON.stringify({ ...data, past: [null, data.current] })
+    localStorage.setItem(k, text)
+    return text
+  })
+  await p.reload()
+  await expect(clock(p)).toHaveValue('1')
+  await go(p, '单步推进')
+  await go(p, '实验存档')
+  await expect(dialog(p)).toContainText('最近存档')
+  await expect(dialog(p)).toContainText('自动保存已暂停')
+  expect(await p.evaluate(() => localStorage.getItem('jushuo:human-lab:2'))).toBe(broken)
+  await go(p, '另存到本机')
+  await expect(dialog(p)).toContainText('已保存在本机')
+  expect(await p.evaluate(() => Object.values(localStorage))).toContain(broken)
+  await p.reload()
+  await expect(clock(p)).toHaveValue('2')
+  await go(p, '单步推进')
+  await p.reload()
+  await expect(clock(p)).toHaveValue('3')
+})
+test('unavailable browser storage cannot report a successful save, and export remains usable', async ({
+  page: p,
+}) => {
+  await p.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError')
+    }
+  })
+  await start(p)
+  await go(p, '实验存档')
+  await go(p, '另存到本机')
+  await expect(dialog(p)).toContainText('无法保存到本机')
+  await expect(dialog(p)).not.toContainText('已保存在本机')
+  const json = await download(p, '导出精简回放')
+  expect(restore(json).tick).toBe(1)
+})

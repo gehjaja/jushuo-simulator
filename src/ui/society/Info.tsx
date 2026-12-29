@@ -25,12 +25,14 @@ export function Library({
   upload,
   load,
   save,
+  paused,
 }: {
   w: Society
   items: Saved[]
   upload: (input: string) => void
   load: (s: Saved) => void
   save: () => void
+  paused: boolean
 }) {
   const [error, warn] = useState('')
   const [stored, storedAs] = useState(false)
@@ -55,12 +57,22 @@ export function Library({
           种子 {w.config.seed} · {stamp(w.tick)}
         </small>
       </div>
-      <small>自动保存本机进度。最多保留 10 份历史记录，切换实验或从过去改写时也会自动留存。</small>
+      {paused ? (
+        <Message error>自动保存已暂停。另存到本机时会先备份原记录，再恢复自动保存。</Message>
+      ) : (
+        <small>最多保留 10 份历史记录，切换实验或从过去改写时也会自动留存。</small>
+      )}
       <div className="sx-grid2">
         <Action
           onClick={() => {
-            save()
-            storedAs(true)
+            try {
+              save()
+              storedAs(true)
+              warn('')
+            } catch (e) {
+              storedAs(false)
+              warn((e as Error).message)
+            }
           }}
           icon={Archive}
         >
