@@ -178,3 +178,59 @@ test('the five relays and 100-seed browser study reproduce the model and expose 
   expect(csv.trim().split('\n')).toHaveLength(401)
   await expect(dialog(p)).toContainText('40.73%')
 })
+test('returning from a branch preserves the source world, topic, fork, plan and running position, even after reload', async ({
+  page: p,
+}) => {
+  await start(p)
+  await go(p, '消息溯源')
+  await go(p, '打开同源示例')
+  await go(p, '平行世界')
+  await p.getByLabel('对照方案').selectOption('behavior')
+  await p.getByLabel('分支起点', { exact: true }).selectOption('1')
+  await go(p, '重建四个世界')
+  await go(p, '同步单步')
+  const raw = await download(p, '导出对照回放')
+  await go(p, '查看世界 C')
+  await go(p, '单步推进')
+  await expect(clock(p)).toHaveValue('3')
+  await p.reload()
+  await go(p, '返回四世界对照')
+  await expect(p.getByLabel('分支起点', { exact: true })).toHaveValue('1')
+  await expect(p.getByLabel('对照时间')).toHaveValue('2')
+  await expect(p.getByLabel('对照方案')).toHaveValue('behavior')
+  await expect(p.getByRole('main')).toContainText('校园巴士本周末停运')
+  expect(await download(p, '导出对照回放')).toBe(raw)
+  await go(p, '社会现场')
+  await expect(clock(p)).toHaveValue('2')
+  await expect(p.getByRole('region', { name: '居民认知' })).toContainText('35.4%')
+})
+test('a later intervention is retained by the default fork, and the selected topic survives export and import', async ({
+  page: p,
+}) => {
+  await start(p)
+  await go(p, '切换身份')
+  await go(p, '神明')
+  await go(p, '进入神明模式')
+  await go(p, '干预世界')
+  await go(p, '新事件')
+  for (const [k, v] of Object.entries({
+    待判断的说法: '图书馆闭馆',
+    客观记录: '仍在开放',
+    相信时的行动: '回家',
+    另一个行动: '自习',
+  })) {
+    await p.getByLabel(k).fill(v)
+  }
+  await go(p, '投放事件')
+  await go(p, '单步推进')
+  await p.getByLabel('当前议题').selectOption('0')
+  await go(p, '平行世界')
+  await expect(p.getByLabel('分支起点', { exact: true })).toHaveValue('1')
+  const raw = await download(p, '导出对照回放')
+  await go(p, '实验存档')
+  await p
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'parallel.json', mimeType: 'application/json', buffer: Buffer.from(raw) })
+  await expect(p.getByRole('main')).toContainText('明天的早八课取消了')
+  await expect(p.getByLabel('分支起点', { exact: true })).toHaveValue('1')
+})

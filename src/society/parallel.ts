@@ -18,7 +18,7 @@ export type Lane = {
   changed: boolean
   world: Society
 }
-export type Comparison = { fork: number; plan: Plan; lanes: Lane[] }
+export type Comparison = { fork: number; plan: Plan; lanes: Lane[]; topic?: number }
 export function strategies(w: Society, plan: Plan) {
   const capacity = Math.max(1, Math.min(2, w.rules.capacity - 1))
   const base = { id: 'A', title: '基准世界', detail: '沿用分支起点的所有条件', patch: {} } as const
@@ -72,10 +72,11 @@ export function launch(w: Society, fork = w.tick, plan: Plan = 'institutions'): 
 export function progress(batch: Comparison, to = batch.lanes[0].world.config.duration): Comparison {
   return { ...batch, lanes: batch.lanes.map((l) => ({ ...l, world: advance(l.world, to) })) }
 }
-export function saveComparison({ fork, plan, lanes }: Comparison) {
+export function saveComparison({ fork, plan, lanes, topic }: Comparison) {
   const { world } = lanes[0]
   return JSON.stringify({
     format: 'jushuo-comparison/2',
+    ...(topic === undefined ? {} : { topic: inRange(topic, 0, world.issues.length - 1) }),
     fork,
     plan,
     tick: world.tick,
@@ -87,6 +88,8 @@ export function resumeComparison(json: string) {
   if (parsed?.format !== 'jushuo-comparison/2' || parsed.fork !== parsed.base?.tick)
     throw new Error('无法识别对照记录')
   const batch = progress(launch(replay(parsed.base), parsed.fork, parsed.plan), parsed.tick)
+  if (parsed.topic !== undefined)
+    batch.topic = inRange(parsed.topic, 0, batch.lanes[0].world.issues.length - 1)
   if (!equalJSON(parsed, JSON.parse(saveComparison(batch)))) throw new Error('对照记录不完整')
   return batch
 }

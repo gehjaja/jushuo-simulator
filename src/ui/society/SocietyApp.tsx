@@ -14,7 +14,7 @@ import { residentView } from '../../society/access.ts'
 import { restore, parseFile } from '../../society/snapshot.ts'
 import { echoExample, volunteerExample } from '../../society/examples.ts'
 import { scenarios } from '../../society/scenarios.ts'
-import { explanation, resumeComparison, type Comparison } from '../../society/parallel.ts'
+import { explanation, resumeComparison, saveComparison, type Comparison } from '../../society/parallel.ts'
 import type { Mode, Operation, PlayerMove, Society } from '../../society/types.ts'
 import { Modal } from '../common.tsx'
 import { Action, Header, Icon, RoleBadge, Timebar, type Tab } from './controls.tsx'
@@ -30,6 +30,7 @@ import {
   setSocietyRoute,
   visible,
   type Session,
+  type Visit,
 } from './session.ts'
 import { ChooseRole, Gallery, Intervention } from './Forms.tsx'
 import { Guide, Library, Metrics } from './Info.tsx'
@@ -61,6 +62,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const [proposed, propose] = useState<Mode['role']>('observer')
   const [message, focusMessage] = useState<number | null>(null)
   const [comparison, compare] = useState<Comparison | null>(null)
+  const [visit, setVisit] = useState<Visit | undefined>(initial.visit)
   const [error, warn] = useState(initial.warning)
   const [toast, notify] = useState('')
   const w = useMemo(() => visible(s), [s.full, s.tick])
@@ -86,6 +88,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         sessionKey,
         JSON.stringify({
           current: remember(s),
+          visit,
           past: s.past,
           ...(mode.role === 'resident' ? { actor: mode.id } : {}),
         }),
@@ -93,7 +96,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     } catch {
       warn('无法保存到本机，请在实验存档中导出备份。')
     }
-  }, [s, mode, initial.warning])
+  }, [s, mode, visit, initial.warning])
   useEffect(() => {
     if (!toast) return
     const timer = setTimeout(() => notify(''), 2900)
@@ -114,9 +117,11 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         return
       if (e.code === 'Space') {
         e.preventDefault()
+        compare(null)
         if (done) set((s) => seek(s, 0))
         play((p) => !p)
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        compare(null)
         play(false)
         set((s) => seek(s, Math.min(config.duration, Math.max(0, s.tick + (e.key === 'ArrowLeft' ? -1 : 1)))))
       }
@@ -134,6 +139,20 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   function browse(t: Tab) {
     play(false)
     close()
+    if (t === 'compare' && visit) {
+      try {
+        const source = recall(visit.source, archive(s))
+        const batch = resumeComparison(visit.comparison)
+        set(source)
+        setMode(observer)
+        compare(batch)
+        setVisit(undefined)
+        focusMessage(null)
+      } catch {
+        warn('这份对照记录无法恢复。可以将当前进度保留为独立世界。')
+        return
+      }
+    }
     switchTab(t)
     window.scrollTo(0, 0)
   }
@@ -164,10 +183,14 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   }
   function replace(next: Session, target: Tab = 'map', batch: Comparison | null = null) {
     set(next)
+    setVisit(undefined)
     focusMessage(null)
     setMode(observer)
     compare(batch)
-    browse(target)
+    play(false)
+    close()
+    switchTab(target)
+    window.scrollTo(0, 0)
   }
   function start(world: Society) {
     replace(fresh(world, archive(s)))
@@ -204,7 +227,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   function upload(input: string) {
     if (parseFile(input)?.format === 'jushuo-comparison/2') {
       const c = resumeComparison(input)
-      replace(fresh(c.lanes[0].world, archive(s)), 'compare', c)
+      replace({ ...fresh(c.lanes[0].world, archive(s)), topic: c.topic ?? 0 }, 'compare', c)
     } else start(restore(input))
   }
   function overlay() {
@@ -295,16 +318,36 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             )}
           </div>
         </div>
+        {visit && (
+          <div className="sx-line sx-note sx-visit sx-wrap-row">
+            <span>正在查看世界 {visit.lane}。返回时会另存当前进度。</span>
+            <div className="sx-actions sx-wrap-row">
+              <Action compact onClick={() => setVisit(undefined)}>
+                保留为独立世界
+              </Action>
+              <Action compact solid onClick={() => browse('compare')}>
+                返回四世界对照
+              </Action>
+            </div>
+          </div>
+        )}
         {tab === 'compare' ? (
           <Parallel
             original={w}
             initial={comparison}
             topic={topic}
-            adopt={(next) => {
+            adopt={(batch, index) => {
+              const lane = batch.lanes[index]
+              const next = lane.world
               replace({
                 ...fresh(next, archive(s)),
                 topic: Math.min(topic, next.issues.length - 1),
                 person: Math.min(person, next.people.length - 1),
+              })
+              setVisit({
+                source: remember(s),
+                comparison: saveComparison({ ...batch, topic }),
+                lane: lane.id + ' · ' + lane.title,
               })
             }}
             save={compare}

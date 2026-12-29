@@ -7,6 +7,7 @@ export const sessionKey = 'jushuo:human-lab:2'
 type Cursor = { topic: number; person: number; tick: number }
 export type Saved = Cursor & { data: Book }
 export type Session = Cursor & { full: Society; past: Saved[] }
+export type Visit = { source: Saved; comparison: string; lane: string }
 export function societyRoute() {
   return (
     document.documentElement.dataset.society === 'true' || new URLSearchParams(location.search).has('society')
@@ -48,7 +49,7 @@ export function fresh(full: Society, past: Saved[] = []): Session {
   return { full, tick: full.tick, person: full.config.firstSpeaker, topic: full.issues.length - 1, past }
 }
 
-export function openSession(): { s: Session; warning: string; role: Mode } {
+export function openSession(): { s: Session; warning: string; role: Mode; visit?: Visit } {
   const p = new URLSearchParams(location.search)
   const linked = p.get('society') as Scene
   const observer = { role: 'observer' } as const
@@ -64,7 +65,14 @@ export function openSession(): { s: Session; warning: string; role: Mode } {
         const role: Mode = valid(file.actor, s.full.people.length - 1)
           ? { role: 'resident', id: file.actor }
           : observer
-        return { s, warning, role }
+        return {
+          s,
+          warning,
+          role,
+          ...(file.visit && typeof file.visit.comparison === 'string' && typeof file.visit.lane === 'string'
+            ? { visit: file.visit }
+            : {}),
+        }
       }
       past = archive(s)
     }

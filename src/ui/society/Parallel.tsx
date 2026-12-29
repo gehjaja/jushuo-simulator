@@ -301,12 +301,13 @@ export function Parallel({
   original: Society
   topic: number
   initial: Comparison | null
-  adopt: (w: Society) => void
+  adopt: (c: Comparison, i: number) => void
   save: (b: Comparison) => void
 }) {
   const earliest = original.issues[topic].opened
   const upper = Math.min(original.config.duration - 1, original.tick)
-  const [fork, change] = useState(initial?.fork ?? earliest)
+  const latest = original.commands.at(-1)?.tick ?? earliest
+  const [fork, change] = useState(initial?.fork ?? Math.max(earliest, latest))
   const [plan, select] = useState<Plan>(initial?.plan ?? 'institutions')
   const [playing, play] = useState(false)
   const [batch, check] = useState(false)
@@ -390,7 +391,7 @@ export function Parallel({
       </section>
       <div className="sx-arms">
         {r.rows.map((row, i) => (
-          <Arm row={row} i={i} key={i} adopt={() => adopt(c.lanes[i].world)} />
+          <Arm row={row} i={i} key={i} adopt={() => adopt(c, i)} />
         ))}
       </div>
       <Timebar
@@ -406,7 +407,7 @@ export function Parallel({
             items={[
               {
                 label: '导出对照回放',
-                onClick: () => saveFile(saveComparison(c), 'society.comparison.json'),
+                onClick: () => saveFile(saveComparison({ ...c, topic }), 'society.comparison.json'),
               },
             ]}
           />

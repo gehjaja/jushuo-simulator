@@ -1380,3 +1380,7 @@ main.sx-wrap > .sx-error {
     animation: none !important;
   }
 }
+
+.sx-visit {
+  margin-bottom: var(--sx-space);
+}
