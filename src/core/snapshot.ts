@@ -56,7 +56,7 @@ export function fork(world: World, tick: number, name: string, patch: RulesPatch
   return Object.keys(patch).length ? changeRules(copy, patch) : copy
 }
 
-function equalJSON(a: unknown, b: unknown): boolean {
+export function equalJSON(a: unknown, b: unknown): boolean {
   if (a === b) return true
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b))
     return false
