@@ -290,3 +290,8 @@ npm run test:e2e
 ```
 
 浏览器测试会先构建，再用 Playwright 在 4173 端口检查生产版。优先使用 `CHROMIUM_PATH` 或 `/usr/bin/chromium`。若没有兼容的 Chromium，可用 `npx playwright install chromium` 安装测试浏览器。离线测试在断网的空文档中载入单文件 HTML，检查无外部请求，核对浏览器和 Node.js 的完整终局快照，并复跑 100 对文化馆场景。网页测试也核对主检验、导入场景的逐种子结果、知识移除、停止计算、历史迁移、移动端和无障碍。生成知情实验结果后可另用 `npm run verify:offline` 断网重跑两组全部 13,200 对，逐行比对 CSV 和网页内置汇总。
+
+## 贡献者
+
+- [gehjaja](https://github.com/gehjaja) · 项目维护者
+- OpenAI Codex · AI 辅助贡献，参与项目文档整理与许可信息核对。
