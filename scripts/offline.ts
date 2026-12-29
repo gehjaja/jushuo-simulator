@@ -33,5 +33,9 @@ const html = load('index.html')
       '</template></body>',
   )
 writeFileSync('dist/jushuo.html', html)
+writeFileSync(
+  'dist/society.html',
+  html.replace('<html lang="zh-CN">', '<html lang="zh-CN" data-society="true">'),
+)
 writeFileSync('dist/NOTICE.txt', notice)
-console.log('离线版已生成  dist/jushuo.html')
+console.log('离线版已生成  dist/jushuo.html  dist/society.html')

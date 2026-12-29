@@ -1,0 +1,385 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  ChevronDown,
+  ChevronRight,
+  GitCompareArrows,
+  GraduationCap,
+  House,
+  Layers,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react'
+import { apply, step } from '../../society/engine.ts'
+import { residentView } from '../../society/access.ts'
+import { restore, parseFile } from '../../society/snapshot.ts'
+import { echoExample, volunteerExample } from '../../society/examples.ts'
+import { scenarios } from '../../society/scenarios.ts'
+import { explanation, resumeComparison, type Comparison } from '../../society/parallel.ts'
+import type { Mode, Operation, PlayerMove, Society } from '../../society/types.ts'
+import { Modal } from '../common.tsx'
+import { Action, Header, Icon, RoleBadge, Timebar, type Tab } from './controls.tsx'
+import {
+  amend,
+  archive,
+  fresh,
+  openSession,
+  recall,
+  remember,
+  seek,
+  sessionKey,
+  setSocietyRoute,
+  visible,
+  type Session,
+} from './session.ts'
+import { ChooseRole, Gallery, Intervention } from './Forms.tsx'
+import { Guide, Library, Metrics } from './Info.tsx'
+import { Brief, PersonInfo, Profile, Results } from './Scene.tsx'
+import { MapBoard } from './MapBoard.tsx'
+import { Relations } from './Relations.tsx'
+import { Sources } from './Sources.tsx'
+import { Resident } from './Resident.tsx'
+import { Parallel } from './Parallel.tsx'
+
+const titles = {
+  help: '实验说明',
+  archive: '实验存档',
+  gallery: '选择实验剧本',
+  role: '切换身份',
+  intervention: '干预世界',
+  person: '居民档案',
+  metrics: '社会指标',
+}
+type Overlay = keyof typeof titles
+const observer = { role: 'observer' } as const
+export function SocietyApp({ exit }: { exit: () => void }) {
+  const [initial] = useState(openSession)
+  const [s, set] = useState(initial.s)
+  const [mode, setMode] = useState<Mode>(initial.role)
+  const [playing, play] = useState(false)
+  const [tab, switchTab] = useState<Tab>('map')
+  const [panel, display] = useState<Overlay | null>(null)
+  const [proposed, propose] = useState<Mode['role']>('observer')
+  const [message, focusMessage] = useState<number | null>(null)
+  const [comparison, compare] = useState<Comparison | null>(null)
+  const [error, warn] = useState(initial.warning)
+  const [toast, notify] = useState('')
+  const w = useMemo(() => visible(s), [s.full, s.tick])
+  const { config } = w
+  const topic = Math.min(s.topic, w.issues.length - 1)
+  const person = s.person
+  const done = w.tick >= config.duration
+  const past = s.tick < s.full.tick
+  const title = scenarios[config.scenario].title
+  const Place = config.scenario === 'utopia' ? House : GraduationCap
+  useEffect(() => {
+    const old = document.title
+    document.title = '据说 · 微型人类社会实验室 V2.0'
+    setSocietyRoute(true)
+    return () => {
+      document.title = old
+    }
+  }, [])
+  useEffect(() => {
+    if (initial.warning) return
+    try {
+      localStorage.setItem(
+        sessionKey,
+        JSON.stringify({
+          current: remember(s),
+          past: s.past,
+          ...(mode.role === 'resident' ? { actor: mode.id } : {}),
+        }),
+      )
+    } catch {
+      warn('无法保存到本机，请在实验存档中导出备份。')
+    }
+  }, [s, mode, initial.warning])
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => notify(''), 2900)
+    return () => clearTimeout(timer)
+  }, [toast])
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (
+        mode.role === 'resident' ||
+        panel ||
+        tab === 'compare' ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.shiftKey ||
+        e.target !== document.body
+      )
+        return
+      if (e.code === 'Space') {
+        e.preventDefault()
+        if (done) set((s) => seek(s, 0))
+        play((p) => !p)
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        play(false)
+        set((s) => seek(s, Math.min(config.duration, Math.max(0, s.tick + (e.key === 'ArrowLeft' ? -1 : 1)))))
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [tab, mode, panel, done, config.duration])
+  function open(p: Overlay) {
+    play(false)
+    display(p)
+  }
+  function close() {
+    display(null)
+  }
+  function browse(t: Tab) {
+    play(false)
+    close()
+    switchTab(t)
+    window.scrollTo(0, 0)
+  }
+  function role(r: Mode['role']) {
+    propose(r)
+    open('role')
+  }
+  function enter(r: Mode) {
+    setMode(r)
+    close()
+    if (r.role === 'resident') {
+      set((s) => ({ ...s, person: r.id }))
+      notify('')
+      browse('map')
+    }
+  }
+  function pick(person: number) {
+    set((s) => ({ ...s, person }))
+  }
+  function change(topic: number) {
+    compare(null)
+    set((s) => ({ ...s, topic }))
+    focusMessage(null)
+  }
+  function inspect(id: number) {
+    focusMessage(id)
+    browse('sources')
+  }
+  function replace(next: Session, target: Tab = 'map', batch: Comparison | null = null) {
+    set(next)
+    focusMessage(null)
+    setMode(observer)
+    compare(batch)
+    browse(target)
+  }
+  function start(world: Society) {
+    replace(fresh(world, archive(s)))
+  }
+  function echo() {
+    const { world, person, topic } = echoExample()
+    replace({ ...fresh(world, archive(s)), person, topic }, 'sources')
+    focusMessage(world.messages.at(-1)!.id)
+  }
+  function intervene(op: Operation) {
+    const next = apply(w, mode, op)
+    set(amend(s, next))
+    focusMessage(null)
+    compare(null)
+    browse('map')
+    notify(past ? '已保留原进度并从此刻分支' : '干预已记录，将在下一步影响判断')
+  }
+  function act(move: PlayerMove) {
+    if (mode.role !== 'resident') return
+    try {
+      const base = w.pending[mode.id] ? w : apply(w, mode, { type: 'move', actor: mode.id, move })
+      set(amend(s, step(base)))
+      compare(null)
+      window.scrollTo(0, 0)
+    } catch (e) {
+      warn((e as Error).message)
+    }
+  }
+  function jump(to: number) {
+    compare(null)
+    set((s) => seek(s, to))
+    focusMessage(null)
+  }
+  function upload(input: string) {
+    if (parseFile(input)?.format === 'jushuo-comparison/2') {
+      const c = resumeComparison(input)
+      replace(fresh(c.lanes[0].world, archive(s)), 'compare', c)
+    } else start(restore(input))
+  }
+  function overlay() {
+    switch (panel) {
+      case 'role':
+        return <ChooseRole w={w} initial={proposed} person={person} enter={enter} />
+      case 'intervention':
+        return <Intervention w={w} topic={topic} act={intervene} history={past} />
+      case 'gallery':
+        return <Gallery world={w} create={start} example={echo} volunteer={() => start(volunteerExample())} />
+      case 'help':
+        return <Guide w={w} />
+      case 'metrics':
+        return <Metrics w={w} topic={topic} />
+      case 'person':
+        return <PersonInfo w={w} topic={topic} id={person} inspect={inspect} />
+      case 'archive':
+        return (
+          <Library
+            w={w}
+            items={s.past}
+            upload={upload}
+            save={() => set({ ...s, past: archive(s) })}
+            load={(saved) => replace(recall(saved, archive(s)))}
+          />
+        )
+    }
+  }
+  if (mode.role === 'resident')
+    return (
+      <Resident
+        self={residentView(w, mode.id)}
+        topic={topic}
+        choose={change}
+        submit={act}
+        error={error}
+        leave={() => enter(observer)}
+      />
+    )
+  const detail = () => open('person')
+  return (
+    <div className="sx-lab">
+      <Header tab={tab} change={browse} exit={exit} help={() => open('help')} files={() => open('archive')} />
+      <main className="sx-wrap">
+        {error && (
+          <div className="sx-line sx-error" role="alert">
+            {error}
+            <Icon label="关闭提示" icon={X} onClick={() => warn('')} />
+          </div>
+        )}
+        <div className="sx-heading">
+          <div className="sx-title-group">
+            <h1>
+              <button aria-label={'切换剧本 ' + title} title="切换剧本" onClick={() => open('gallery')}>
+                {title}
+                <ChevronDown size={20} />
+              </button>
+            </h1>
+            <span className="sx-world-meta">
+              <Place size={16} />
+              {config.scenario === 'utopia' ? '林荫社区' : '青禾校园'}
+              <i />
+              {w.people.length} 人<i />
+              种子 {config.seed}
+            </span>
+          </div>
+          <div className="sx-actions">
+            {past && tab !== 'compare' && <span className="sx-past">回看中</span>}
+            <Action icon={Layers} label="剧本库" onClick={() => open('gallery')} other="sx-open-scenes">
+              剧本库
+            </Action>
+            {tab !== 'compare' && (
+              <>
+                <Action
+                  onClick={() => role(mode.role)}
+                  other="sx-identity"
+                  label={'切换身份 ' + (mode.role === 'god' ? '神明' : '观察者')}
+                >
+                  <RoleBadge mode={mode} />
+                  <ChevronDown size={14} />
+                </Action>
+                {mode.role === 'god' && (
+                  <Action icon={SlidersHorizontal} solid onClick={() => open('intervention')} disabled={done}>
+                    干预世界
+                  </Action>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+        {tab === 'compare' ? (
+          <Parallel
+            original={w}
+            initial={comparison}
+            topic={topic}
+            adopt={(next) => {
+              replace({
+                ...fresh(next, archive(s)),
+                topic: Math.min(topic, next.issues.length - 1),
+                person: Math.min(person, next.people.length - 1),
+              })
+            }}
+            save={compare}
+          />
+        ) : (
+          <>
+            <Brief w={w} topic={topic} metrics={() => open('metrics')} change={change} />
+            {tab === 'map' && (
+              <div className="sx-primary">
+                <MapBoard w={w} topic={topic} focus={person} pick={pick} detail={detail} />
+                <Profile
+                  w={w}
+                  topic={topic}
+                  focus={person}
+                  pick={pick}
+                  detail={detail}
+                  inspect={inspect}
+                  playAs={() => role('resident')}
+                />
+              </div>
+            )}
+            {tab === 'sources' && (
+              <Sources
+                w={w}
+                topic={topic}
+                person={person}
+                choose={pick}
+                id={message}
+                inspect={inspect}
+                example={echo}
+              />
+            )}
+            {tab === 'groups' && (
+              <Relations w={w} topic={topic} person={person} choose={pick} detail={detail} />
+            )}
+            <Timebar
+              tick={w.tick}
+              duration={config.duration}
+              to={jump}
+              playing={playing}
+              play={play}
+              side={
+                <Action
+                  compact
+                  icon={GitCompareArrows}
+                  onClick={() => browse('compare')}
+                  other="sx-compare-link"
+                >
+                  分支对照
+                  <ChevronRight size={14} />
+                </Action>
+              }
+            />
+            {tab === 'map' && (
+              <Results w={w} topic={topic} browse={() => browse('sources')} inspect={inspect} />
+            )}
+          </>
+        )}
+        <footer className="sx-foot">{explanation}</footer>
+      </main>
+      {panel && (
+        <Modal
+          title={titles[panel]}
+          close={close}
+          drawer={panel === 'person' || panel === 'intervention'}
+          wide={panel === 'gallery'}
+        >
+          {overlay()}
+        </Modal>
+      )}
+      {toast && (
+        <div className="sx-toast" role="status">
+          {toast}
+        </div>
+      )}
+    </div>
+  )
+}

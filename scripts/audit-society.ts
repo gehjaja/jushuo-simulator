@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util'
 import { createSociety, advance } from '../src/society/engine.ts'
 import { launch, progress, report, markdown, resumeComparison, table } from '../src/society/parallel.ts'
 import { trial, summarize, type Trial } from '../src/society/study.ts'
-import { pairedCSV, summaryText, type Study } from './society-report.ts'
+import { pairedCSV, summaryText, type Study } from '../src/society/study-report.ts'
 
 const {
   values: { out },

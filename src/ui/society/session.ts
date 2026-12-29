@@ -1,0 +1,101 @@
+import { advance, createSociety } from '../../society/engine.ts'
+import { book, replay, restore } from '../../society/snapshot.ts'
+import { sceneIds } from '../../society/scenarios.ts'
+import type { Book, Mode, Scene, Society } from '../../society/types.ts'
+
+export const sessionKey = 'jushuo:human-lab:2'
+type Cursor = { topic: number; person: number; tick: number }
+export type Saved = Cursor & { data: Book }
+export type Session = Cursor & { full: Society; past: Saved[] }
+export function societyRoute() {
+  return (
+    document.documentElement.dataset.society === 'true' || new URLSearchParams(location.search).has('society')
+  )
+}
+export function setSocietyRoute(active: boolean) {
+  if (!/^https?:$/.test(location.protocol)) return
+  const url = new URL(location.href)
+  url.searchParams.delete('society')
+  url.searchParams.delete('seed')
+  url.searchParams.delete('t')
+  if (active) url.searchParams.set('society', '')
+  if (url.href !== location.href) history.replaceState(history.state, '', url)
+}
+
+const valid = (n: number, high: number) => Number.isInteger(n) && n >= 0 && n <= high
+export function remember(s: Session): Saved {
+  return { tick: s.tick, person: s.person, topic: s.topic, data: book(s.full) }
+}
+
+export function recall(x: Saved, past: Saved[]): Session {
+  const full = restore(JSON.stringify(x.data))
+  if (
+    !valid(x.tick, full.tick) ||
+    !valid(x.person, full.people.length - 1) ||
+    !valid(x.topic, full.issues.length - 1)
+  )
+    throw new Error('存档位置有误')
+  return { full, tick: x.tick, person: x.person, topic: x.topic, past }
+}
+
+export function archive(s: Session) {
+  const item = remember(s)
+  const code = JSON.stringify(item.data)
+  return [item, ...s.past.filter((x) => JSON.stringify(x.data) !== code)].slice(0, 10)
+}
+
+export function fresh(full: Society, past: Saved[] = []): Session {
+  return { full, tick: full.tick, person: full.config.firstSpeaker, topic: full.issues.length - 1, past }
+}
+
+export function openSession(): { s: Session; warning: string; role: Mode } {
+  const p = new URLSearchParams(location.search)
+  const linked = p.get('society') as Scene
+  const observer = { role: 'observer' } as const
+  let warning = ''
+  let past: Saved[] = []
+  try {
+    const raw = localStorage.getItem(sessionKey)
+    if (raw) {
+      const file = JSON.parse(raw)
+      if (!Array.isArray(file.past) || file.past.length > 10) throw new Error()
+      const s = recall(file.current, file.past)
+      if (!linked) {
+        const role: Mode = valid(file.actor, s.full.people.length - 1)
+          ? { role: 'resident', id: file.actor }
+          : observer
+        return { s, warning, role }
+      }
+      past = archive(s)
+    }
+  } catch {
+    warning = '本机记录无法恢复，已载入示例。可通过实验存档导入备份。'
+  }
+  const scenario = sceneIds.includes(linked) ? linked : 'morning'
+  const seed = p.get('seed')
+  const n = seed !== null && /^\d+$/.test(seed) && valid(+seed, 4294967295) ? +seed : 42
+  const at = p.get('t')
+  const tick = at !== null && /^\d+$/.test(at) && valid(+at, 12) ? +at : scenario === 'morning' ? 5 : 0
+  const world = advance(createSociety({ scenario, seed: n }), tick)
+  const s = fresh(world, past)
+  if (scenario === 'morning') {
+    const distance = ([x, y]: number[]) => Math.hypot(x - 50, y - 50)
+    const example = world.people
+      .filter((p) => p.minds[0].act && p.minds[0].belief < 0.5)
+      .sort((a, b) => distance(a.position) - distance(b.position))[0]
+    if (example) s.person = example.id
+  }
+  return { s, warning, role: observer }
+}
+export function visible(s: Session) {
+  return s.tick === s.full.tick ? s.full : replay(book(s.full), s.tick)
+}
+export function seek(s: Session, tick: number): Session {
+  const full = tick > s.full.tick ? advance(s.full, tick) : s.full
+  return { ...s, full, tick }
+}
+export function amend(s: Session, world: Society): Session {
+  const newTopic = world.issues.length > visible(s).issues.length
+  const topic = newTopic ? world.issues.length - 1 : Math.min(s.topic, world.issues.length - 1)
+  return { ...s, full: world, tick: world.tick, topic, past: s.tick < s.full.tick ? archive(s) : s.past }
+}

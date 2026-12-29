@@ -43,12 +43,15 @@ import { Compare } from './ui/Compare.tsx'
 import { Archive } from './ui/Archive.tsx'
 import { Knowledge } from './ui/Knowledge.tsx'
 import { knowledgeLink, setKnowledgeLink } from './knowledge-link.ts'
+import { SocietyApp } from './ui/society/SocietyApp.tsx'
+import { societyRoute, setSocietyRoute } from './ui/society/session.ts'
 
 const storeKey = 'jushuo:workspace:v3'
 const pages = [
   { key: 'lab', label: '模拟实验', icon: FlaskConical },
   { key: 'compare', label: '分支对照', icon: GitCompareArrows },
   { key: 'knowledge', label: '知情实验', icon: ChartColumn },
+  { key: 'society', label: '社会实验室', icon: UsersRound },
   { key: 'archive', label: '世界存档', icon: ArchiveIcon },
 ] as const
 type Page = (typeof pages)[number]['key']
@@ -267,7 +270,9 @@ export default function App() {
   const [knowledge] = useState(() => (study ? undefined : knowledgeLink(window.location.search)))
   const [visited, visit] = useState(!!knowledge)
   const sampleWorld = useRef<World | null>(null)
-  const [page, setPage] = useState<Page>(study ? 'compare' : knowledge ? 'knowledge' : 'lab')
+  const [page, setPage] = useState<Page>(
+    study ? 'compare' : knowledge ? 'knowledge' : societyRoute() ? 'society' : 'lab',
+  )
   const [panel, setPanel] = useState<Panel | null>(null)
   const [speed, setSpeed] = useState(1)
   const [playing, setPlaying] = useState(false)
@@ -313,6 +318,7 @@ export default function App() {
     if (next !== 'compare') leaveStudy()
     if (next === 'knowledge') visit(true)
     else if (page === 'knowledge') setKnowledgeLink()
+    if (next === 'society' || page === 'society') setSocietyRoute(next === 'society')
     setPlaying(false)
     close()
     setPage(next)
@@ -473,6 +479,7 @@ export default function App() {
     }
   }
 
+  if (page === 'society') return <SocietyApp exit={() => navigate('lab')} />
   return (
     <>
       <header className="topbar">

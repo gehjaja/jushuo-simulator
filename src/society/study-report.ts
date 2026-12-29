@@ -1,6 +1,6 @@
-import { explanation, plans, sign } from '../src/society/parallel.ts'
-import { scenarios } from '../src/society/scenarios.ts'
-import { precise, type Summary, type Trial } from '../src/society/study.ts'
+import { explanation, plans, sign } from './parallel.ts'
+import { scenarios } from './scenarios.ts'
+import { precise, type Summary, type Trial } from './study.ts'
 
 export type Study = { seeds: number[]; samples: Summary[] }
 export function pairedCSV(trials: Trial[]) {

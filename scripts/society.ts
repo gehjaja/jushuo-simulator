@@ -17,7 +17,7 @@ import {
 import { trial, summarize, type Trial } from '../src/society/study.ts'
 import { inRange } from '../src/core/world.ts'
 import type { Scene, Settings } from '../src/society/types.ts'
-import { pairedCSV, summaryText, type Study } from './society-report.ts'
+import { pairedCSV, summaryText, type Study } from '../src/society/study-report.ts'
 
 const string = { type: 'string' } as const
 const { values: v } = parseArgs({
