@@ -199,7 +199,7 @@ export function Profile({
             <b>
               我知道的
               <small>
-                {m.voices} 人转述 · {m.sources} 个可辨来源
+                {m.voices} 个发言者 · {m.sources} 个可辨来源
               </small>
             </b>
             {latest ? (
@@ -227,7 +227,7 @@ export function Profile({
           </i>
           <div>
             <b>
-              我的行动<em>{w.tick > i.opened ? (m.act ? i.yes : i.no) : '待决定'}</em>
+              我的行动<em>{w.tick > i.opened && m.heard ? (m.act ? i.yes : i.no) : '待决定'}</em>
             </b>
             <p title={m.reason}>{m.reason}</p>
           </div>

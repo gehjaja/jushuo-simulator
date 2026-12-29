@@ -170,7 +170,9 @@ export function apply(world: Society, mode: Mode, input: Operation) {
         mechanism: 'coordination' as const,
       }
       w.issues.push(issue)
-      for (const p of w.people) p.minds = p.minds.concat(newMind(issue, p))
+      // A private subject has only a neutral slot in the external matrix.
+      // Delivery installs its prompt locally. Unaware actors never see it.
+      for (const p of w.people) p.minds = p.minds.concat(newMind({ ...issue, claim: '', yes: '', no: '' }, p))
     }
     const who = w.people[op.from]
     const audience =
@@ -200,17 +202,21 @@ export function step(world: Society) {
     let checks: { topic: number; message: number | null }[] = result.checks
     if (move) {
       const manual = enact(residentView(world, id), move)
-      speech = manual.speak
-      checks = manual.checks
-      for (const m of result.minds) {
-        const prev = p.minds[m.prompt.id]
-        m.sent = prev.sent.filter((old) => m.used.includes(old))
-        m.lastCheck = prev.lastCheck
+      if (move.talk !== 'auto') {
+        speech = manual.speak
+        checks = manual.checks
+        for (const m of result.minds) {
+          const prev = p.minds[m.prompt.id]
+          m.sent = prev.sent.filter((old) => m.used.includes(old))
+          m.lastCheck = prev.lastCheck
+        }
       }
-      const mind = result.minds[move.topic]
+      const mind = result.minds.find((m) => m.prompt.id === move.topic)!
       if (move.act !== undefined) {
         mind.act = move.act
-        mind.reason = '由玩家选择' + (move.act ? mind.prompt.yes : mind.prompt.no)
+        mind.reason =
+          (move.talk === 'auto' ? '本次指定行动为' : '由玩家选择') +
+          (move.act ? mind.prompt.yes : mind.prompt.no)
       }
       if (move.talk === 'check') mind.lastCheck = tick
       if (move.message !== undefined && move.talk !== 'check' && !mind.sent.includes(move.message))
@@ -218,7 +224,9 @@ export function step(world: Society) {
       w.events.push({ kind: '居民行动', actor: id, tick, text: manual.text, topic: move.topic })
     }
     const { events, ...relations } = adapt(inbox, beliefs, result)
-    Object.assign(p, relations, { inbox: [], memory: result.memory, minds: result.minds, mood: result.mood })
+    const minds = p.minds.slice()
+    for (const m of result.minds) minds[m.prompt.id] = m
+    Object.assign(p, relations, { inbox: [], memory: result.memory, minds, mood: result.mood })
     w.reviews.push(...result.reviews)
     w.events.push(...events)
     for (const s of speech) outbox.push({ from: id, speech: s })
@@ -236,12 +244,14 @@ export function step(world: Society) {
     p.signals = p.contacts
       .filter((c) => !c.excluded)
       .flatMap((c) =>
-        w.people[c.id].minds.map((m) => ({
-          from: c.id,
-          topic: m.prompt.id,
-          act: m.act,
-          term: m.term === null ? null : Number(m.act),
-        })),
+        w.people[c.id].minds
+          .filter((m) => m.heard && p.minds[m.prompt.id].heard)
+          .map((m) => ({
+            from: c.id,
+            topic: m.prompt.id,
+            act: m.act,
+            term: m.term === null ? null : Number(m.act),
+          })),
       )
   }
   updateFacts(w)

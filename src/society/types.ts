@@ -132,7 +132,7 @@ export type Speech = {
 export type PlayerMove = {
   topic: number
   act?: boolean
-  talk: 'silent' | 'assert' | 'relay' | 'challenge' | 'check'
+  talk: 'silent' | 'assert' | 'relay' | 'challenge' | 'check' | 'auto'
   to?: number
   side?: 1 | -1
   message?: number

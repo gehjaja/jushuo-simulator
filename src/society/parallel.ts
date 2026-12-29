@@ -7,8 +7,8 @@ import { book, replay, parseFile } from './snapshot.ts'
 import { scenarios } from './scenarios.ts'
 import type { Frame, Policy, Society } from './types.ts'
 
-export type Plan = 'institutions' | 'behavior'
-export const plans = { institutions: '制度对照', behavior: '认知与传播' }
+export type Plan = 'institutions' | 'behavior' | 'script'
+export const plans = { institutions: '制度对照', behavior: '认知与传播', script: '剧本变量' }
 export const explanation = '结果只描述本模型、初始条件与规则下的模拟，不代表现实社会规律。'
 export type Lane = {
   id: 'A' | 'B' | 'C' | 'D'
@@ -19,7 +19,8 @@ export type Lane = {
   world: Society
 }
 export type Comparison = { fork: number; plan: Plan; lanes: Lane[]; topic?: number }
-export function strategies(w: Society, plan: Plan) {
+type Condition = Pick<Lane, 'id' | 'title' | 'detail' | 'patch'> & { starters?: number[] }
+export function strategies(w: Society, plan: Plan): readonly Condition[] {
   const capacity = Math.max(1, Math.min(2, w.rules.capacity - 1))
   const base = { id: 'A', title: '基准世界', detail: '沿用分支起点的所有条件', patch: {} } as const
   if (plan === 'institutions')
@@ -56,15 +57,77 @@ export function strategies(w: Society, plan: Plan) {
         patch: { sharing: 0 },
       },
     ] as const
+  if (plan === 'script') {
+    const scenario = w.config.scenario
+    const variable = (['B', 'C', 'D'] as const).map((id, i): Condition => {
+      if (scenario === 'party') {
+        const n = w.people.length
+        const goal = [1, Math.max(2, Math.round(n * 0.1)), Math.max(3, Math.ceil(n * 0.3))][i]
+        const starters = w.people
+          .filter((p) => !p.minds[0].act && !w.pending[p.id])
+          .slice(0, goal)
+          .map((p) => p.id)
+        return {
+          id,
+          title: `${goal} 人先报名`,
+          detail: `下一步让 ${starters.length} 位未报名者先报名，保留自主交流`,
+          patch: {},
+          starters,
+        }
+      }
+      if (scenario === 'utopia') {
+        const resources = [0.5, 1, 3][i]
+        return {
+          id,
+          title: `人均 ${resources} 份`,
+          detail: '改变可领取物资数量，每人基本需求为一份',
+          patch: { resources },
+        }
+      }
+      if (scenario === 'babel') {
+        const mutation = [0, 0.15, 0.75][i]
+        return {
+          id,
+          title: `改写 ${mutation * 100}%`,
+          detail: '改变转述时的改写倾向，其他语义规则保持不变',
+          patch: { mutation },
+        }
+      }
+      if (scenario === 'ballot') {
+        const pressure = [0, 0.5, 1][i]
+        return {
+          id,
+          title: `压力 ${pressure * 100}%`,
+          detail: '改变群体预期对一票重要性的影响',
+          patch: { pressure },
+        }
+      }
+      const checking = [0, 0.02, 0.2][i]
+      return {
+        id,
+        title: `查证 ${checking * 100}%`,
+        detail: '只调整主动查档的倾向，继续接收邻居发言与公告',
+        patch: { checking },
+      }
+    })
+    return [base, ...variable]
+  }
   throw new Error('未知对照方案')
 }
 export function launch(w: Society, fork = w.tick, plan: Plan = 'institutions'): Comparison {
   inRange(fork, 0, Math.min(w.tick, w.config.duration - 1))
   const original = fork === w.tick ? w : replay(book(w), fork)
-  const lanes = strategies(original, plan).map(({ id, title, detail, patch }) => {
-    const changed = Object.entries(patch).some(([k, v]) => original.rules[k as keyof Policy] !== v)
-    const cloned = structuredClone(original)
-    const world = changed ? apply(cloned, { role: 'god' }, { type: 'rules', patch }) : cloned
+  const lanes = strategies(original, plan).map(({ id, title, detail, patch, starters = [] }) => {
+    const changeRules = Object.entries(patch).some(([k, v]) => original.rules[k as keyof Policy] !== v)
+    const changed = changeRules || starters.length > 0
+    let world = structuredClone(original)
+    if (changeRules) world = apply(world, { role: 'god' }, { type: 'rules', patch })
+    for (const actor of starters)
+      world = apply(
+        world,
+        { role: 'resident', id: actor },
+        { type: 'move', actor, move: { topic: 0, talk: 'auto', act: true } },
+      )
     return { id, title, detail, patch, changed, world }
   })
   return { fork, plan, lanes }

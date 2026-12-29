@@ -33,7 +33,8 @@ export function Resident({
   leave: () => void
   error: string
 }) {
-  const m = self.minds[topic]
+  const m = self.minds.find((m) => m.prompt.id === topic) ?? self.minds[0]
+  topic = m.prompt.id
   const { prompt } = m
   const memory = self.memory.filter((r) => r.topic === topic)
   const inbox = self.inbox.filter((r) => r.topic === topic)
@@ -218,7 +219,7 @@ function Compose({
   topic: number
   submit: (m: PlayerMove) => void
 }) {
-  const { prompt } = self.minds[topic]
+  const { prompt } = self.minds.find((m) => m.prompt.id === topic)!
   const contacts = self.contacts.filter((c) => !c.excluded)
   const messages = [...self.memory, ...self.inbox]
     .filter((r) => r.topic === topic && r.side && r.hop < 9)

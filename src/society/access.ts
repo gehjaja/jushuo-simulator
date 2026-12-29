@@ -50,10 +50,12 @@ function validMove(w: Society, id: number, m: PlayerMove): PlayerMove {
   if (w.pending[id]) throw new Error('本步已经做出选择')
   const { act, talk } = m
   if (act !== undefined && typeof act !== 'boolean') throw new Error('行动参数无效')
-  const topic = inRange(m.topic, 0, w.issues.length - 1)
+  const topic = m.topic
+  if (!Number.isInteger(topic) || !w.people[id].minds[topic]?.prompt.claim)
+    throw new Error('只能操作自己听说过的议题')
   const base = ['topic', 'act', 'talk']
   const body = { topic, ...(act === undefined ? {} : { act }) }
-  if (talk === 'silent') {
+  if (talk === 'silent' || talk === 'auto') {
     keysOf(m, base)
     return { ...body, talk }
   }
@@ -129,14 +131,16 @@ export function authorized(w: Society, mode: Mode, op: Operation): Operation {
   }
 }
 
-// The player's move replaces their automatic speech for the entire step.
+// Only an explicit communication choice replaces the automatic response.
 // References were checked against this person's own memory and inbox.
 export function enact(view: PrivateView, m: PlayerMove) {
   const { topic, talk } = m
   const speak: Speech[] = []
   const checks: { topic: number; message: number | null }[] = []
   let text = '保持沉默'
-  if (talk === 'check') {
+  if (talk === 'auto') {
+    text = '保留自主交流'
+  } else if (talk === 'check') {
     checks.push({ topic, message: m.message ?? null })
     text = '申请查阅记录'
   } else if (talk !== 'silent') {
@@ -173,7 +177,7 @@ export function enact(view: PrivateView, m: PlayerMove) {
     }
   }
   if (m.act !== undefined) {
-    const { yes, no } = view.minds[topic].prompt
+    const { yes, no } = view.minds.find((m) => m.prompt.id === topic)!.prompt
     text += '，选择' + (m.act ? yes : no)
   }
   return { speak, checks, text }

@@ -95,7 +95,9 @@ export function viewOf(person: Citizen, policy: Policy, tick: number, entropy: n
       prestige,
     }),
   )
-  const signals = person.signals.map(({ from, topic, act, term }) => ({ from, topic, act, term }))
+  const signals = person.signals
+    .filter((s) => person.minds[s.topic]?.prompt.claim)
+    .map(({ from, topic, act, term }) => ({ from, topic, act, term }))
   const beliefs = {
     id,
     neighborhood,
@@ -118,7 +120,7 @@ export function viewOf(person: Citizen, policy: Policy, tick: number, entropy: n
     contacts,
     signals,
     memory: person.memory.map(copyReading),
-    minds: person.minds.map(copyMind),
+    minds: person.minds.filter((m) => m.prompt.claim).map(copyMind),
   }
   return freeze({ inbox: person.inbox.map(copyReading), beliefs })
 }

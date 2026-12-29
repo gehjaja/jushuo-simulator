@@ -18,7 +18,7 @@ if (out === 'results/society') {
     data.seeds,
     Array.from({ length: 100 }, (_, i) => i),
   )
-  assert.equal(data.samples.length, 9)
+  assert.equal(data.samples.length, 17)
 }
 const runs: Trial[] = []
 for (const s of data.samples) {

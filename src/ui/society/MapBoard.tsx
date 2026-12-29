@@ -17,7 +17,7 @@ type Hue = keyof typeof palette
 type MapKind = '行动' | '传播' | '信任'
 function color(person: Citizen, topic: number, started: boolean): Hue {
   const m = person.minds[topic]
-  if (!started) return 'wait'
+  if (!started || !m.heard) return 'wait'
   if (m.belief < 0.5 && m.act && m.heard) return 'doubt'
   return m.act ? 'yes' : 'no'
 }
@@ -154,7 +154,7 @@ export function MapBoard({
           ['doubt', '不信却行动'],
           ['yes', issue.yes],
           ['no', issue.no],
-          ...(!started ? [['wait', '待行动'] as [Hue, string]] : []),
+          ...(w.people.some((p) => !p.minds[topic].heard) ? [['wait', '待行动'] as [Hue, string]] : []),
         ]
       : mode === '传播'
         ? [
@@ -253,7 +253,7 @@ export function MapBoard({
                 title={
                   p.name +
                   ' · ' +
-                  (started ? (m.act ? issue.yes : issue.no) : '待行动') +
+                  (started && m.heard ? (m.act ? issue.yes : issue.no) : '待行动') +
                   ' · 相信程度 ' +
                   pc(m.belief)
                 }

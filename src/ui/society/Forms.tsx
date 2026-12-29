@@ -20,6 +20,7 @@ import {
   Vote,
 } from 'lucide-react'
 import { createSociety } from '../../society/engine.ts'
+import { residentName } from '../../core/world.ts'
 import { issueInput, sceneIds, scenarios } from '../../society/scenarios.ts'
 import type { IssueInput, Mode, Operation, Policy, Scene, Society } from '../../society/types.ts'
 import { Avatar } from '../Avatar.tsx'
@@ -182,13 +183,19 @@ export function Gallery({
   volunteer,
 }: {
   world: Society
-  create: (w: Society) => void
+  create: (w: Society, mode: Mode) => void
   example: () => void
   volunteer: () => void
 }) {
   const [scene, set] = useState<Scene>(world.config.scenario)
   const [error, warn] = useState('')
   const [size, setSize] = useState(String(world.config.population))
+  const [mode, select] = useState<Mode['role']>('observer')
+  const people = Array.from({ length: Math.max(1, Math.min(60, Number(size) || 1)) }, (_, id) => (
+    <option key={id} value={id}>
+      {residentName(id)}
+    </option>
+  ))
   const s = scenarios[scene]
   function start(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -204,6 +211,7 @@ export function Gallery({
           duration: Number(d.get('duration')),
           ...(scene === 'custom' ? { custom: readTopic(d) } : {}),
         }),
+        mode === 'resident' ? { role: 'resident', id: Number(d.get('actor')) } : { role: mode },
       )
     } catch (e) {
       warn((e as Error).message)
@@ -284,18 +292,30 @@ export function Gallery({
           />
         </label>
       </div>
-      {scene !== 'babel' && (
+      <div className="sx-grid2">
+        {scene !== 'babel' && (
+          <label>
+            {scene === 'witness' ? '掌握排班记录的人' : scene === 'liar' ? '高信誉发言人' : '首位发言人'}
+            <select name="speaker" defaultValue={world.config.firstSpeaker}>
+              {people}
+            </select>
+          </label>
+        )}
         <label>
-          {scene === 'witness' ? '掌握排班记录的人' : scene === 'liar' ? '高信誉发言人' : '首位发言人'}
-          <select name="speaker" defaultValue={world.config.firstSpeaker}>
-            {Array.from({ length: Math.max(1, Math.min(60, Number(size) || 1)) }, (_, id) => (
-              <option key={id} value={id}>
-                {world.people[id]?.name ?? '居民 ' + (id + 1)}
-              </option>
-            ))}
+          进入身份
+          <select value={mode} onChange={(e) => select(e.target.value as Mode['role'])}>
+            <option value="observer">观察者</option>
+            <option value="god">神明</option>
+            <option value="resident">居民</option>
           </select>
         </label>
-      )}
+        {mode === 'resident' && (
+          <label>
+            扮演居民<select name="actor">{people}</select>
+          </label>
+        )}
+      </div>
+      {mode === 'resident' && <small>直接进入个人收件箱，隐藏其他居民的判断和客观记录。</small>}
       {error && <Message error>{error}</Message>}
       <button type="submit" className="sx-btn is-solid">
         <Sparkles size={17} />

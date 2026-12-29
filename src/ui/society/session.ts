@@ -19,6 +19,7 @@ export function setSocietyRoute(active: boolean) {
   url.searchParams.delete('society')
   url.searchParams.delete('seed')
   url.searchParams.delete('t')
+  url.searchParams.delete('resident')
   if (active) url.searchParams.set('society', '')
   if (url.href !== location.href) history.replaceState(history.state, '', url)
 }
@@ -52,6 +53,7 @@ export function fresh(full: Society, past: Saved[] = []): Session {
 export function openSession(): { s: Session; warning: string; role: Mode; visit?: Visit } {
   const p = new URLSearchParams(location.search)
   const linked = p.get('society') as Scene
+  const resident = p.get('resident')
   const observer = { role: 'observer' } as const
   let warning = ''
   let past: Saved[] = []
@@ -61,7 +63,7 @@ export function openSession(): { s: Session; warning: string; role: Mode; visit?
       const file = JSON.parse(raw)
       if (!Array.isArray(file.past) || file.past.length > 10) throw new Error()
       const s = recall(file.current, file.past)
-      if (!linked) {
+      if (!linked && resident === null) {
         const role: Mode = valid(file.actor, s.full.people.length - 1)
           ? { role: 'resident', id: file.actor }
           : observer
@@ -83,9 +85,18 @@ export function openSession(): { s: Session; warning: string; role: Mode; visit?
   const seed = p.get('seed')
   const n = seed !== null && /^\d+$/.test(seed) && valid(+seed, 4294967295) ? +seed : 42
   const at = p.get('t')
-  const tick = at !== null && /^\d+$/.test(at) && valid(+at, 12) ? +at : scenario === 'morning' ? 5 : 0
+  const tick =
+    at !== null && /^\d+$/.test(at) && valid(+at, 12)
+      ? +at
+      : scenario === 'morning' && resident === null
+        ? 5
+        : 0
   const world = advance(createSociety({ scenario, seed: n }), tick)
   const s = fresh(world, past)
+  if (resident !== null) {
+    const id = valid(+resident, world.people.length - 1) ? +resident : 0
+    return { s: { ...s, person: id }, warning, role: { role: 'resident', id } }
+  }
   if (scenario === 'morning') {
     const distance = ([x, y]: number[]) => Math.hypot(x - 50, y - 50)
     const example = world.people

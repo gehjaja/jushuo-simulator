@@ -37,8 +37,10 @@ export function adapt(inbox: Reading[], b: Beliefs, decision: ReturnType<typeof 
     }
     const reports = b.signals.filter((s) => s.from === c.id)
     const alignment =
-      reports.reduce((n, s) => n + (s.act === decision.minds[s.topic].act ? 1 : -1), 0) /
-      (reports.length || 1)
+      reports.reduce(
+        (n, s) => n + (s.act === decision.minds.find((m) => m.prompt.id === s.topic)!.act ? 1 : -1),
+        0,
+      ) / (reports.length || 1)
     const review = verified.get(c.id)
     const common = b.interest === c.interest
     const tradeoff = decision.minds.some((m) => m.prompt.mechanism === 'commons')

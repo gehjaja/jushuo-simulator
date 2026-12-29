@@ -42,7 +42,7 @@ export function countFrame(w: Society, topic: number): Frame {
     affirm,
     acting,
     doubtingAction: people.filter((p) => p.act && p.belief < 0.5 && p.known).length,
-    falseAction: resolved ? people.filter((p) => p.act !== truth).length : 0,
+    falseAction: resolved ? people.filter((p) => p.known && p.act !== truth).length : 0,
     belief: mean(people.map((p) => p.belief)),
     expectation: mean(people.map((p) => p.expectation)),
     wrongMajority: people.filter((p) => p.expectation !== 0.5 && p.expectation > 0.5 !== publicOpinion)

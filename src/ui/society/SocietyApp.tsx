@@ -192,8 +192,11 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     switchTab(target)
     window.scrollTo(0, 0)
   }
-  function start(world: Society) {
-    replace(fresh(world, archive(s)))
+  function start(world: Society, role: Mode = observer) {
+    const next = fresh(world, archive(s))
+    if (role.role === 'resident') next.person = role.id
+    replace(next)
+    setMode(role)
   }
   function echo() {
     const { world, person, topic } = echoExample()

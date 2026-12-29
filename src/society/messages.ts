@@ -1,5 +1,6 @@
 import { inRange } from '../core/world.ts'
 import { copyReading } from './cognition.ts'
+import { promptFor } from './scenarios.ts'
 import type { Reading, Society, Speech, Transmission } from './types.ts'
 
 export function trace(world: Society, id: number) {
@@ -54,7 +55,15 @@ export function authorName(w: Society, id: number | null) {
 // All functions below append to a new tick's private draft, never to the caller's world.
 function deliver(w: Society, m: Transmission) {
   w.messages.push(m)
-  for (const id of m.to) w.people[id].inbox.push(copyReading(m))
+  for (const id of m.to) {
+    const person = w.people[id]
+    const mind = person.minds[m.topic]
+    if (!mind.prompt.claim) {
+      person.minds = person.minds.slice()
+      person.minds[m.topic] = { ...mind, prompt: promptFor(w.issues[m.topic]) }
+    }
+    person.inbox.push(copyReading(m))
+  }
   return m.id
 }
 
