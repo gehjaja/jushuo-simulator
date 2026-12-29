@@ -1,0 +1,116 @@
+{
+  "worlds": 1000,
+  "deliveries": 31745,
+  "conditions": [
+    {
+      "id": "primary",
+      "phrase": "学校取消夜跑",
+      "baseline": {
+        "deliveries": 3184,
+        "wording": 0,
+        "exact": 0,
+        "exactSeeds": [],
+        "relayed": 0,
+        "retained": 0
+      },
+      "relaxed": {
+        "deliveries": 3165,
+        "wording": 0,
+        "exact": 0,
+        "exactSeeds": [],
+        "relayed": 0,
+        "retained": 0
+      }
+    },
+    {
+      "id": "agenda",
+      "phrase": "学校取消夜跑",
+      "baseline": {
+        "deliveries": 3184,
+        "wording": 1,
+        "exact": 1,
+        "exactSeeds": [
+          44
+        ],
+        "relayed": 0,
+        "retained": 1
+      },
+      "relaxed": {
+        "deliveries": 3165,
+        "wording": 2,
+        "exact": 2,
+        "exactSeeds": [
+          80,
+          94
+        ],
+        "relayed": 2,
+        "retained": 2
+      }
+    },
+    {
+      "id": "shifted",
+      "phrase": "学校取消夜跑",
+      "baseline": {
+        "deliveries": 3184,
+        "wording": 0,
+        "exact": 0,
+        "exactSeeds": [],
+        "relayed": 0,
+        "retained": 0
+      },
+      "relaxed": {
+        "deliveries": 3165,
+        "wording": 0,
+        "exact": 0,
+        "exactSeeds": [],
+        "relayed": 0,
+        "retained": 0
+      }
+    },
+    {
+      "id": "disabled",
+      "phrase": "学校取消夜跑",
+      "baseline": {
+        "deliveries": 3184,
+        "wording": 0,
+        "exact": 0,
+        "exactSeeds": [],
+        "relayed": 0,
+        "retained": 0
+      },
+      "relaxed": {
+        "deliveries": 3165,
+        "wording": 0,
+        "exact": 0,
+        "exactSeeds": [],
+        "relayed": 0,
+        "retained": 0
+      }
+    },
+    {
+      "id": "transfer",
+      "phrase": "文化馆取消合唱排练",
+      "baseline": {
+        "deliveries": 3184,
+        "wording": 1,
+        "exact": 1,
+        "exactSeeds": [
+          44
+        ],
+        "relayed": 0,
+        "retained": 1
+      },
+      "relaxed": {
+        "deliveries": 3165,
+        "wording": 2,
+        "exact": 2,
+        "exactSeeds": [
+          80,
+          94
+        ],
+        "relayed": 2,
+        "retained": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,1012 @@
+{
+  "config": {
+    "name": "文化馆",
+    "template": "campus",
+    "seed": 44,
+    "population": 30,
+    "density": 0.14,
+    "startTime": "18:00",
+    "minutesPerTick": 10,
+    "duration": 12,
+    "agenda": [
+      {
+        "time": "周五下午三点",
+        "venue": "文化馆",
+        "organizer": "文化馆",
+        "activity": "合唱排练"
+      },
+      {
+        "time": "周五下午三点",
+        "venue": "文化馆",
+        "organizer": "文化馆",
+        "activity": "美术课"
+      },
+      {
+        "time": "周六下午三点",
+        "venue": "文化馆",
+        "organizer": "文化馆",
+        "activity": "书法课"
+      },
+      {
+        "time": "周五下午三点",
+        "venue": "剧院",
+        "organizer": "剧院",
+        "activity": "音乐会"
+      }
+    ]
+  },
+  "original": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时",
+  "sameOrigin": true,
+  "rulesChanged": [
+    "mutation"
+  ],
+  "earlierRules": [],
+  "modelHistoryDiffers": false,
+  "observation": {
+    "mode": "literal",
+    "phrase": "文化馆取消合唱排练"
+  },
+  "firstDivergence": {
+    "tick": 2,
+    "actor": 18,
+    "name": "陈曦",
+    "left": {
+      "tick": 2,
+      "topic": 0,
+      "actor": 18,
+      "action": "forward",
+      "reason": "采信来源，原样转发",
+      "confidence": 0.5198,
+      "inputs": [
+        1
+      ],
+      "selected": 1,
+      "outputs": [
+        10,
+        11
+      ],
+      "mood": 0.4086,
+      "trustDelta": 0,
+      "model": false,
+      "evidence": {
+        "trust": null,
+        "authority": null,
+        "conflict": false,
+        "keepPrior": false,
+        "trials": [
+          {
+            "kind": "doubt",
+            "probability": 0.0264,
+            "draw": 0.10969835077412426
+          },
+          {
+            "kind": "sharing",
+            "probability": 0.9169,
+            "draw": 0.22917465982027352
+          },
+          {
+            "kind": "mutation",
+            "probability": 0.2437,
+            "draw": 0.5698479623533785
+          }
+        ]
+      },
+      "transmission": {
+        "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时",
+        "mutation": null,
+        "recipients": [
+          "叶小满",
+          "沈星河"
+        ]
+      }
+    },
+    "right": {
+      "tick": 2,
+      "topic": 0,
+      "actor": 18,
+      "action": "edit",
+      "reason": "时间偏移",
+      "confidence": 0.5198,
+      "inputs": [
+        1
+      ],
+      "selected": 1,
+      "outputs": [
+        10,
+        11
+      ],
+      "mood": 0.4086,
+      "trustDelta": 0,
+      "model": false,
+      "evidence": {
+        "trust": null,
+        "authority": null,
+        "conflict": false,
+        "keepPrior": false,
+        "trials": [
+          {
+            "kind": "doubt",
+            "probability": 0.0264,
+            "draw": 0.10969835077412426
+          },
+          {
+            "kind": "sharing",
+            "probability": 0.9169,
+            "draw": 0.22917465982027352
+          },
+          {
+            "kind": "mutation",
+            "probability": 0.9748,
+            "draw": 0.5698479623533785
+          }
+        ],
+        "evolution": {
+          "draw": 0.3038145436439663,
+          "pool": [
+            {
+              "id": "scope",
+              "weight": 1
+            },
+            {
+              "id": "time",
+              "weight": 1
+            },
+            {
+              "id": "place",
+              "weight": 1
+            },
+            {
+              "id": "omit",
+              "weight": 1
+            },
+            {
+              "id": "qualify",
+              "weight": 1
+            }
+          ],
+          "rule": "time",
+          "detail": "将时间转述为另一天"
+        }
+      },
+      "transmission": {
+        "text": "明天绘画展布展，临时封闭文化馆东厅两小时",
+        "mutation": "时间偏移",
+        "recipients": [
+          "叶小满",
+          "沈星河"
+        ]
+      }
+    }
+  },
+  "baseline": {
+    "config": {
+      "name": "文化馆",
+      "template": "campus",
+      "seed": 44,
+      "population": 30,
+      "density": 0.14,
+      "startTime": "18:00",
+      "minutesPerTick": 10,
+      "duration": 12,
+      "agenda": [
+        {
+          "time": "周五下午三点",
+          "venue": "文化馆",
+          "organizer": "文化馆",
+          "activity": "合唱排练"
+        },
+        {
+          "time": "周五下午三点",
+          "venue": "文化馆",
+          "organizer": "文化馆",
+          "activity": "美术课"
+        },
+        {
+          "time": "周六下午三点",
+          "venue": "文化馆",
+          "organizer": "文化馆",
+          "activity": "书法课"
+        },
+        {
+          "time": "周五下午三点",
+          "venue": "剧院",
+          "organizer": "剧院",
+          "activity": "音乐会"
+        }
+      ]
+    },
+    "branch": {
+      "name": "基准分支",
+      "parent": null,
+      "forkTick": 0
+    },
+    "name": "基准分支",
+    "tick": 12,
+    "topic": {
+      "event": "绘画展布展",
+      "time": "周五下午三点",
+      "location": "文化馆东厅",
+      "impact": "临时封闭文化馆东厅两小时",
+      "modifiers": [],
+      "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时",
+      "id": 0,
+      "tick": 0,
+      "source": 0
+    },
+    "rules": {
+      "sharing": 0.82,
+      "mutation": 0.2,
+      "authority": 0.5,
+      "maxHops": 8,
+      "evolution": {
+        "weights": {
+          "scope": 1,
+          "consequence": 1,
+          "time": 1,
+          "place": 1,
+          "omit": 1,
+          "qualify": 1,
+          "assert": 1
+        },
+        "responses": [
+          "取消",
+          "推迟",
+          "调整"
+        ],
+        "qualifiers": [
+          "据说",
+          "内部消息",
+          "紧急通知",
+          "听说已经确认",
+          "务必转告",
+          "刚收到消息"
+        ],
+        "substitutions": []
+      }
+    },
+    "metrics": {
+      "reach": 0.5666666666666667,
+      "reached": 17,
+      "deliveries": 29,
+      "distortion": 0.1229,
+      "slotDeviation": 0.1293,
+      "changedShare": 0.4483,
+      "trust": 0.6541,
+      "trustChange": -0.001279,
+      "variants": [
+        {
+          "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时",
+          "message": 0,
+          "count": 17,
+          "audience": 12,
+          "distortion": 0.0341
+        },
+        {
+          "text": "周五下午三点绘画展布展，地点在文化馆东厅，所在场地全面停用",
+          "message": 5,
+          "count": 4,
+          "audience": 4,
+          "distortion": 0.2
+        },
+        {
+          "text": "明天绘画展布展，临时封闭文化馆东厅两小时",
+          "message": 7,
+          "count": 5,
+          "audience": 4,
+          "distortion": 0.199
+        },
+        {
+          "text": "明天绘画展布展，地点在文化馆东厅，所在场地全面停用",
+          "message": 16,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.38
+        },
+        {
+          "text": "周五下午三点绘画展布展，地点在文化馆东厅，文化馆取消合唱排练",
+          "message": 20,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.215
+        }
+      ],
+      "milestones": [
+        {
+          "tick": 2,
+          "actor": 3,
+          "message": 5,
+          "title": "范围扩大"
+        },
+        {
+          "tick": 2,
+          "actor": 8,
+          "message": 7,
+          "title": "时间偏移"
+        },
+        {
+          "tick": 4,
+          "actor": 10,
+          "message": 20,
+          "title": "后果推断"
+        },
+        {
+          "tick": 4,
+          "actor": 17,
+          "message": 23,
+          "title": "到达半数居民"
+        }
+      ],
+      "cancellation": null
+    },
+    "trend": [
+      {
+        "tick": 0,
+        "reach": 0.03333333333333333,
+        "variants": 1,
+        "distortion": 0,
+        "trust": 0.6553
+      },
+      {
+        "tick": 1,
+        "reach": 0.16666666666666666,
+        "variants": 1,
+        "distortion": 0.01,
+        "trust": 0.6553
+      },
+      {
+        "tick": 2,
+        "reach": 0.3,
+        "variants": 3,
+        "distortion": 0.0959,
+        "trust": 0.6556
+      },
+      {
+        "tick": 3,
+        "reach": 0.43333333333333335,
+        "variants": 4,
+        "distortion": 0.1418,
+        "trust": 0.6553
+      },
+      {
+        "tick": 4,
+        "reach": 0.5,
+        "variants": 5,
+        "distortion": 0.1393,
+        "trust": 0.6542
+      },
+      {
+        "tick": 5,
+        "reach": 0.5333333333333333,
+        "variants": 5,
+        "distortion": 0.1322,
+        "trust": 0.6545
+      },
+      {
+        "tick": 6,
+        "reach": 0.5666666666666667,
+        "variants": 5,
+        "distortion": 0.1269,
+        "trust": 0.6547
+      },
+      {
+        "tick": 7,
+        "reach": 0.5666666666666667,
+        "variants": 5,
+        "distortion": 0.1229,
+        "trust": 0.6547
+      },
+      {
+        "tick": 8,
+        "reach": 0.5666666666666667,
+        "variants": 5,
+        "distortion": 0.1229,
+        "trust": 0.6541
+      },
+      {
+        "tick": 9,
+        "reach": 0.5666666666666667,
+        "variants": 5,
+        "distortion": 0.1229,
+        "trust": 0.6541
+      },
+      {
+        "tick": 10,
+        "reach": 0.5666666666666667,
+        "variants": 5,
+        "distortion": 0.1229,
+        "trust": 0.6541
+      },
+      {
+        "tick": 11,
+        "reach": 0.5666666666666667,
+        "variants": 5,
+        "distortion": 0.1229,
+        "trust": 0.6541
+      },
+      {
+        "tick": 12,
+        "reach": 0.5666666666666667,
+        "variants": 5,
+        "distortion": 0.1229,
+        "trust": 0.6541
+      }
+    ],
+    "modelInteractions": 0,
+    "archivedEdits": 0,
+    "match": {
+      "message": 20,
+      "tick": 4,
+      "actor": 10,
+      "audience": 2,
+      "retained": 1,
+      "origin": "rule",
+      "relayed": false
+    },
+    "trace": [
+      {
+        "tick": 0,
+        "from": "林知夏",
+        "to": "林知夏",
+        "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时",
+        "mutation": null
+      },
+      {
+        "tick": 1,
+        "from": "林知夏",
+        "to": "张辰",
+        "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时",
+        "mutation": null
+      },
+      {
+        "tick": 2,
+        "from": "张辰",
+        "to": "苏晴",
+        "text": "周五下午三点绘画展布展，地点在文化馆东厅，所在场地全面停用",
+        "mutation": "范围扩大",
+        "selection": {
+          "draw": 0.1048094651196152,
+          "pool": [
+            {
+              "id": "scope",
+              "weight": 1
+            },
+            {
+              "id": "time",
+              "weight": 1
+            },
+            {
+              "id": "place",
+              "weight": 1
+            },
+            {
+              "id": "omit",
+              "weight": 1
+            },
+            {
+              "id": "qualify",
+              "weight": 1
+            }
+          ],
+          "rule": "scope",
+          "detail": "将局部或短时的中断扩大到整个场地"
+        },
+        "choice": {
+          "options": [
+            {
+              "id": "scope",
+              "weight": 1,
+              "possibilities": 1,
+              "label": "范围扩大"
+            },
+            {
+              "id": "time",
+              "weight": 1,
+              "possibilities": 1,
+              "label": "时间偏移"
+            },
+            {
+              "id": "place",
+              "weight": 1,
+              "possibilities": 1,
+              "label": "地点泛化"
+            },
+            {
+              "id": "omit",
+              "weight": 1,
+              "possibilities": 1,
+              "label": "省略细节"
+            },
+            {
+              "id": "qualify",
+              "weight": 1,
+              "possibilities": 6,
+              "label": "修饰膨胀"
+            }
+          ],
+          "probability": 0.2,
+          "possibilities": 1
+        }
+      },
+      {
+        "tick": 3,
+        "from": "苏晴",
+        "to": "方远",
+        "text": "周五下午三点绘画展布展，地点在文化馆东厅，所在场地全面停用",
+        "mutation": null
+      },
+      {
+        "tick": 4,
+        "from": "方远",
+        "to": "白露",
+        "text": "周五下午三点绘画展布展，地点在文化馆东厅，文化馆取消合唱排练",
+        "mutation": "后果推断",
+        "selection": {
+          "draw": 0.009654711000621319,
+          "pool": [
+            {
+              "id": "consequence",
+              "weight": 1
+            },
+            {
+              "id": "time",
+              "weight": 1
+            },
+            {
+              "id": "place",
+              "weight": 1
+            },
+            {
+              "id": "omit",
+              "weight": 1
+            },
+            {
+              "id": "qualify",
+              "weight": 1
+            }
+          ],
+          "rule": "consequence",
+          "detail": "匹配个人日程「周五下午三点 · 文化馆 · 文化馆 · 合唱排练」，抽取处置词「取消」"
+        },
+        "choice": {
+          "options": [
+            {
+              "id": "consequence",
+              "weight": 1,
+              "possibilities": 6,
+              "label": "后果推断"
+            },
+            {
+              "id": "time",
+              "weight": 1,
+              "possibilities": 1,
+              "label": "时间偏移"
+            },
+            {
+              "id": "place",
+              "weight": 1,
+              "possibilities": 1,
+              "label": "地点泛化"
+            },
+            {
+              "id": "omit",
+              "weight": 1,
+              "possibilities": 1,
+              "label": "省略细节"
+            },
+            {
+              "id": "qualify",
+              "weight": 1,
+              "possibilities": 6,
+              "label": "修饰膨胀"
+            }
+          ],
+          "probability": 0.03333333333333333,
+          "possibilities": 6
+        }
+      }
+    ],
+    "milestones": [
+      {
+        "tick": 2,
+        "actor": 3,
+        "message": 5,
+        "title": "范围扩大",
+        "name": "张辰",
+        "text": "周五下午三点绘画展布展，地点在文化馆东厅，所在场地全面停用"
+      },
+      {
+        "tick": 2,
+        "actor": 8,
+        "message": 7,
+        "title": "时间偏移",
+        "name": "沈星河",
+        "text": "明天绘画展布展，临时封闭文化馆东厅两小时"
+      },
+      {
+        "tick": 4,
+        "actor": 10,
+        "message": 20,
+        "title": "后果推断",
+        "name": "方远",
+        "text": "周五下午三点绘画展布展，地点在文化馆东厅，文化馆取消合唱排练"
+      },
+      {
+        "tick": 4,
+        "actor": 17,
+        "message": 23,
+        "title": "到达半数居民",
+        "name": "顾然",
+        "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时"
+      }
+    ]
+  },
+  "relaxed": {
+    "config": {
+      "name": "文化馆",
+      "template": "campus",
+      "seed": 44,
+      "population": 30,
+      "density": 0.14,
+      "startTime": "18:00",
+      "minutesPerTick": 10,
+      "duration": 12,
+      "agenda": [
+        {
+          "time": "周五下午三点",
+          "venue": "文化馆",
+          "organizer": "文化馆",
+          "activity": "合唱排练"
+        },
+        {
+          "time": "周五下午三点",
+          "venue": "文化馆",
+          "organizer": "文化馆",
+          "activity": "美术课"
+        },
+        {
+          "time": "周六下午三点",
+          "venue": "文化馆",
+          "organizer": "文化馆",
+          "activity": "书法课"
+        },
+        {
+          "time": "周五下午三点",
+          "venue": "剧院",
+          "organizer": "剧院",
+          "activity": "音乐会"
+        }
+      ]
+    },
+    "branch": {
+      "name": "放宽篡改",
+      "parent": "基准分支",
+      "forkTick": 0
+    },
+    "name": "放宽篡改",
+    "tick": 12,
+    "topic": {
+      "event": "绘画展布展",
+      "time": "周五下午三点",
+      "location": "文化馆东厅",
+      "impact": "临时封闭文化馆东厅两小时",
+      "modifiers": [],
+      "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时",
+      "id": 0,
+      "tick": 0,
+      "source": 0
+    },
+    "rules": {
+      "sharing": 0.82,
+      "mutation": 0.8,
+      "authority": 0.5,
+      "maxHops": 8,
+      "evolution": {
+        "weights": {
+          "scope": 1,
+          "consequence": 1,
+          "time": 1,
+          "place": 1,
+          "omit": 1,
+          "qualify": 1,
+          "assert": 1
+        },
+        "responses": [
+          "取消",
+          "推迟",
+          "调整"
+        ],
+        "qualifiers": [
+          "据说",
+          "内部消息",
+          "紧急通知",
+          "听说已经确认",
+          "务必转告",
+          "刚收到消息"
+        ],
+        "substitutions": []
+      }
+    },
+    "metrics": {
+      "reach": 0.5666666666666667,
+      "reached": 17,
+      "deliveries": 29,
+      "distortion": 0.3022,
+      "slotDeviation": 0.3707,
+      "changedShare": 0.8621,
+      "trust": 0.6541,
+      "trustChange": -0.001279,
+      "variants": [
+        {
+          "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时",
+          "message": 0,
+          "count": 5,
+          "audience": 5,
+          "distortion": 0.008
+        },
+        {
+          "text": "周五下午三点绘画展布展，地点在文化馆东厅，所在场地全面停用",
+          "message": 5,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.195
+        },
+        {
+          "text": "明天绘画展布展，临时封闭文化馆东厅两小时",
+          "message": 7,
+          "count": 7,
+          "audience": 6,
+          "distortion": 0.1979
+        },
+        {
+          "text": "听说已经确认，明天绘画展布展，临时封闭文化馆东厅两小时",
+          "message": 12,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.255
+        },
+        {
+          "text": "周五下午三点绘画展布展，地点在文化馆东厅，文化馆调整合唱排练",
+          "message": 14,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.205
+        },
+        {
+          "text": "明天绘画展布展，地点在文化馆东厅，所在场地全面停用",
+          "message": 16,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.38
+        },
+        {
+          "text": "明天绘画展布展，地点在文化馆东厅，文化馆调整合唱排练",
+          "message": 20,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.39
+        },
+        {
+          "text": "明天绘画展布展，地点在文化馆东厅",
+          "message": 22,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.39
+        },
+        {
+          "text": "明天绘画展布展，地点在附近区域",
+          "message": 24,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.575
+        },
+        {
+          "text": "听说已经确认，明天绘画展布展，地点在附近区域",
+          "message": 26,
+          "count": 4,
+          "audience": 4,
+          "distortion": 0.64
+        }
+      ],
+      "milestones": [
+        {
+          "tick": 2,
+          "actor": 3,
+          "message": 5,
+          "title": "范围扩大"
+        },
+        {
+          "tick": 2,
+          "actor": 8,
+          "message": 7,
+          "title": "时间偏移"
+        },
+        {
+          "tick": 3,
+          "actor": 2,
+          "message": 12,
+          "title": "修饰膨胀"
+        },
+        {
+          "tick": 3,
+          "actor": 4,
+          "message": 14,
+          "title": "后果推断"
+        },
+        {
+          "tick": 4,
+          "actor": 17,
+          "message": 22,
+          "title": "省略细节"
+        },
+        {
+          "tick": 4,
+          "actor": 17,
+          "message": 23,
+          "title": "到达半数居民"
+        },
+        {
+          "tick": 5,
+          "actor": 24,
+          "message": 24,
+          "title": "地点泛化"
+        }
+      ],
+      "cancellation": null
+    },
+    "trend": [
+      {
+        "tick": 0,
+        "reach": 0.03333333333333333,
+        "variants": 1,
+        "distortion": 0,
+        "trust": 0.6553
+      },
+      {
+        "tick": 1,
+        "reach": 0.16666666666666666,
+        "variants": 1,
+        "distortion": 0.01,
+        "trust": 0.6553
+      },
+      {
+        "tick": 2,
+        "reach": 0.3,
+        "variants": 3,
+        "distortion": 0.1277,
+        "trust": 0.6556
+      },
+      {
+        "tick": 3,
+        "reach": 0.43333333333333335,
+        "variants": 6,
+        "distortion": 0.1839,
+        "trust": 0.6553
+      },
+      {
+        "tick": 4,
+        "reach": 0.5,
+        "variants": 8,
+        "distortion": 0.2198,
+        "trust": 0.6542
+      },
+      {
+        "tick": 5,
+        "reach": 0.5333333333333333,
+        "variants": 9,
+        "distortion": 0.2482,
+        "trust": 0.6545
+      },
+      {
+        "tick": 6,
+        "reach": 0.5666666666666667,
+        "variants": 10,
+        "distortion": 0.2769,
+        "trust": 0.6547
+      },
+      {
+        "tick": 7,
+        "reach": 0.5666666666666667,
+        "variants": 10,
+        "distortion": 0.3022,
+        "trust": 0.6547
+      },
+      {
+        "tick": 8,
+        "reach": 0.5666666666666667,
+        "variants": 10,
+        "distortion": 0.3022,
+        "trust": 0.6541
+      },
+      {
+        "tick": 9,
+        "reach": 0.5666666666666667,
+        "variants": 10,
+        "distortion": 0.3022,
+        "trust": 0.6541
+      },
+      {
+        "tick": 10,
+        "reach": 0.5666666666666667,
+        "variants": 10,
+        "distortion": 0.3022,
+        "trust": 0.6541
+      },
+      {
+        "tick": 11,
+        "reach": 0.5666666666666667,
+        "variants": 10,
+        "distortion": 0.3022,
+        "trust": 0.6541
+      },
+      {
+        "tick": 12,
+        "reach": 0.5666666666666667,
+        "variants": 10,
+        "distortion": 0.3022,
+        "trust": 0.6541
+      }
+    ],
+    "modelInteractions": 0,
+    "archivedEdits": 0,
+    "match": null,
+    "trace": [],
+    "milestones": [
+      {
+        "tick": 2,
+        "actor": 3,
+        "message": 5,
+        "title": "范围扩大",
+        "name": "张辰",
+        "text": "周五下午三点绘画展布展，地点在文化馆东厅，所在场地全面停用"
+      },
+      {
+        "tick": 2,
+        "actor": 8,
+        "message": 7,
+        "title": "时间偏移",
+        "name": "沈星河",
+        "text": "明天绘画展布展，临时封闭文化馆东厅两小时"
+      },
+      {
+        "tick": 3,
+        "actor": 2,
+        "message": 12,
+        "title": "修饰膨胀",
+        "name": "周可",
+        "text": "听说已经确认，明天绘画展布展，临时封闭文化馆东厅两小时"
+      },
+      {
+        "tick": 3,
+        "actor": 4,
+        "message": 14,
+        "title": "后果推断",
+        "name": "苏晴",
+        "text": "周五下午三点绘画展布展，地点在文化馆东厅，文化馆调整合唱排练"
+      },
+      {
+        "tick": 4,
+        "actor": 17,
+        "message": 22,
+        "title": "省略细节",
+        "name": "顾然",
+        "text": "明天绘画展布展，地点在文化馆东厅"
+      },
+      {
+        "tick": 4,
+        "actor": 17,
+        "message": 23,
+        "title": "到达半数居民",
+        "name": "顾然",
+        "text": "明天绘画展布展，地点在文化馆东厅"
+      },
+      {
+        "tick": 5,
+        "actor": 24,
+        "message": 24,
+        "title": "地点泛化",
+        "name": "贺子轩",
+        "text": "明天绘画展布展，地点在附近区域"
+      }
+    ]
+  }
+}

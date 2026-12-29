@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 56" fill="none" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8fb6fa"/><stop offset=".69" stop-color="#ffdbd6"/><stop offset="1" stop-color="#ffe5ad"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="#f1efff"/><stop offset=".10" stop-color="#f1efff"/><stop offset=".42" stop-color="#f1efff" stop-opacity=".5"/><stop offset=".72" stop-color="#f1efff" stop-opacity="0"/></linearGradient>
+    <path id="cloud" fill="#fff5de" d="M0 7h7V5h5V2h3V0h6v2h2v3h5v1h6v2H0Z"/>
+    <path id="leaves" d="M1 14V7h2V4h2V1h4v2h3v4h2v7h-2v2H3v-2Z"/>
+    <g id="tree">
+      <use href="#leaves" fill="#3f6780"/>
+      <path fill="#6da394" d="M1 13V7h2V4h2V1h4v2h2v5H9v2H6v3Z"/>
+      <path fill="#c5d79a" d="M3 8V4h2V1h4v2H7v3H5v2Z"/>
+      <path fill="#474269" d="M7 11h1v3h2v1H8v7H6v-5H4v-2h2v-2h1z"/>
+    </g>
+    <path id="windows" d="M0 0h3v4H0zm6 0h3v4H6zm6 0h3v4h-3z"/>
+    <g id="tower">
+      <path fill="#796dac" d="M0 2h27v41H0z"/>
+      <path fill="#ffc6a3" d="M0 2h19v41H0z"/>
+      <path fill="#62569c" d="M-1 0h29v2H-1zm20 3h2v38h-2zM4-3h7v3H4z"/>
+      <path fill="#ffe4bd" d="M0 3h2v37H0zm0 7h19v2H0zm0 9h19v2H0zm0 9h19v2H0z"/>
+      <g fill="#766393">
+        <use href="#windows" x="2" y="5"/><use href="#windows" x="2" y="14"/><use href="#windows" x="2" y="23"/><use href="#windows" x="2" y="32"/>
+      </g>
+      <path fill="#fffaad" d="M2 5h3v4H2zm12 9h3v4h-3zm-6 9h3v4H8z"/>
+      <path fill="#524a8c" d="M23 5h2v4h-2zm0 9h2v4h-2zm0 9h2v4h-2z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h264v56H0z"/>
+  <path fill="#fff4bd" d="M162 8h8v1h2v2h2v2h1v7h-1v2h-2v2h-2v1h-8v-1h-2v-2h-2v-2h-1v-7h1v-2h2V9h2z"/>
+  <use href="#cloud" x="97" y="14"/><use href="#cloud" x="139" y="13"/>
+  <use href="#cloud" x="225" y="6"/><use href="#cloud" x="174" y="3"/>
+  <path fill="#b79ad5" d="M90 41h6V31h5v5h4V25h11v7h6v-4h7v5h10v-9h9v14h6v-9h8v3h8V20h6v7h7v-5h8v11h12V18h11v11h9V16h12v13h17V15h7v15h7v26H90z"/>
+  <use href="#tower" transform="translate(105 33) scale(.8)"/>
+  <use href="#tower" transform="translate(128 22) scale(.85)"/>
+  <use href="#tower" transform="translate(174 27) scale(.88)"/>
+  <use href="#tower" x="201" y="13"/><use href="#tower" x="241" y="22"/>
+  <path fill="#788bbb" d="M111 46h14v-4h18v3h32v-5h34v4h20v-5h15v5h20v12H99z"/>
+  <path fill="#fff2cf" d="M144 42h47v14h-47z"/>
+  <path fill="#69518d" d="M140 40h3v-3h3v-2h4v-2h4v-2h6v2h4v2h4v2h4v3h4v3h-36zm27 0h26v3h-26z"/>
+  <path fill="#dd786a" d="M143 40h3v-2h4v-2h4v-2h6v2h4v2h4v2h-25zm20-8h23v2h3v2h3v3h-18v-2h-4v-2h-4v-1h-3z"/>
+  <path fill="#d4938b" d="M173 43h18v13h-18z"/>
+  <use href="#windows" x="147" y="46" fill="#75639c"/><use href="#windows" x="175" y="46" fill="#655590"/>
+  <path fill="#645582" d="M165 47h5v9h-5zM217 40h2V17h-2z"/>
+  <use href="#tree" x="120" y="34"/><use href="#tree" x="138" y="36"/>
+  <use href="#tree" x="188" y="34"/><use href="#tree" transform="translate(220 29) scale(1.3)"/>
+  <use href="#tree" x="234" y="36"/><use href="#tree" transform="translate(246 25) scale(1.6)"/>
+  <path fill="#53528c" d="M115 54h11v-2h7v-1h6v2h12v1h11v1h18v-2h9v-2h13v2h11v-2h5v2h10v-2h24v-3h13v8H115z"/>
+  <path fill="#f1efff" d="M0 0h19v56H0z"/>
+  <path fill="url(#fade)" d="M0 0h264v56H0z"/>
+</svg>

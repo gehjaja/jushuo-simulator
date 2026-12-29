@@ -1,0 +1,1160 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+  ],
+  "old": {
+    "baseline": {
+      "mutation": 0.2,
+      "cancellations": 39,
+      "meanDistortion": 0.151127,
+      "meanReach": 0.66533333,
+      "hits": 39,
+      "meanVersions": 3.05
+    },
+    "relaxed": {
+      "mutation": 0.8,
+      "cancellations": 96,
+      "meanDistortion": 0.326387,
+      "meanReach": 0.66333333,
+      "hits": 96,
+      "meanVersions": 8.06
+    }
+  },
+  "conditions": [
+    {
+      "id": "primary",
+      "title": "仅原通知",
+      "seedCount": 100,
+      "baseline": {
+        "hits": 0,
+        "initial": 0,
+        "exact": 0,
+        "cancellations": 0,
+        "expanded": 37,
+        "considered": 0,
+        "inferred": 0,
+        "retained": 0,
+        "relayed": 0,
+        "directCustom": 0,
+        "meanDistortion": 0.110604,
+        "meanReach": 0.664,
+        "meanVersions": 3.65,
+        "meanSlotDeviation": 0.100486,
+        "meanChangedShare": 0.395727,
+        "meanTrustChange": -0.00093019,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 37
+          }
+        ],
+        "inferences": [],
+        "mutation": 0.2
+      },
+      "relaxed": {
+        "hits": 0,
+        "initial": 0,
+        "exact": 0,
+        "cancellations": 0,
+        "expanded": 59,
+        "considered": 0,
+        "inferred": 0,
+        "retained": 0,
+        "relayed": 0,
+        "directCustom": 0,
+        "meanDistortion": 0.279051,
+        "meanReach": 0.66233333,
+        "meanVersions": 10.18,
+        "meanSlotDeviation": 0.31323,
+        "meanChangedShare": 0.82026,
+        "meanTrustChange": -0.00306157,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 59
+          }
+        ],
+        "inferences": [],
+        "mutation": 0.8
+      },
+      "paired": {
+        "neither": 100,
+        "onlyA": 0,
+        "onlyB": 0,
+        "both": 0,
+        "distortionHigher": 100,
+        "distortionEqual": 0,
+        "distortionLower": 0,
+        "hitDifference": 0,
+        "distortion": 0.168447,
+        "reach": -0.00166667,
+        "versions": 6.53,
+        "slotDeviation": 0.212744,
+        "trustChange": -0.00213138
+      },
+      "observation": {
+        "mode": "campus",
+        "phrase": "学校取消夜跑"
+      },
+      "experiment": {
+        "event": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟"
+      },
+      "rules": {
+        "baseline": {
+          "sharing": 0.82,
+          "mutation": 0.2,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 1,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        },
+        "relaxed": {
+          "sharing": 0.82,
+          "mutation": 0.8,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 1,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        }
+      },
+      "firstSeed": null,
+      "examples": []
+    },
+    {
+      "id": "agenda",
+      "title": "加入公开日程",
+      "seedCount": 100,
+      "baseline": {
+        "hits": 1,
+        "initial": 0,
+        "exact": 1,
+        "cancellations": 1,
+        "expanded": 37,
+        "considered": 17,
+        "inferred": 5,
+        "retained": 1,
+        "relayed": 0,
+        "directCustom": 0,
+        "meanDistortion": 0.109743,
+        "meanReach": 0.664,
+        "meanVersions": 3.67,
+        "meanSlotDeviation": 0.099258,
+        "meanChangedShare": 0.395727,
+        "meanTrustChange": -0.00094544,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 37
+          },
+          {
+            "text": "学校取消体能训练",
+            "worlds": 2
+          },
+          {
+            "text": "学校推迟体能训练",
+            "worlds": 1
+          },
+          {
+            "text": "学校取消夜跑",
+            "worlds": 1
+          },
+          {
+            "text": "学校调整体能训练",
+            "worlds": 1
+          }
+        ],
+        "inferences": [
+          {
+            "text": "学校取消体能训练",
+            "worlds": 2
+          },
+          {
+            "text": "学校推迟体能训练",
+            "worlds": 1
+          },
+          {
+            "text": "学校取消夜跑",
+            "worlds": 1
+          },
+          {
+            "text": "学校调整体能训练",
+            "worlds": 1
+          }
+        ],
+        "mutation": 0.2
+      },
+      "relaxed": {
+        "hits": 2,
+        "initial": 0,
+        "exact": 2,
+        "cancellations": 2,
+        "expanded": 59,
+        "considered": 42,
+        "inferred": 13,
+        "retained": 2,
+        "relayed": 2,
+        "directCustom": 0,
+        "meanDistortion": 0.27675,
+        "meanReach": 0.66233333,
+        "meanVersions": 10.25,
+        "meanSlotDeviation": 0.310381,
+        "meanChangedShare": 0.82026,
+        "meanTrustChange": -0.00305804,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 59
+          },
+          {
+            "text": "学校取消体能训练",
+            "worlds": 6
+          },
+          {
+            "text": "学校推迟夜跑",
+            "worlds": 3
+          },
+          {
+            "text": "学校推迟体能训练",
+            "worlds": 3
+          },
+          {
+            "text": "学校调整夜跑",
+            "worlds": 2
+          },
+          {
+            "text": "学校取消夜跑",
+            "worlds": 2
+          }
+        ],
+        "inferences": [
+          {
+            "text": "学校取消体能训练",
+            "worlds": 6
+          },
+          {
+            "text": "学校推迟夜跑",
+            "worlds": 3
+          },
+          {
+            "text": "学校推迟体能训练",
+            "worlds": 3
+          },
+          {
+            "text": "学校调整夜跑",
+            "worlds": 2
+          },
+          {
+            "text": "学校取消夜跑",
+            "worlds": 2
+          }
+        ],
+        "mutation": 0.8
+      },
+      "paired": {
+        "neither": 97,
+        "onlyA": 1,
+        "onlyB": 2,
+        "both": 0,
+        "distortionHigher": 100,
+        "distortionEqual": 0,
+        "distortionLower": 0,
+        "hitDifference": 0.01,
+        "distortion": 0.167007,
+        "reach": -0.00166667,
+        "versions": 6.58,
+        "slotDeviation": 0.211123,
+        "trustChange": -0.0021126
+      },
+      "observation": {
+        "mode": "campus",
+        "phrase": "学校取消夜跑"
+      },
+      "experiment": {
+        "config": {
+          "agenda": [
+            {
+              "time": "今晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "夜跑"
+            },
+            {
+              "time": "今晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "体能训练"
+            },
+            {
+              "time": "明晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "足球训练"
+            },
+            {
+              "time": "今晚八点",
+              "venue": "礼堂",
+              "organizer": "学校",
+              "activity": "合唱排练"
+            }
+          ]
+        },
+        "event": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟"
+      },
+      "rules": {
+        "baseline": {
+          "sharing": 0.82,
+          "mutation": 0.2,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 1,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        },
+        "relaxed": {
+          "sharing": 0.82,
+          "mutation": 0.8,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 1,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        }
+      },
+      "firstSeed": 44,
+      "examples": [
+        {
+          "seed": 44,
+          "folder": "first"
+        },
+        {
+          "seed": 80,
+          "folder": "seed-80"
+        },
+        {
+          "seed": 94,
+          "folder": "seed-94"
+        }
+      ]
+    },
+    {
+      "id": "shifted",
+      "title": "日程错时",
+      "seedCount": 100,
+      "baseline": {
+        "hits": 0,
+        "initial": 0,
+        "exact": 0,
+        "cancellations": 0,
+        "expanded": 37,
+        "considered": 0,
+        "inferred": 0,
+        "retained": 0,
+        "relayed": 0,
+        "directCustom": 0,
+        "meanDistortion": 0.110604,
+        "meanReach": 0.664,
+        "meanVersions": 3.65,
+        "meanSlotDeviation": 0.100486,
+        "meanChangedShare": 0.395727,
+        "meanTrustChange": -0.00093019,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 37
+          }
+        ],
+        "inferences": [],
+        "mutation": 0.2
+      },
+      "relaxed": {
+        "hits": 0,
+        "initial": 0,
+        "exact": 0,
+        "cancellations": 0,
+        "expanded": 59,
+        "considered": 0,
+        "inferred": 0,
+        "retained": 0,
+        "relayed": 0,
+        "directCustom": 0,
+        "meanDistortion": 0.279051,
+        "meanReach": 0.66233333,
+        "meanVersions": 10.18,
+        "meanSlotDeviation": 0.31323,
+        "meanChangedShare": 0.82026,
+        "meanTrustChange": -0.00306157,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 59
+          }
+        ],
+        "inferences": [],
+        "mutation": 0.8
+      },
+      "paired": {
+        "neither": 100,
+        "onlyA": 0,
+        "onlyB": 0,
+        "both": 0,
+        "distortionHigher": 100,
+        "distortionEqual": 0,
+        "distortionLower": 0,
+        "hitDifference": 0,
+        "distortion": 0.168447,
+        "reach": -0.00166667,
+        "versions": 6.53,
+        "slotDeviation": 0.212744,
+        "trustChange": -0.00213138
+      },
+      "observation": {
+        "mode": "campus",
+        "phrase": "学校取消夜跑"
+      },
+      "experiment": {
+        "config": {
+          "agenda": [
+            {
+              "time": "明晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "夜跑"
+            },
+            {
+              "time": "明晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "体能训练"
+            },
+            {
+              "time": "明晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "足球训练"
+            },
+            {
+              "time": "今晚八点",
+              "venue": "礼堂",
+              "organizer": "学校",
+              "activity": "合唱排练"
+            }
+          ]
+        },
+        "event": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟"
+      },
+      "rules": {
+        "baseline": {
+          "sharing": 0.82,
+          "mutation": 0.2,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 1,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        },
+        "relaxed": {
+          "sharing": 0.82,
+          "mutation": 0.8,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 1,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        }
+      },
+      "firstSeed": null,
+      "examples": []
+    },
+    {
+      "id": "disabled",
+      "title": "禁用后果推断",
+      "seedCount": 100,
+      "baseline": {
+        "hits": 0,
+        "initial": 0,
+        "exact": 0,
+        "cancellations": 0,
+        "expanded": 37,
+        "considered": 0,
+        "inferred": 0,
+        "retained": 0,
+        "relayed": 0,
+        "directCustom": 0,
+        "meanDistortion": 0.110604,
+        "meanReach": 0.664,
+        "meanVersions": 3.65,
+        "meanSlotDeviation": 0.100486,
+        "meanChangedShare": 0.395727,
+        "meanTrustChange": -0.00093019,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 37
+          }
+        ],
+        "inferences": [],
+        "mutation": 0.2
+      },
+      "relaxed": {
+        "hits": 0,
+        "initial": 0,
+        "exact": 0,
+        "cancellations": 0,
+        "expanded": 59,
+        "considered": 0,
+        "inferred": 0,
+        "retained": 0,
+        "relayed": 0,
+        "directCustom": 0,
+        "meanDistortion": 0.279051,
+        "meanReach": 0.66233333,
+        "meanVersions": 10.18,
+        "meanSlotDeviation": 0.31323,
+        "meanChangedShare": 0.82026,
+        "meanTrustChange": -0.00306157,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 59
+          }
+        ],
+        "inferences": [],
+        "mutation": 0.8
+      },
+      "paired": {
+        "neither": 100,
+        "onlyA": 0,
+        "onlyB": 0,
+        "both": 0,
+        "distortionHigher": 100,
+        "distortionEqual": 0,
+        "distortionLower": 0,
+        "hitDifference": 0,
+        "distortion": 0.168447,
+        "reach": -0.00166667,
+        "versions": 6.53,
+        "slotDeviation": 0.212744,
+        "trustChange": -0.00213138
+      },
+      "observation": {
+        "mode": "campus",
+        "phrase": "学校取消夜跑"
+      },
+      "experiment": {
+        "config": {
+          "agenda": [
+            {
+              "time": "今晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "夜跑"
+            },
+            {
+              "time": "今晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "体能训练"
+            },
+            {
+              "time": "明晚八点",
+              "venue": "操场",
+              "organizer": "学校",
+              "activity": "足球训练"
+            },
+            {
+              "time": "今晚八点",
+              "venue": "礼堂",
+              "organizer": "学校",
+              "activity": "合唱排练"
+            }
+          ]
+        },
+        "event": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟",
+        "rules": {
+          "evolution": {
+            "weights": {
+              "consequence": 0
+            }
+          }
+        }
+      },
+      "rules": {
+        "baseline": {
+          "sharing": 0.82,
+          "mutation": 0.2,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 0,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        },
+        "relaxed": {
+          "sharing": 0.82,
+          "mutation": 0.8,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 0,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        }
+      },
+      "firstSeed": null,
+      "examples": []
+    },
+    {
+      "id": "transfer",
+      "title": "文化馆迁移",
+      "seedCount": 100,
+      "baseline": {
+        "hits": 1,
+        "initial": 0,
+        "exact": 1,
+        "cancellations": 0,
+        "expanded": 37,
+        "considered": 17,
+        "inferred": 5,
+        "retained": 1,
+        "relayed": 0,
+        "directCustom": 0,
+        "meanDistortion": 0.109743,
+        "meanReach": 0.664,
+        "meanVersions": 3.67,
+        "meanSlotDeviation": 0.099258,
+        "meanChangedShare": 0.395727,
+        "meanTrustChange": -0.00094544,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 37
+          },
+          {
+            "text": "文化馆取消美术课",
+            "worlds": 2
+          },
+          {
+            "text": "文化馆推迟美术课",
+            "worlds": 1
+          },
+          {
+            "text": "文化馆取消合唱排练",
+            "worlds": 1
+          },
+          {
+            "text": "文化馆调整美术课",
+            "worlds": 1
+          }
+        ],
+        "inferences": [
+          {
+            "text": "文化馆取消美术课",
+            "worlds": 2
+          },
+          {
+            "text": "文化馆推迟美术课",
+            "worlds": 1
+          },
+          {
+            "text": "文化馆取消合唱排练",
+            "worlds": 1
+          },
+          {
+            "text": "文化馆调整美术课",
+            "worlds": 1
+          }
+        ],
+        "mutation": 0.2
+      },
+      "relaxed": {
+        "hits": 2,
+        "initial": 0,
+        "exact": 2,
+        "cancellations": 0,
+        "expanded": 59,
+        "considered": 42,
+        "inferred": 13,
+        "retained": 2,
+        "relayed": 2,
+        "directCustom": 0,
+        "meanDistortion": 0.27675,
+        "meanReach": 0.66233333,
+        "meanVersions": 10.25,
+        "meanSlotDeviation": 0.310381,
+        "meanChangedShare": 0.82026,
+        "meanTrustChange": -0.00305804,
+        "newImpacts": [
+          {
+            "text": "所在场地全面停用",
+            "worlds": 59
+          },
+          {
+            "text": "文化馆取消美术课",
+            "worlds": 6
+          },
+          {
+            "text": "文化馆推迟合唱排练",
+            "worlds": 3
+          },
+          {
+            "text": "文化馆推迟美术课",
+            "worlds": 3
+          },
+          {
+            "text": "文化馆调整合唱排练",
+            "worlds": 2
+          },
+          {
+            "text": "文化馆取消合唱排练",
+            "worlds": 2
+          }
+        ],
+        "inferences": [
+          {
+            "text": "文化馆取消美术课",
+            "worlds": 6
+          },
+          {
+            "text": "文化馆推迟合唱排练",
+            "worlds": 3
+          },
+          {
+            "text": "文化馆推迟美术课",
+            "worlds": 3
+          },
+          {
+            "text": "文化馆调整合唱排练",
+            "worlds": 2
+          },
+          {
+            "text": "文化馆取消合唱排练",
+            "worlds": 2
+          }
+        ],
+        "mutation": 0.8
+      },
+      "paired": {
+        "neither": 97,
+        "onlyA": 1,
+        "onlyB": 2,
+        "both": 0,
+        "distortionHigher": 100,
+        "distortionEqual": 0,
+        "distortionLower": 0,
+        "hitDifference": 0.01,
+        "distortion": 0.167007,
+        "reach": -0.00166667,
+        "versions": 6.58,
+        "slotDeviation": 0.211123,
+        "trustChange": -0.0021126
+      },
+      "observation": {
+        "mode": "literal",
+        "phrase": "文化馆取消合唱排练"
+      },
+      "experiment": {
+        "config": {
+          "name": "文化馆",
+          "agenda": [
+            {
+              "time": "周五下午三点",
+              "venue": "文化馆",
+              "organizer": "文化馆",
+              "activity": "合唱排练"
+            },
+            {
+              "time": "周五下午三点",
+              "venue": "文化馆",
+              "organizer": "文化馆",
+              "activity": "美术课"
+            },
+            {
+              "time": "周六下午三点",
+              "venue": "文化馆",
+              "organizer": "文化馆",
+              "activity": "书法课"
+            },
+            {
+              "time": "周五下午三点",
+              "venue": "剧院",
+              "organizer": "剧院",
+              "activity": "音乐会"
+            }
+          ]
+        },
+        "event": {
+          "event": "绘画展布展",
+          "time": "周五下午三点",
+          "location": "文化馆东厅",
+          "impact": "临时封闭文化馆东厅两小时",
+          "text": "周五下午三点绘画展布展，临时封闭文化馆东厅两小时"
+        }
+      },
+      "rules": {
+        "baseline": {
+          "sharing": 0.82,
+          "mutation": 0.2,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 1,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        },
+        "relaxed": {
+          "sharing": 0.82,
+          "mutation": 0.8,
+          "authority": 0.5,
+          "maxHops": 8,
+          "evolution": {
+            "weights": {
+              "scope": 1,
+              "consequence": 1,
+              "time": 1,
+              "place": 1,
+              "omit": 1,
+              "qualify": 1,
+              "assert": 1
+            },
+            "responses": [
+              "取消",
+              "推迟",
+              "调整"
+            ],
+            "qualifiers": [
+              "据说",
+              "内部消息",
+              "紧急通知",
+              "听说已经确认",
+              "务必转告",
+              "刚收到消息"
+            ],
+            "substitutions": []
+          }
+        }
+      },
+      "firstSeed": 44,
+      "examples": [
+        {
+          "seed": 44,
+          "folder": "first"
+        },
+        {
+          "seed": 80,
+          "folder": "seed-80"
+        },
+        {
+          "seed": 94,
+          "folder": "seed-94"
+        }
+      ]
+    }
+  ],
+  "checkControls": [
+    {
+      "id": "shifted",
+      "identicalToPrimary": 100
+    },
+    {
+      "id": "disabled",
+      "identicalToPrimary": 100
+    }
+  ],
+  "transferSameHitPairs": 100
+}

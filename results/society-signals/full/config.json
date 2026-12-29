@@ -1,0 +1,7 @@
+{
+  "scenario": "morning",
+  "audience": "all",
+  "rules": {
+    "checking": 0.055
+  }
+}

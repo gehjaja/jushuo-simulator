@@ -1,0 +1,48 @@
+{
+  "config": {
+    "name": "青禾校园",
+    "template": "campus",
+    "seed": 20250204,
+    "population": 30,
+    "density": 0.14,
+    "startTime": "18:00",
+    "minutesPerTick": 10,
+    "duration": 12,
+    "agenda": [
+      {
+        "time": "今晚八点",
+        "venue": "操场",
+        "organizer": "学校",
+        "activity": "夜跑"
+      },
+      {
+        "time": "今晚八点",
+        "venue": "操场",
+        "organizer": "学校",
+        "activity": "体能训练"
+      },
+      {
+        "time": "明晚八点",
+        "venue": "操场",
+        "organizer": "学校",
+        "activity": "足球训练"
+      },
+      {
+        "time": "今晚八点",
+        "venue": "礼堂",
+        "organizer": "学校",
+        "activity": "合唱排练"
+      }
+    ]
+  },
+  "event": {
+    "event": "天文社试拍星空",
+    "time": "今晚八点",
+    "location": "操场看台",
+    "impact": "只关闭操场看台灯十分钟",
+    "modifiers": [],
+    "text": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟"
+  },
+  "source": 0,
+  "mutationB": 0.8
+}

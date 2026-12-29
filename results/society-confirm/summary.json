@@ -1,0 +1,346 @@
+{
+  "main": {
+    "full": {
+      "n": 1000,
+      "audience": "all",
+      "lanes": [
+        {
+          "id": "A",
+          "title": "基准世界",
+          "averageFirst": 30,
+          "averageKnow": 30,
+          "aware": 1000,
+          "ever": 683,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.0038267584855551234
+          ],
+          "allGap": 0.401742,
+          "knownGap": 0.401742
+        },
+        {
+          "id": "B",
+          "title": "查证 0%",
+          "averageFirst": 30,
+          "averageKnow": 30,
+          "aware": 1000,
+          "ever": 954,
+          "terminal": 787,
+          "interval": [
+            0.7605503974702781,
+            0.8112530431590133
+          ],
+          "allGap": 0.981803,
+          "knownGap": 0.981803
+        },
+        {
+          "id": "C",
+          "title": "查证 2%",
+          "averageFirst": 30,
+          "averageKnow": 30,
+          "aware": 1000,
+          "ever": 770,
+          "terminal": 2,
+          "interval": [
+            0.0005486435881207272,
+            0.007262807863492176
+          ],
+          "allGap": 0.558131,
+          "knownGap": 0.558131
+        },
+        {
+          "id": "D",
+          "title": "查证 20%",
+          "averageFirst": 30,
+          "averageKnow": 30,
+          "aware": 1000,
+          "ever": 649,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.0038267584855551234
+          ],
+          "allGap": 0.273539,
+          "knownGap": 0.273539
+        }
+      ],
+      "pair": {
+        "both": 0,
+        "onlyA": 0,
+        "onlyB": 787,
+        "neither": 213,
+        "difference": 0.787,
+        "p": null
+      },
+      "localHits": []
+    },
+    "local": {
+      "n": 1000,
+      "audience": "neighbors",
+      "lanes": [
+        {
+          "id": "A",
+          "title": "基准世界",
+          "averageFirst": 8.748,
+          "averageKnow": 28.768,
+          "aware": 390,
+          "ever": 0,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.0038267584855551234
+          ],
+          "allGap": 0.221403,
+          "knownGap": 0.300633
+        },
+        {
+          "id": "B",
+          "title": "查证 0%",
+          "averageFirst": 8.748,
+          "averageKnow": 26.819,
+          "aware": 106,
+          "ever": 34,
+          "terminal": 34,
+          "interval": [
+            0.024431348663226313,
+            0.047135190245311064
+          ],
+          "allGap": 0.600097,
+          "knownGap": 0.84767
+        },
+        {
+          "id": "C",
+          "title": "查证 2%",
+          "averageFirst": 8.748,
+          "averageKnow": 28.127,
+          "aware": 269,
+          "ever": 1,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.0038267584855551234
+          ],
+          "allGap": 0.346217,
+          "knownGap": 0.48112
+        },
+        {
+          "id": "D",
+          "title": "查证 20%",
+          "averageFirst": 8.748,
+          "averageKnow": 29.148,
+          "aware": 474,
+          "ever": 0,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.0038267584855551234
+          ],
+          "allGap": 0.126608,
+          "knownGap": 0.166056
+        }
+      ],
+      "pair": {
+        "both": 0,
+        "onlyA": 0,
+        "onlyB": 34,
+        "neither": 966,
+        "difference": 0.034,
+        "p": 1.1641532182693484e-10
+      },
+      "localHits": [
+        1115,
+        1133,
+        1159,
+        1176,
+        1177,
+        1210,
+        1248,
+        1256,
+        1270,
+        1339,
+        1364,
+        1375,
+        1423,
+        1447,
+        1501,
+        1506,
+        1525,
+        1591,
+        1632,
+        1642,
+        1655,
+        1713,
+        1732,
+        1789,
+        1799,
+        1836,
+        1839,
+        1891,
+        1929,
+        1959,
+        1966,
+        2000,
+        2012,
+        2031
+      ]
+    }
+  },
+  "exploratory": {
+    "full": {
+      "n": 100,
+      "audience": "all",
+      "lanes": [
+        {
+          "id": "A",
+          "title": "基准世界",
+          "averageFirst": 30,
+          "averageKnow": 30,
+          "aware": 100,
+          "ever": 64,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.03699349820698568
+          ],
+          "allGap": 0.404528,
+          "knownGap": 0.404528
+        },
+        {
+          "id": "B",
+          "title": "查证 0%",
+          "averageFirst": 30,
+          "averageKnow": 30,
+          "aware": 100,
+          "ever": 95,
+          "terminal": 80,
+          "interval": [
+            0.7111708344068411,
+            0.8666330666689674
+          ],
+          "allGap": 0.984667,
+          "knownGap": 0.984667
+        },
+        {
+          "id": "C",
+          "title": "查证 2%",
+          "averageFirst": 30,
+          "averageKnow": 30,
+          "aware": 100,
+          "ever": 71,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.03699349820698568
+          ],
+          "allGap": 0.560139,
+          "knownGap": 0.560139
+        },
+        {
+          "id": "D",
+          "title": "查证 20%",
+          "averageFirst": 30,
+          "averageKnow": 30,
+          "aware": 100,
+          "ever": 61,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.03699349820698568
+          ],
+          "allGap": 0.271833,
+          "knownGap": 0.271833
+        }
+      ],
+      "pair": {
+        "both": 0,
+        "onlyA": 0,
+        "onlyB": 80,
+        "neither": 20,
+        "difference": 0.8,
+        "p": null
+      },
+      "localHits": []
+    },
+    "local": {
+      "n": 100,
+      "audience": "neighbors",
+      "lanes": [
+        {
+          "id": "A",
+          "title": "基准世界",
+          "averageFirst": 8.6,
+          "averageKnow": 28.71,
+          "aware": 33,
+          "ever": 0,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.03699349820698568
+          ],
+          "allGap": 0.221139,
+          "knownGap": 0.305214
+        },
+        {
+          "id": "B",
+          "title": "查证 0%",
+          "averageFirst": 8.6,
+          "averageKnow": 26.69,
+          "aware": 10,
+          "ever": 4,
+          "terminal": 4,
+          "interval": [
+            0.015663303991547622,
+            0.0983707143588792
+          ],
+          "allGap": 0.601556,
+          "knownGap": 0.862535
+        },
+        {
+          "id": "C",
+          "title": "查证 2%",
+          "averageFirst": 8.6,
+          "averageKnow": 28.13,
+          "aware": 25,
+          "ever": 0,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.03699349820698568
+          ],
+          "allGap": 0.34025,
+          "knownGap": 0.481276
+        },
+        {
+          "id": "D",
+          "title": "查证 20%",
+          "averageFirst": 8.6,
+          "averageKnow": 29.15,
+          "aware": 47,
+          "ever": 0,
+          "terminal": 0,
+          "interval": [
+            0,
+            0.03699349820698568
+          ],
+          "allGap": 0.127056,
+          "knownGap": 0.168448
+        }
+      ],
+      "pair": {
+        "both": 0,
+        "onlyA": 0,
+        "onlyB": 4,
+        "neither": 96,
+        "difference": 0.04,
+        "p": null
+      },
+      "localHits": [
+        11,
+        15,
+        35,
+        75
+      ]
+    }
+  }
+}

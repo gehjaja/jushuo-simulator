@@ -1,0 +1,799 @@
+{
+  "config": {
+    "name": "青禾校园",
+    "template": "campus",
+    "seed": 20250204,
+    "population": 30,
+    "density": 0.14,
+    "startTime": "18:00",
+    "minutesPerTick": 10,
+    "duration": 12
+  },
+  "original": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟",
+  "sameOrigin": true,
+  "rulesChanged": [
+    "mutation"
+  ],
+  "earlierRules": [],
+  "modelHistoryDiffers": false,
+  "observation": {
+    "mode": "campus",
+    "phrase": "学校取消夜跑"
+  },
+  "firstDivergence": {
+    "tick": 2,
+    "actor": 7,
+    "name": "许言",
+    "left": {
+      "tick": 2,
+      "topic": 0,
+      "actor": 7,
+      "action": "forward",
+      "reason": "采信来源，原样转发",
+      "confidence": 0.5238,
+      "inputs": [
+        4
+      ],
+      "selected": 4,
+      "outputs": [
+        5,
+        6
+      ],
+      "mood": 0.2443,
+      "trustDelta": 0.018,
+      "model": false,
+      "evidence": {
+        "trust": 0.5307,
+        "authority": 0.648,
+        "conflict": false,
+        "keepPrior": false,
+        "trials": [
+          {
+            "kind": "doubt",
+            "probability": 0.053,
+            "draw": 0.9859615117311478
+          },
+          {
+            "kind": "sharing",
+            "probability": 0.9264,
+            "draw": 0.5646605265792459
+          },
+          {
+            "kind": "mutation",
+            "probability": 0.143,
+            "draw": 0.3807719156611711
+          }
+        ]
+      },
+      "transmission": {
+        "text": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟",
+        "mutation": null,
+        "recipients": [
+          "叶小满",
+          "陆川"
+        ]
+      }
+    },
+    "right": {
+      "tick": 2,
+      "topic": 0,
+      "actor": 7,
+      "action": "edit",
+      "reason": "时间偏移",
+      "confidence": 0.5238,
+      "inputs": [
+        4
+      ],
+      "selected": 4,
+      "outputs": [
+        5,
+        6
+      ],
+      "mood": 0.2443,
+      "trustDelta": 0.018,
+      "model": false,
+      "evidence": {
+        "trust": 0.5307,
+        "authority": 0.648,
+        "conflict": false,
+        "keepPrior": false,
+        "trials": [
+          {
+            "kind": "doubt",
+            "probability": 0.053,
+            "draw": 0.9859615117311478
+          },
+          {
+            "kind": "sharing",
+            "probability": 0.9264,
+            "draw": 0.5646605265792459
+          },
+          {
+            "kind": "mutation",
+            "probability": 0.5719,
+            "draw": 0.3807719156611711
+          }
+        ],
+        "evolution": {
+          "draw": 0.22969985753297806,
+          "pool": [
+            {
+              "id": "scope",
+              "weight": 1
+            },
+            {
+              "id": "time",
+              "weight": 1
+            },
+            {
+              "id": "place",
+              "weight": 1
+            },
+            {
+              "id": "omit",
+              "weight": 1
+            },
+            {
+              "id": "qualify",
+              "weight": 1
+            }
+          ],
+          "rule": "time",
+          "detail": "将时间转述为另一天"
+        }
+      },
+      "transmission": {
+        "text": "明天天文社试拍星空，只关闭操场看台灯十分钟",
+        "mutation": "时间偏移",
+        "recipients": [
+          "叶小满",
+          "陆川"
+        ]
+      }
+    }
+  },
+  "baseline": {
+    "config": {
+      "name": "青禾校园",
+      "template": "campus",
+      "seed": 20250204,
+      "population": 30,
+      "density": 0.14,
+      "startTime": "18:00",
+      "minutesPerTick": 10,
+      "duration": 12
+    },
+    "branch": {
+      "name": "基准分支",
+      "parent": null,
+      "forkTick": 0
+    },
+    "name": "基准分支",
+    "tick": 12,
+    "topic": {
+      "event": "天文社试拍星空",
+      "time": "今晚八点",
+      "location": "操场看台",
+      "impact": "只关闭操场看台灯十分钟",
+      "modifiers": [],
+      "text": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟",
+      "id": 0,
+      "tick": 0,
+      "source": 0
+    },
+    "rules": {
+      "sharing": 0.82,
+      "mutation": 0.2,
+      "authority": 0.5,
+      "maxHops": 8,
+      "evolution": {
+        "weights": {
+          "scope": 1,
+          "consequence": 1,
+          "time": 1,
+          "place": 1,
+          "omit": 1,
+          "qualify": 1,
+          "assert": 1
+        },
+        "responses": [
+          "取消",
+          "推迟",
+          "调整"
+        ],
+        "qualifiers": [
+          "据说",
+          "内部消息",
+          "紧急通知",
+          "听说已经确认",
+          "务必转告",
+          "刚收到消息"
+        ],
+        "substitutions": []
+      }
+    },
+    "metrics": {
+      "reach": 0.9,
+      "reached": 27,
+      "deliveries": 49,
+      "distortion": 0.2084,
+      "slotDeviation": 0.2347,
+      "changedShare": 0.6122,
+      "trust": 0.6458,
+      "trustChange": -0.001377,
+      "variants": [
+        {
+          "text": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟",
+          "message": 0,
+          "count": 20,
+          "audience": 14,
+          "distortion": 0.0235
+        },
+        {
+          "text": "今晚八点天文社试拍星空，地点在操场看台，所在场地全面停用",
+          "message": 7,
+          "count": 4,
+          "audience": 4,
+          "distortion": 0.2
+        },
+        {
+          "text": "今晚八点天文社试拍星空，地点在操场看台",
+          "message": 13,
+          "count": 10,
+          "audience": 9,
+          "distortion": 0.214
+        },
+        {
+          "text": "今晚八点天文社试拍星空，地点在附近区域",
+          "message": 33,
+          "count": 13,
+          "audience": 9,
+          "distortion": 0.4123
+        },
+        {
+          "text": "听说已经确认，今晚八点天文社试拍星空，地点在附近区域",
+          "message": 47,
+          "count": 3,
+          "audience": 3,
+          "distortion": 0.48
+        }
+      ],
+      "milestones": [
+        {
+          "tick": 2,
+          "actor": 8,
+          "message": 7,
+          "title": "范围扩大"
+        },
+        {
+          "tick": 3,
+          "actor": 4,
+          "message": 13,
+          "title": "省略细节"
+        },
+        {
+          "tick": 3,
+          "actor": 12,
+          "message": 16,
+          "title": "到达半数居民"
+        },
+        {
+          "tick": 5,
+          "actor": 15,
+          "message": 33,
+          "title": "地点泛化"
+        },
+        {
+          "tick": 8,
+          "actor": 28,
+          "message": 47,
+          "title": "修饰膨胀"
+        }
+      ],
+      "cancellation": null
+    },
+    "trend": [
+      {
+        "tick": 0,
+        "reach": 0.03333333333333333,
+        "variants": 1,
+        "distortion": 0,
+        "trust": 0.6472
+      },
+      {
+        "tick": 1,
+        "reach": 0.16666666666666666,
+        "variants": 1,
+        "distortion": 0.01,
+        "trust": 0.6472
+      },
+      {
+        "tick": 2,
+        "reach": 0.36666666666666664,
+        "variants": 2,
+        "distortion": 0.0458,
+        "trust": 0.6478
+      },
+      {
+        "tick": 3,
+        "reach": 0.5333333333333333,
+        "variants": 3,
+        "distortion": 0.0817,
+        "trust": 0.6484
+      },
+      {
+        "tick": 4,
+        "reach": 0.6333333333333333,
+        "variants": 3,
+        "distortion": 0.0926,
+        "trust": 0.6465
+      },
+      {
+        "tick": 5,
+        "reach": 0.7666666666666667,
+        "variants": 4,
+        "distortion": 0.1203,
+        "trust": 0.6471
+      },
+      {
+        "tick": 6,
+        "reach": 0.8333333333333334,
+        "variants": 4,
+        "distortion": 0.1627,
+        "trust": 0.6468
+      },
+      {
+        "tick": 7,
+        "reach": 0.8666666666666667,
+        "variants": 4,
+        "distortion": 0.1907,
+        "trust": 0.6461
+      },
+      {
+        "tick": 8,
+        "reach": 0.9,
+        "variants": 5,
+        "distortion": 0.2084,
+        "trust": 0.6464
+      },
+      {
+        "tick": 9,
+        "reach": 0.9,
+        "variants": 5,
+        "distortion": 0.2084,
+        "trust": 0.6458
+      },
+      {
+        "tick": 10,
+        "reach": 0.9,
+        "variants": 5,
+        "distortion": 0.2084,
+        "trust": 0.6458
+      },
+      {
+        "tick": 11,
+        "reach": 0.9,
+        "variants": 5,
+        "distortion": 0.2084,
+        "trust": 0.6458
+      },
+      {
+        "tick": 12,
+        "reach": 0.9,
+        "variants": 5,
+        "distortion": 0.2084,
+        "trust": 0.6458
+      }
+    ],
+    "modelInteractions": 0,
+    "archivedEdits": 0,
+    "match": null,
+    "trace": [],
+    "milestones": [
+      {
+        "tick": 2,
+        "actor": 8,
+        "message": 7,
+        "title": "范围扩大",
+        "name": "沈星河",
+        "text": "今晚八点天文社试拍星空，地点在操场看台，所在场地全面停用"
+      },
+      {
+        "tick": 3,
+        "actor": 4,
+        "message": 13,
+        "title": "省略细节",
+        "name": "苏晴",
+        "text": "今晚八点天文社试拍星空，地点在操场看台"
+      },
+      {
+        "tick": 3,
+        "actor": 12,
+        "message": 16,
+        "title": "到达半数居民",
+        "name": "陆川",
+        "text": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟"
+      },
+      {
+        "tick": 5,
+        "actor": 15,
+        "message": 33,
+        "title": "地点泛化",
+        "name": "白露",
+        "text": "今晚八点天文社试拍星空，地点在附近区域"
+      },
+      {
+        "tick": 8,
+        "actor": 28,
+        "message": 47,
+        "title": "修饰膨胀",
+        "name": "秦安",
+        "text": "听说已经确认，今晚八点天文社试拍星空，地点在附近区域"
+      }
+    ]
+  },
+  "relaxed": {
+    "config": {
+      "name": "青禾校园",
+      "template": "campus",
+      "seed": 20250204,
+      "population": 30,
+      "density": 0.14,
+      "startTime": "18:00",
+      "minutesPerTick": 10,
+      "duration": 12
+    },
+    "branch": {
+      "name": "放宽篡改",
+      "parent": "基准分支",
+      "forkTick": 0
+    },
+    "name": "放宽篡改",
+    "tick": 12,
+    "topic": {
+      "event": "天文社试拍星空",
+      "time": "今晚八点",
+      "location": "操场看台",
+      "impact": "只关闭操场看台灯十分钟",
+      "modifiers": [],
+      "text": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟",
+      "id": 0,
+      "tick": 0,
+      "source": 0
+    },
+    "rules": {
+      "sharing": 0.82,
+      "mutation": 0.8,
+      "authority": 0.5,
+      "maxHops": 8,
+      "evolution": {
+        "weights": {
+          "scope": 1,
+          "consequence": 1,
+          "time": 1,
+          "place": 1,
+          "omit": 1,
+          "qualify": 1,
+          "assert": 1
+        },
+        "responses": [
+          "取消",
+          "推迟",
+          "调整"
+        ],
+        "qualifiers": [
+          "据说",
+          "内部消息",
+          "紧急通知",
+          "听说已经确认",
+          "务必转告",
+          "刚收到消息"
+        ],
+        "substitutions": []
+      }
+    },
+    "metrics": {
+      "reach": 0.8666666666666667,
+      "reached": 26,
+      "deliveries": 46,
+      "distortion": 0.3825,
+      "slotDeviation": 0.4402,
+      "changedShare": 0.913,
+      "trust": 0.6428,
+      "trustChange": -0.00441,
+      "variants": [
+        {
+          "text": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟",
+          "message": 0,
+          "count": 5,
+          "audience": 5,
+          "distortion": 0.008
+        },
+        {
+          "text": "明天天文社试拍星空，只关闭操场看台灯十分钟",
+          "message": 5,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.195
+        },
+        {
+          "text": "今晚八点天文社试拍星空，地点在操场看台，所在场地全面停用",
+          "message": 7,
+          "count": 7,
+          "audience": 7,
+          "distortion": 0.1979
+        },
+        {
+          "text": "听说已经确认，今晚八点天文社试拍星空，只关闭操场看台灯十分钟",
+          "message": 9,
+          "count": 1,
+          "audience": 1,
+          "distortion": 0.07
+        },
+        {
+          "text": "听说已经确认，今晚八点天文社试拍星空，地点在操场看台",
+          "message": 13,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.255
+        },
+        {
+          "text": "明天天文社试拍星空，地点在操场看台，所在场地全面停用",
+          "message": 15,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.38
+        },
+        {
+          "text": "今晚八点天文社试拍星空，地点在操场看台",
+          "message": 17,
+          "count": 6,
+          "audience": 5,
+          "distortion": 0.205
+        },
+        {
+          "text": "听说已经确认，明天天文社试拍星空，地点在操场看台",
+          "message": 25,
+          "count": 1,
+          "audience": 1,
+          "distortion": 0.44
+        },
+        {
+          "text": "听说已经确认，今晚八点天文社试拍星空，地点在附近区域",
+          "message": 26,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.44
+        },
+        {
+          "text": "明天天文社试拍星空，地点在操场看台",
+          "message": 28,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.39
+        },
+        {
+          "text": "听说已经确认，明天天文社试拍星空，地点在附近区域",
+          "message": 30,
+          "count": 5,
+          "audience": 5,
+          "distortion": 0.625
+        },
+        {
+          "text": "今天天文社试拍星空，地点在操场看台",
+          "message": 35,
+          "count": 1,
+          "audience": 1,
+          "distortion": 0.4
+        },
+        {
+          "text": "听说已经确认、内部消息，明天天文社试拍星空，地点在附近区域",
+          "message": 36,
+          "count": 3,
+          "audience": 3,
+          "distortion": 0.685
+        },
+        {
+          "text": "听说已经确认、刚收到消息，明天天文社试拍星空，地点在附近区域",
+          "message": 39,
+          "count": 6,
+          "audience": 5,
+          "distortion": 0.69
+        },
+        {
+          "text": "听说已经确认、刚收到消息，今天天文社试拍星空，地点在附近区域",
+          "message": 45,
+          "count": 2,
+          "audience": 2,
+          "distortion": 0.695
+        }
+      ],
+      "milestones": [
+        {
+          "tick": 2,
+          "actor": 7,
+          "message": 5,
+          "title": "时间偏移"
+        },
+        {
+          "tick": 2,
+          "actor": 8,
+          "message": 7,
+          "title": "范围扩大"
+        },
+        {
+          "tick": 2,
+          "actor": 9,
+          "message": 9,
+          "title": "修饰膨胀"
+        },
+        {
+          "tick": 3,
+          "actor": 4,
+          "message": 13,
+          "title": "省略细节"
+        },
+        {
+          "tick": 3,
+          "actor": 12,
+          "message": 16,
+          "title": "到达半数居民"
+        },
+        {
+          "tick": 4,
+          "actor": 10,
+          "message": 26,
+          "title": "地点泛化"
+        }
+      ],
+      "cancellation": null
+    },
+    "trend": [
+      {
+        "tick": 0,
+        "reach": 0.03333333333333333,
+        "variants": 1,
+        "distortion": 0,
+        "trust": 0.6472
+      },
+      {
+        "tick": 1,
+        "reach": 0.16666666666666666,
+        "variants": 1,
+        "distortion": 0.01,
+        "trust": 0.6472
+      },
+      {
+        "tick": 2,
+        "reach": 0.36666666666666664,
+        "variants": 4,
+        "distortion": 0.1229,
+        "trust": 0.6478
+      },
+      {
+        "tick": 3,
+        "reach": 0.5333333333333333,
+        "variants": 7,
+        "distortion": 0.1827,
+        "trust": 0.6476
+      },
+      {
+        "tick": 4,
+        "reach": 0.6333333333333333,
+        "variants": 10,
+        "distortion": 0.2236,
+        "trust": 0.645
+      },
+      {
+        "tick": 5,
+        "reach": 0.7666666666666667,
+        "variants": 12,
+        "distortion": 0.286,
+        "trust": 0.6448
+      },
+      {
+        "tick": 6,
+        "reach": 0.8333333333333334,
+        "variants": 14,
+        "distortion": 0.3444,
+        "trust": 0.6445
+      },
+      {
+        "tick": 7,
+        "reach": 0.8666666666666667,
+        "variants": 15,
+        "distortion": 0.3825,
+        "trust": 0.6438
+      },
+      {
+        "tick": 8,
+        "reach": 0.8666666666666667,
+        "variants": 15,
+        "distortion": 0.3825,
+        "trust": 0.6428
+      },
+      {
+        "tick": 9,
+        "reach": 0.8666666666666667,
+        "variants": 15,
+        "distortion": 0.3825,
+        "trust": 0.6428
+      },
+      {
+        "tick": 10,
+        "reach": 0.8666666666666667,
+        "variants": 15,
+        "distortion": 0.3825,
+        "trust": 0.6428
+      },
+      {
+        "tick": 11,
+        "reach": 0.8666666666666667,
+        "variants": 15,
+        "distortion": 0.3825,
+        "trust": 0.6428
+      },
+      {
+        "tick": 12,
+        "reach": 0.8666666666666667,
+        "variants": 15,
+        "distortion": 0.3825,
+        "trust": 0.6428
+      }
+    ],
+    "modelInteractions": 0,
+    "archivedEdits": 0,
+    "match": null,
+    "trace": [],
+    "milestones": [
+      {
+        "tick": 2,
+        "actor": 7,
+        "message": 5,
+        "title": "时间偏移",
+        "name": "许言",
+        "text": "明天天文社试拍星空，只关闭操场看台灯十分钟"
+      },
+      {
+        "tick": 2,
+        "actor": 8,
+        "message": 7,
+        "title": "范围扩大",
+        "name": "沈星河",
+        "text": "今晚八点天文社试拍星空，地点在操场看台，所在场地全面停用"
+      },
+      {
+        "tick": 2,
+        "actor": 9,
+        "message": 9,
+        "title": "修饰膨胀",
+        "name": "赵一诺",
+        "text": "听说已经确认，今晚八点天文社试拍星空，只关闭操场看台灯十分钟"
+      },
+      {
+        "tick": 3,
+        "actor": 4,
+        "message": 13,
+        "title": "省略细节",
+        "name": "苏晴",
+        "text": "听说已经确认，今晚八点天文社试拍星空，地点在操场看台"
+      },
+      {
+        "tick": 3,
+        "actor": 12,
+        "message": 16,
+        "title": "到达半数居民",
+        "name": "陆川",
+        "text": "明天天文社试拍星空，地点在操场看台，所在场地全面停用"
+      },
+      {
+        "tick": 4,
+        "actor": 10,
+        "message": 26,
+        "title": "地点泛化",
+        "name": "方远",
+        "text": "听说已经确认，今晚八点天文社试拍星空，地点在附近区域"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "config": {
+    "agenda": [
+      {
+        "time": "明晚八点",
+        "venue": "操场",
+        "organizer": "学校",
+        "activity": "夜跑"
+      },
+      {
+        "time": "明晚八点",
+        "venue": "操场",
+        "organizer": "学校",
+        "activity": "体能训练"
+      },
+      {
+        "time": "明晚八点",
+        "venue": "操场",
+        "organizer": "学校",
+        "activity": "足球训练"
+      },
+      {
+        "time": "今晚八点",
+        "venue": "礼堂",
+        "organizer": "学校",
+        "activity": "合唱排练"
+      }
+    ]
+  },
+  "event": "今晚八点天文社试拍星空，只关闭操场看台灯十分钟"
+}
