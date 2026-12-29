@@ -83,3 +83,21 @@ test('the exact four-world comparison can be reconstructed from a single matchin
   bad.lanes[0].peak++
   assert.throws(() => playTrial(bad), /复算/)
 })
+test('the all-population denominator does not turn unexposed residents into negative decisions', () => {
+  const batch = progress(launch(createSociety({ seed: 11, audience: 'neighbors' }), 0, 'script'))
+  const record = trial(batch)
+  const b = record.lanes[1]
+  const readings = batch.lanes[1].world.timeline.slice(1)
+  const total = readings.reduce((n, r) => n + r.know, 0)
+  const gaps = readings.reduce((n, r) => n + r.doubtingAction, 0)
+  assert.equal(b.knownPersonSteps, total)
+  assert.equal(b.doubtingPersonSteps, gaps)
+  assert.equal(b.firstAll, 11)
+  assert.equal(b.firstRead, 8)
+  assert.equal(b.gapKnown, Number((gaps / total).toFixed(6)))
+  assert.ok(b.gapKnown > b.gap)
+  const summary = summarize([record])
+  assert.equal(summary.lanes[1].allInformed, 1)
+  assert.equal(summary.lanes[1].gapKnown.mean, b.gapKnown)
+  assert.equal(record.lanes[0].firstAll, null)
+})

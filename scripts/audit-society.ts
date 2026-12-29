@@ -40,6 +40,14 @@ for (const s of data.samples) {
         (f) => f.people.filter((p) => p.known && p.act && p.belief < 0.5).length,
       )
       const lane = result.lanes[index]
+      const known = frames.map((f) => f.people.filter((p) => p.known).length)
+      const exposure = known.reduce((a, b) => a + b, 0)
+      const diff = observations.reduce((a, b) => a + b, 0)
+      assert.equal(lane.knownPersonSteps, exposure)
+      assert.equal(lane.doubtingPersonSteps, diff)
+      assert.equal(lane.firstRead, known[0])
+      assert.equal(lane.firstAll, frames[observations.indexOf(world.people.length)]?.tick ?? null)
+      assert.equal(lane.gapKnown, Number((diff / exposure).toFixed(6)))
       assert.equal(lane.peak, Math.max(...observations))
       assert.equal(lane.ever, Number(observations.some((n) => n === world.people.length)))
       assert.equal(lane.finalAll, Number(observations.at(-1) === world.people.length))

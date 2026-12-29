@@ -56,7 +56,10 @@ export function summaryText({ seeds, samples }: Study) {
     '',
     '> ' + explanation,
     ...(samples.some((s) => s.design.audience === 'neighbors')
-      ? ['', '本次早八或自定义协调实验采用局部首发。未收到消息的居民不作出该议题的选择，分母仍包括所有居民。']
+      ? [
+          '',
+          '局部首发时，尚未收到消息的居民不会作出该议题的选择。主表分母仍包括所有居民。补充比例只统计已知晓的居民，先在每个种子内按人次计算，再取平均。',
+        ]
       : []),
     '',
     ...(findings.length ? ['## 主要观察', '', ...findings.map((t) => '- ' + t), ''] : []),
@@ -94,6 +97,10 @@ export function summaryText({ seeds, samples }: Study) {
         ? [
             '首发仅限发言人及其联系人。末步平均已知晓人数为' +
               s.lanes.map((l) => l.id + ' ' + l.know.mean.toFixed(2)).join('，') +
+              '。',
+            '末步全员知晓的组数为' + s.lanes.map((l) => l.id + ' ' + l.allInformed).join('，') + '。',
+            '只看已知晓的人次，不信却行动的平均比例为' +
+              s.lanes.map((l) => l.id + ' ' + percent(l.gapKnown.mean)).join('，') +
               '。',
           ]
         : []),

@@ -77,6 +77,8 @@ export function trial(batch: Comparison) {
     const f = current(w)
     const after = w.timeline.filter((frame) => frame.topic === 0 && frame.tick > fork)
     const gapSteps = after.reduce((s, f) => s + f.doubtingAction, 0)
+    const knownPersonSteps = after.reduce((s, f) => s + f.know, 0)
+    if (!knownPersonSteps) throw new Error('没有居民处理过初始议题')
     const peak = Math.max(...after.map((f) => f.doubtingAction))
     return {
       id,
@@ -86,6 +88,11 @@ export function trial(batch: Comparison) {
       ever: Number(peak === design.population),
       finalAll: Number(f.doubtingAction === design.population),
       gap: precise(gapSteps / (design.population * after.length)),
+      gapKnown: precise(gapSteps / knownPersonSteps),
+      knownPersonSteps,
+      doubtingPersonSteps: gapSteps,
+      firstRead: after[0].know,
+      firstAll: after.find((f) => f.doubtingAction === design.population)?.tick ?? null,
       peak,
       know: f.know,
       acting: f.acting,
@@ -145,6 +152,8 @@ export function summarize(runs: Trial[]) {
       event: estimate(items.map((l) => l.event)),
       eventDifference: estimate(eventPairs),
       gap: estimate(items.map((l) => l.gap)),
+      gapKnown: estimate(items.map((l) => l.gapKnown)),
+      allInformed: items.filter((l) => l.know === design.population).length,
       difference: estimate(pairs),
       higher,
       lower,
