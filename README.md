@@ -2,24 +2,26 @@
 
 用同一组虚拟居民对照传播机制。规则编辑器、命令行、网页批量实验和回放共用 TypeScript 内核。默认全程本地运行，不需要账号、数据库或模型服务。
 
-[打开社会实验室离线版](dist/society.html) · [剧本、模型与复现方法](experiments/society-guide.md) · [100 种子实验报告](results/society/report.md) · [分支明细](results/society/pairs.csv)
+[下载完整离线包（ZIP）](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip) · [剧本、模型与复现方法](experiments/society-guide.md) · [100 种子实验报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/report.md) · [分支明细](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/pairs.csv)
+
+解压后用浏览器打开 `dist/society.html` 即可开始。[V2.0 离线包](https://github.com/gehjaja/jushuo-simulator/releases/tag/society-v2.0.0)含两套实验室、实验报告与回放数据。从源码启动时，请使用 Node.js 22.18 或更高版本，依次执行 `npm ci` 和 `npm run dev`。
 
 ![种子 42 的第 5 步，王浩有 34.8% 的把握相信停课，却认为同伴大都相信，因而选择缺席](experiments/society-preview.png)
 
-**一条大家都怀疑的消息，能让所有人一起缺席吗？** 在早八剧本、种子 42 的第 2 步，30 人都认为停课的概率低于一半，30 人都选择缺席。在第 12 步，基准世界已经全员返课，同一世界仅关闭自主查证则仍全员缺席。打开[这组对照](results/society/morning-script/comparison.md)，或把[回放文件](results/society/morning-script/comparison.json)导入「社会实验室 → 实验存档」。
+**一条大家都怀疑的消息，能让所有人一起缺席吗？** 在早八剧本、种子 42 的第 2 步，30 人都认为停课的概率低于一半，30 人都选择缺席。在第 12 步，基准世界已经全员返课，同一世界仅关闭自主查证则仍全员缺席。打开[这组对照](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/morning-script/comparison.md)，或把[回放文件](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/morning-script/comparison.json)导入「社会实验室 → 实验存档」。
 
 - 在「社会现场」选一名居民，查看事实、听闻、个人判断、群体预期和行动。打开档案，可以拖动个人轨迹并回到任一步。
 - 在「消息溯源」打开五人同源示例，区分转述人数与原始来源。「关系演化」记录背叛、结盟、组织分合、换届和排斥。
 - 在「剧本库」选择七个社会实验、早八或自定义议题。可从个人收件箱开局，也能切换神明模式干预。
 - 在「平行世界」对照信息公开、核验机构和短期记忆，或切换到群体预期依据、认知与传播、剧本变量。批量复核可筛选种子并重建四条时间线。
 
-**想自己玩一局？** 打开 `/?society=morning&seed=1115&audience=neighbors&checking=0&t=2&resident=9`，或导入[第 2 步存档](results/society-player/start.json)并扮演赵一诺。让她自己决定是否上课，只选择一次「私下查证」，提交后结束扮演，拖到第 12 步。再试一次「保持沉默」。[两条时间线和换人复核](results/society-player/report.md)保留了每一步的结果。
+**想自己玩一局？** 打开 `/?society=morning&seed=1115&audience=neighbors&checking=0&t=2&resident=9`，或导入[第 2 步存档](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-player/start.json)并扮演赵一诺。让她自己决定是否上课，只选择一次「私下查证」，提交后结束扮演，拖到第 12 步。再试一次「保持沉默」。[两条时间线和换人复核](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-player/report.md)保留了每一步的结果。
 
 同一批 100 个种子中，64 个基准世界曾出现全员不信却缺席，第 12 步仍如此的有 0 个。关闭自主查证后，第 12 步有 80 个世界仍如此。这个结果依赖初始发言、从众权重、查证和决策规则，只说明本模型中的可能性。
 
-**消息先在小范围流传，还能扩散到全员吗？** 在 1,000 个新种子的局部首发实验中，默认查证倾向下没有一个世界在第 12 步全员不信却缺席。关闭自主查证后有 34 个，若开局就发给全体则有 787 个。[首发范围复核报告](results/society-confirm/report.md)给出了逐种子对照和统计区间。点击「剧本库 → 局部首发对照」即可复盘[种子 1115](results/society-confirm/example.md)。
+**消息先在小范围流传，还能扩散到全员吗？** 在 1,000 个新种子的局部首发实验中，默认查证倾向下没有一个世界在第 12 步全员不信却缺席。关闭自主查证后有 34 个，若开局就发给全体则有 787 个。[首发范围复核报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-confirm/report.md)给出了逐种子对照和统计区间。点击「剧本库 → 局部首发对照」即可复盘[种子 1115](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-confirm/example.md)。
 
-**居民从哪里猜出别人相信什么？** 全体首发、关闭自主查证后，在原 100 个种子中，参考发言和行动时有 80 组在末步全员不信却缺席。只参考发言时有 8 组，只看行动和两者都不看时各为 0 组。[逐项对照](results/society-signals/report.md)中也有[方向相反的例子](results/society-signals/reverse.md)。可在「平行世界 → 群体预期依据」同步回看四条曲线。
+**居民从哪里猜出别人相信什么？** 全体首发、关闭自主查证后，在原 100 个种子中，参考发言和行动时有 80 组在末步全员不信却缺席。只参考发言时有 8 组，只看行动和两者都不看时各为 0 组。[逐项对照](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-signals/report.md)中也有[方向相反的例子](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-signals/reverse.md)。可在「平行世界 → 群体预期依据」同步回看四条曲线。
 
 ```sh
 npm ci
@@ -36,7 +38,7 @@ npm run society:player
 
 ## 传播实验 v3 · 不同居民知道不同的事
 
-[离线单文件](dist/jushuo.html)　[操作与复现](experiments/knowledge-guide.md)　[完整实验报告](results/knowledge/report.md)　[换序检查](results/robustness/report.md)
+[下载离线包](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip)　[操作与复现](experiments/knowledge-guide.md)　[完整实验报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/knowledge/report.md)　[换序检查](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/robustness/report.md)
 
 **传言可以由局部消息和居民已有的日程知识组合产生。** 在 1,000 对新种子中，逐项分配、半数知情时，篡改倾向由 20% 调到 80%，“学校取消夜跑”的传出率由 0.3% 升到 1.8%。没有任何居民知道日程时，两侧均未生成该说法。活动名和处置词都来自可见配置。这些数字只描述这套模拟。
 
@@ -50,8 +52,8 @@ npm run society:player
 主检验的差值为 **+1.5 个百分点**，配对双侧精确 McNemar 检验 p ≈ 0.000061。两臂 95% Wilson 区间分别为 0.10%–0.88% 和 1.14%–2.83%。另外 100 对旧种子用作复核，逐项半数知情时为 0/100 和 2/100。两个种子区间分别报告。不同知情条件下使用相同的种子，不能按独立实验合并。
 
 - B 传出该说法的 18 个世界中，有 16 个世界出现了事前不知道夜跑的收件人，4 个世界有这类收件人再传，12 个世界有这类收件人在终局保留该说法。保留不等于认同。
-- A、B 共 21 次命中，分别仅移除首位推断者的夜跑日程后，目标说法全部消失。B 的 18 次重跑中，有 12 次该步的影响为“所在场地全面停用”，另 6 次为“学校取消体能训练”。[种子 216 的单项干预](results/knowledge/examples/primary/relaxed.without.comparison.json)列出首次决策分歧。
-- [移除后的失真率分解](results/robustness/interventions.md)显示，14 次重跑出现额外时间偏差，平均失真率升高。另 7 次改成了取消体能训练，平均失真率持平。21 次重跑的投递路径都与各自的原始分支相同。这是对已命中分支的事后检查。
+- A、B 共 21 次命中，分别仅移除首位推断者的夜跑日程后，目标说法全部消失。B 的 18 次重跑中，有 12 次该步的影响为“所在场地全面停用”，另 6 次为“学校取消体能训练”。[种子 216 的单项干预](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/knowledge/examples/primary/relaxed.without.comparison.json)列出首次决策分歧。
+- [移除后的失真率分解](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/robustness/interventions.md)显示，14 次重跑出现额外时间偏差，平均失真率升高。另 7 次改成了取消体能训练，平均失真率持平。21 次重跑的投递路径都与各自的原始分支相同。这是对已命中分支的事后检查。
 - 补充检查枚举同地同时的两项活动与三个处置词的 12 种排列。各排列 A 为 2–6/1000，B 为 18–25/1000，所有排列都是 B 更多。没有一个种子在全部排列下都命中。该检查在查看主检验后增加，未据此改变主检验。
 
 ```sh
@@ -63,7 +65,7 @@ npm run robustness
 
 「知情实验」展示七档比例、两种分配方式、配对计数、全部推断和单个种子复盘。使用 `?knowledge=holdout&mode=independent&coverage=50&seed=216&arm=B` 可打开此例。点击「自定义实验」可修改事件和日程，或导入自己的场景。新建世界也能逐项指定居民。
 
-[事前方案](experiments/knowledge-protocol.md) · [事后补充检查](experiments/knowledge-diagnostics.md) · [逐对表格](results/knowledge/pairs.csv) · [核验结果](results/knowledge/audit.json) · [旧版端点基准](benchmarks/v2/README.md)
+[事前方案](experiments/knowledge-protocol.md) · [事后补充检查](experiments/knowledge-diagnostics.md) · [逐对表格](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/knowledge/pairs.csv) · [核验结果](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/knowledge/audit.json) · [旧版端点基准](benchmarks/v2/README.md)
 
 ## v2 · 移除专用推断后的 100 对复核基线
 
@@ -86,8 +88,8 @@ npm run robustness
 文化馆组使用自定义事件和日程，追踪“文化馆取消合唱排练”。场景的候选数、顺序和随机流与日程组相同，命中种子也相同。这显示已知概念能在其他场景中重新组合。五组共用种子，不能视为 500 个独立样本，结果也不能外推到真实人群。旧版专用推断的 39/100 与 96/100 仅保存在历史基准中。
 
 - [预先记录的实验方案](experiments/protocol.md)、[旧版种子与结果](benchmarks/v1/sensitivity.json) 和 [基准生成方法](benchmarks/v1/README.md)
-- [完整报告与全部命中路径](results/study/report.md)、[逐条件汇总](results/study/summary.json) 和 [独立核验结果](results/study/audit.json)
-- [主检验配对数据](results/study/primary/pairs.csv)、[日程组配对数据](results/study/agenda/pairs.csv) 和 [种子 80 的双分支详情](results/study/agenda/seed-80/comparison.json)
+- [完整报告与全部命中路径](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/study/report.md)、[逐条件汇总](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/study/summary.json) 和 [独立核验结果](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/study/audit.json)
+- [主检验配对数据](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/study/primary/pairs.csv)、[日程组配对数据](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/study/agenda/pairs.csv) 和 [种子 80 的双分支详情](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/study/agenda/seed-80/comparison.json)
 
 ## 复现五组基线和开放事件
 
@@ -168,7 +170,7 @@ npm run experiment -- --scenario experiments/custom.json --seeds 100 --out resul
 
 ## 在网页中操作
 
-直接保存并打开 [离线单文件](dist/jushuo.html)。脚本、字体、图标与图形都已内嵌。需要开发环境时执行以下命令。
+[下载离线包](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip)，解压并打开 `dist/jushuo.html`。脚本、字体、图标与图形都已内嵌。需要开发环境时执行以下命令。
 
 ```sh
 npm ci

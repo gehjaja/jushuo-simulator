@@ -1,6 +1,8 @@
 # 《据说》微型人类社会实验室 V2.0
 
-[离线实验室](../dist/society.html) · [配对报告](../results/society/report.md) · [逐种子数据](../results/society/pairs.csv) · [早八四世界回放](../results/society/morning-script/comparison.json)
+[下载离线包](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip) · [配对报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/report.md) · [逐种子数据](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/pairs.csv) · [早八四世界回放](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/morning-script/comparison.json)
+
+配套报告与回放文件位于离线包的 `results/` 目录。也可以在上方回放链接打开的 GitHub 文件页选择「Download raw file」，保存 JSON 后在「实验存档」中导入。
 
 ## 先看一名居民如何改变主意
 
@@ -27,9 +29,9 @@
 
 ### 只扮演一个回合
 
-在「实验存档」导入[第 2 步起点](../results/society-player/start.json)，选择扮演赵一诺。保留默认的“根据本人的判断决定”，在「交流方式」选择「私下查证」，不指定引用消息。提交后便能看到回执，点击「结束扮演」并把时间拖到第 12 步。再次导入同一起点，改用「保持沉默」。
+在「实验存档」导入[第 2 步起点](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-player/start.json)，选择扮演赵一诺。保留默认的“根据本人的判断决定”，在「交流方式」选择「私下查证」，不指定引用消息。提交后便能看到回执，点击「结束扮演」并把时间拖到第 12 步。再次导入同一起点，改用「保持沉默」。
 
-这一次末步缺席人数从 30 降到了 1。可以打开[两种选择的回放和数据](../results/society-player/report.md)，查看签名课表如何继续被转述。这个案例是从已有实验中选取的。在原有 100 个种子中，有 84 组的赵一诺在第 2 步已经读过传言，其中 83 组查证后缺席人数减少，1 组持平。其余 16 组没有让玩家操作。
+这一次末步缺席人数从 30 降到了 1。可以打开[两种选择的回放和数据](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-player/report.md)，查看签名课表如何继续被转述。这个案例是从已有实验中选取的。在原有 100 个种子中，有 84 组的赵一诺在第 2 步已经读过传言，其中 83 组查证后缺席人数减少，1 组持平。其余 16 组没有让玩家操作。
 
 ### 网页入口
 
@@ -130,11 +132,11 @@ A 保留分支起点已有的设置。选定起点时，保留该步已提交的
 
 早八的剧本变量对照中，关闭自主查证使末步全员不信却缺席的组数从 0 变为 80。这个现象的形成与消退取决于私人先验、发言权重、同伴行动可见性、查证频率和签名可信度。模型没有在某一步统一下达缺席指令。**这组结果只刻画给定规则下的行为，不能推断真实人群会以相同概率行动。**
 
-统计中的差值先在每个种子内减去 A，再对差值取均值。95% 区间采用配对差均值加减 1.96 倍蒙特卡洛标准误，少于 30 个种子不报告区间。抽样误差无法涵盖建模误差。`pairs.csv` 按剧本、方案、种子、分支编号定位，`gap` 是上述占比，`event` 是各剧本主观察量，`ever` 和 `finalAll` 分别表示是否曾全员和末步是否全员。另见[逐项统计](../results/society/summary.json)。
+统计中的差值先在每个种子内减去 A，再对差值取均值。95% 区间采用配对差均值加减 1.96 倍蒙特卡洛标准误，少于 30 个种子不报告区间。抽样误差无法涵盖建模误差。`pairs.csv` 按剧本、方案、种子、分支编号定位，`gap` 是上述占比，`event` 是各剧本主观察量，`ever` 和 `finalAll` 分别表示是否曾全员和末步是否全员。另见[逐项统计](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/summary.json)。
 
 ### 改变首发范围后再复核
 
-先在[原来的 100 个种子](../results/society-local/report.md)上只改变首发范围。再按[事先写定的方案](society-protocol.md)在 1,000 个新种子上重跑局部和全体首发，详见[配对报告与回放](../results/society-confirm/report.md)。
+先在[原来的 100 个种子](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-local/report.md)上只改变首发范围。再按[事先写定的方案](society-protocol.md)在 1,000 个新种子上重跑局部和全体首发，详见[配对报告与回放](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-confirm/report.md)。
 
 | 初始听众 | 自主查证倾向 | 原 100 组末步全员不信却缺席 | 新 1,000 组末步全员不信却缺席 |
 | --- | ---: | ---: | ---: |
@@ -151,7 +153,7 @@ A 保留分支起点已有的设置。选定起点时，保留该步已提交的
 
 这些条件只改变群体预期的更新。私人证据、查档、讨论和关系仍照常计算。报名人数等专门机制仍可直接参考可见行动。「消除压力」则改变行动评分权重，两项干预回答的问题不同。神明模式可以单独修改「群体预期依据」，配置文件的 `rules.peerEvidence` 可填 `both`、`speech`、`actions` 或 `none`，省略表示 `both`。
 
-在[原 100 个种子的补充对照](../results/society-signals/report.md)中，关闭自主查证且全体首发时，末步全员不信却缺席的次数为 A 80 组、B 8 组、C 0 组、D 0 组。只有 A 符合的有 73 组，只有 B 符合的也有 1 组。打开[种子 2](../results/society-signals/reverse.json)，从第 1 步看到第 4 步。A、B 在第 1 步都有 23 人不信却缺席，第 4 步分别为 28 和 30 人。这个反例是在查看全部结果后选取的。
+在[原 100 个种子的补充对照](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-signals/report.md)中，关闭自主查证且全体首发时，末步全员不信却缺席的次数为 A 80 组、B 8 组、C 0 组、D 0 组。只有 A 符合的有 73 组，只有 B 符合的也有 1 组。打开[种子 2](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society-signals/reverse.json)，从第 1 步看到第 4 步。A、B 在第 1 步都有 23 人不信却缺席，第 4 步分别为 28 和 30 人。这个反例是在查看全部结果后选取的。
 
 结果依赖模型怎样把发言的立场解读成同伴信念。消息中的“群里好像都不去了”供人阅读，程序使用结构化立场，单改这句话的措辞不会改变判断。所有对照都保留了早八开局的弱证据和个人先验。
 

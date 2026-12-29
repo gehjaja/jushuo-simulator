@@ -12,4 +12,4 @@
 
 复盘种子 216 时观察到目标消失而失真率升高，随后核对原始主检验的全部命中分支。只复用原方案的单项干预，每个命中分支与自己的移除结果配对，分别列出 A、B。仅作描述，不把干预重跑计为新样本。
 
-按投递逐条比较步号、发送者、接收者和父消息。对照四个槽位、修饰词与跳数的累计贡献。直接比较两边总基点与投递数之比，显示精度不影响升降分类。原始失真公式保持不变。可通过 `npm run robustness` 生成[说明与完整清单](../results/robustness/interventions.md)和[分项计分表](../results/robustness/interventions.csv)。
+按投递逐条比较步号、发送者、接收者和父消息。对照四个槽位、修饰词与跳数的累计贡献。直接比较两边总基点与投递数之比，显示精度不影响升降分类。原始失真公式保持不变。可通过 `npm run robustness` 生成[说明与完整清单](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/robustness/interventions.md)和[分项计分表](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/robustness/interventions.csv)。
