@@ -7,6 +7,7 @@ export function pairedCSV(trials: Trial[]) {
   const rows = trials.flatMap((t) =>
     t.lanes.map(({ title, ...lane }) => ({
       scenario: t.design.scenario,
+      opening: t.design.audience ?? 'default',
       plan: t.plan,
       fork: t.fork,
       population: t.design.population,
@@ -54,6 +55,9 @@ export function summaryText({ seeds, samples }: Study) {
     `使用种子 ${seeds[0]} 到 ${seeds.at(-1)}，每个条件 ${n} 组配对。共 ${samples.length * n} 组、${samples.length * n * 4} 个世界。每组世界共享初始人口、关系和随机种子，A 保留原规则，B、C、D 分别只改变一项。`,
     '',
     '> ' + explanation,
+    ...(samples.some((s) => s.design.audience === 'neighbors')
+      ? ['', '本次早八或自定义协调实验采用局部首发。未收到消息的居民不作出该议题的选择，分母仍包括所有居民。']
+      : []),
     '',
     ...(findings.length ? ['## 主要观察', '', ...findings.map((t) => '- ' + t), ''] : []),
     '## 读表方式',
@@ -86,6 +90,13 @@ export function summaryText({ seeds, samples }: Study) {
       scenarios[scenario].description,
       s.lanes.map((l) => l.id + ' ' + l.title).join('，') + '。',
       `每个世界 ${population} 人，首位指定居民编号 ${firstSpeaker}，第 ${s.fork} 步分支，运行至第 ${duration} 步。`,
+      ...(s.design.audience === 'neighbors'
+        ? [
+            '首发仅限发言人及其联系人。末步平均已知晓人数为' +
+              s.lanes.map((l) => l.id + ' ' + l.know.mean.toFixed(2)).join('，') +
+              '。',
+          ]
+        : []),
       '',
       '| 世界 | 曾全员 | 末步全员 | 不信却行动 | Δ 百分点 | 95% 区间 | 降 / 平 / 升 | 平均信任 | 组织数 | 个人排斥 | 集体排斥 |',
       '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
@@ -109,7 +120,7 @@ export function summaryText({ seeds, samples }: Study) {
     '',
     '## 模型边界',
     '',
-    '早八开场给所有人一条较弱的肯定传言，单凭这条证据无法让个人相信程度过半。模型会把发言与可见行动当作他人信念的信号，因此可能高估支持率。签名回执对私人判断有很强的约束。巴别塔两区的初始词义倾向和第一条口头解释已有差异。',
+    '早八开场给首批听众一条较弱的肯定传言，单凭这条证据无法让个人相信程度过半。模型会把其他人的发言与可见行动当作信念的信号，因此可能高估支持率。签名回执对私人判断有很强的约束。巴别塔两区的初始词义倾向和第一条口头解释已有差异。',
     '',
     '制度对照 B 在分支时公开可用原始记录，并每三步刷新，报名表每步刷新。C 把核验回执定向发给获提名较多的居民，名额为人口的 12% 向上取整，以后每三步重新选人。D 把记忆缩至至多两条。已删除的档案无法恢复。',
     '',

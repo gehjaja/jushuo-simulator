@@ -120,6 +120,9 @@ export const scenarios = {
   IssueInput & { title: string; kind: Mechanism; theme: string; description: string }
 >
 export const sceneIds = Object.keys(scenarios) as Scene[]
+export function localOpening(scene: Scene) {
+  return scenarios[scene].kind === 'coordination' && scene !== 'witness'
+}
 export const defaults: Policy = {
   pressure: 0.82,
   sharing: 0.64,
@@ -181,9 +184,13 @@ export function setup(options: Settings = {}): Config {
     'rules',
     'custom',
     'firstSpeaker',
+    'audience',
   ])
   const scenario = options.scenario === undefined ? 'morning' : options.scenario
   if (!sceneIds.includes(scenario)) throw new Error('未知剧本')
+  if (options.audience !== undefined && options.audience !== 'all' && options.audience !== 'neighbors')
+    throw new Error('首发范围无效')
+  if (options.audience === 'neighbors' && !localOpening(scenario)) throw new Error('此剧本已有固定的首发方式')
   const population = inRange(options.population === undefined ? 30 : options.population, 6, 60)
   const specific: Partial<Policy> =
     scenario === 'utopia'
@@ -204,6 +211,7 @@ export function setup(options: Settings = {}): Config {
     density: inRange(options.density === undefined ? 0.2 : options.density, 0, 1, false),
     duration: inRange(options.duration === undefined ? 12 : options.duration, 4, 48),
     firstSpeaker: inRange(options.firstSpeaker === undefined ? 0 : options.firstSpeaker, 0, population - 1),
+    ...(options.audience === 'neighbors' ? { audience: options.audience } : {}),
     rules,
     ...(scenario === 'custom' ? { custom: issueInput(options.custom ?? scenarios.custom) } : {}),
   }
@@ -292,7 +300,12 @@ export function makeCitizens(config: Config, issues: Issue[]): Citizen[] {
         interest: interest(firstSpeaker),
         prestige: 1,
       })
-    const minds = issues.map((issue) => newMind(issue, { traits, neighborhood }))
+    const minds = issues.map((issue) =>
+      newMind(config.audience === 'neighbors' ? { ...issue, claim: '', yes: '', no: '' } : issue, {
+        traits,
+        neighborhood,
+      }),
+    )
     return {
       id,
       name,

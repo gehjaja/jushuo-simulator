@@ -78,3 +78,54 @@ test('a later public topic can be acted on even if an intervening topic never ar
   assert.ok(residentView(y, 6).diary[0].text.includes('去排队'))
   assert.deepEqual(restore(serialize(advance(y), true)), advance(y))
 })
+test('a local opening restricts even the initial prompt until an actual delivery', async () => {
+  const { current, outcome } = await import('../src/society/metrics.ts')
+  const { launch, progress, report, markdown } = await import('../src/society/parallel.ts')
+  const { trial } = await import('../src/society/study.ts')
+  const settings = {
+    seed: 42,
+    firstSpeaker: 3,
+    scenario: 'custom' as const,
+    custom: testIssue,
+    rules: { sharing: 0, checking: 0 },
+  }
+  const everyone = createSociety(settings)
+  const limited = createSociety({ ...settings, audience: 'neighbors' })
+  const recipients = [3, ...limited.people[3].contacts.map((c) => c.id)]
+  assert.deepEqual(limited.messages[0].to, recipients)
+  assert.deepEqual(
+    limited.people.map((p) => p.contacts),
+    everyone.people.map((p) => p.contacts),
+  )
+  const out = limited.people.find((p) => !recipients.includes(p.id))!
+  for (const w of [limited, step(limited), advance(limited)]) {
+    assert.deepEqual(residentView(w, out.id).minds, [])
+    assert.doesNotMatch(JSON.stringify(residentView(w, out.id)), /改道|提前出门|乘车|绝密/)
+    assert.equal(w.people[out.id].minds[0].heard, 0)
+    assert.equal(current(w).know, w.tick ? recipients.length : 0)
+  }
+  assert.throws(() =>
+    apply(
+      limited,
+      { role: 'resident', id: out.id },
+      { type: 'move', actor: out.id, move: { topic: 0, talk: 'check' } },
+    ),
+  )
+  const batch = progress(launch(limited))
+  assert.equal(trial(batch).lanes[0].know, recipients.length)
+  assert.equal(trial(batch).lanes[1].know, limited.people.length)
+  assert.match(
+    outcome(batch.lanes[0].world),
+    new RegExp(limited.people.length - recipients.length + ' 人尚未知晓'),
+  )
+  assert.match(markdown(report(batch)), /发言人及其联系人/)
+  assert.deepEqual(restore(serialize(batch.lanes[0].world, true)), batch.lanes[0].world)
+  assert.throws(() => createSociety({ audience: 'wrong' as 'all' }))
+  assert.throws(() => createSociety({ scenario: 'babel', audience: 'neighbors' }))
+})
+test('a local rumor with no contacts cannot create choices or checks in unrelated households', () => {
+  const w = advance(createSociety({ density: 0, audience: 'neighbors', rules: { sharing: 1, checking: 1 } }))
+  assert.equal(w.people.filter((p) => p.minds[0].heard > 0).length, 1)
+  assert.ok(w.messages.every((m) => m.to.every((id) => id === 0)))
+  assert.ok(w.events.filter((e) => e.kind === '查证').every((e) => e.actor === 0))
+})

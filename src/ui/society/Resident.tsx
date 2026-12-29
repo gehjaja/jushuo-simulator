@@ -37,8 +37,8 @@ export function Resident({
 }) {
   const [editing, edit] = useState(false)
   const m = self.minds.find((m) => m.prompt.id === topic) ?? self.minds[0]
-  topic = m.prompt.id
-  const { prompt } = m
+  topic = m?.prompt.id ?? -1
+  const prompt = m?.prompt
   const memory = self.memory.filter((r) => r.topic === topic)
   const inbox = self.inbox.filter((r) => r.topic === topic)
   const names = (id: number) =>
@@ -119,107 +119,134 @@ export function Resident({
           )}
         </div>
         {error && <Message error>{error}</Message>}
-        <div className="sx-private-grid">
-          <div className="sx-stack">
-            <section className="sx-card sx-pad sx-stack">
-              <h2>
-                <UserRound size={19} />
-                我的判断
-              </h2>
-              <b>“{prompt.claim}”</b>
-              <PrivateScales m={m} />
-              <p className="sx-note">{m.reason}。以上判断截至上次行动，未读消息将在提交时处理。</p>
-              <div className="sx-line">
-                <small>我观察到的选择</small>
-                <small>
-                  {visible.filter((s) => s.act).length} / {visible.length} 人{prompt.yes}
-                </small>
-              </div>
-              {self.organization && (
-                <small>
-                  我在{self.organization.name}，代表是{self.organization.leader}。
-                  {!!self.organization.barred.length &&
-                    '组织暂停邀请' + self.organization.barred.join('、') + '。'}
-                </small>
-              )}
-            </section>
-            <section className="sx-card sx-pad sx-stack">
-              <h2>
-                <UsersRound size={19} />
-                我的联系人
-              </h2>
+        {!m ? (
+          <section className="sx-card sx-pad sx-stack">
+            <h2>
+              <Inbox size={19} />
+              我的收件箱
+            </h2>
+            <p className="sx-prose">
+              还没有收到消息。{idle ? '本轮已经结束。' : '收到消息后，就可以查证、转述或决定自己的行动。'}
+            </p>
+            {self.organization && (
+              <small>
+                我在{self.organization.name}，代表是{self.organization.leader}。
+              </small>
+            )}
+            <div className="sx-tags">
               {self.contacts.map((c) => (
-                <div key={c.id} className="sx-line">
-                  <span className="sx-by">
-                    <Avatar id={c.id} size={25} />
-                    {c.name}
-                  </span>
+                <span key={c.id}>
+                  {c.name} · 信任 {pc(c.trust)}
+                </span>
+              ))}
+            </div>
+            <Action solid onClick={idle ? leave : advanceQueued}>
+              {idle ? '返回观察者视角' : '等待一步'}
+            </Action>
+          </section>
+        ) : (
+          <div className="sx-private-grid">
+            <div className="sx-stack">
+              <section className="sx-card sx-pad sx-stack">
+                <h2>
+                  <UserRound size={19} />
+                  我的判断
+                </h2>
+                <b>“{prompt.claim}”</b>
+                <PrivateScales m={m} />
+                <p className="sx-note">{m.reason}。以上判断截至上次行动，未读消息将在提交时处理。</p>
+                <div className="sx-line">
+                  <small>我观察到的选择</small>
                   <small>
-                    {c.excluded ? '排斥' : c.allied ? '结盟' : c.kind} · 信任 {pc(c.trust)}
+                    {visible.filter((s) => s.act).length} / {visible.length} 人{prompt.yes}
                   </small>
                 </div>
-              ))}
-              {!self.contacts.length && <Empty social>暂无联系人</Empty>}
-            </section>
-          </div>
-          <div className="sx-stack">
-            <section className="sx-card sx-pad sx-stack">
-              <h2>
-                <Inbox size={19} />
-                我的收件箱<small>待处理 {inbox.length} 条</small>
-              </h2>
-              <div className="sx-scroll">
-                {inbox.length ? inbox.map(received) : <Empty>暂时没有新的消息</Empty>}
-              </div>
-            </section>
-            <section className="sx-card sx-pad sx-stack">
-              <h2>
-                <NotebookText size={19} />
-                个人记忆<small>共用容量 {self.capacity} 条</small>
-              </h2>
-              {memory.length ? [...memory].reverse().map(received) : <Empty>暂时没有相关记忆</Empty>}
-            </section>
-          </div>
-          <div className="sx-stack sx-private-compose">
-            {idle ? (
-              <section className="sx-card sx-pad sx-stack">
-                <h2>本轮已结束</h2>
-                <p>你最后一次选择了“{m.act ? prompt.yes : prompt.no}”。</p>
-                <Action onClick={leave} solid>
-                  返回观察者视角
-                </Action>
+                {self.organization && (
+                  <small>
+                    我在{self.organization.name}，代表是{self.organization.leader}。
+                    {!!self.organization.barred.length &&
+                      '组织暂停邀请' + self.organization.barred.join('、') + '。'}
+                  </small>
+                )}
               </section>
-            ) : self.pending && !editing ? (
               <section className="sx-card sx-pad sx-stack">
-                <h2>已安排本步选择</h2>
-                <b>“{self.minds.find((v) => v.prompt.id === self.pending!.topic)?.prompt.claim}”</b>
-                <p className="sx-prose">{enact(self, self.pending).text}。</p>
-                <Action solid onClick={advanceQueued}>
-                  执行原选择
-                </Action>
-                <Action onClick={() => edit(true)}>修改本步选择</Action>
-              </section>
-            ) : (
-              <Compose key={self.tick + '-' + topic} self={self} topic={topic} submit={submit} />
-            )}
-            <section className="sx-card sx-pad sx-stack">
-              <h2>
-                <History size={19} />
-                我的行动日志
-              </h2>
-              {self.diary.length ? (
-                [...self.diary].reverse().map((e) => (
-                  <div key={e.tick} className="sx-letter">
-                    <small>{stamp(e.tick)}</small>
-                    <p className="sx-prose">{e.text}</p>
+                <h2>
+                  <UsersRound size={19} />
+                  我的联系人
+                </h2>
+                {self.contacts.map((c) => (
+                  <div key={c.id} className="sx-line">
+                    <span className="sx-by">
+                      <Avatar id={c.id} size={25} />
+                      {c.name}
+                    </span>
+                    <small>
+                      {c.excluded ? '排斥' : c.allied ? '结盟' : c.kind} · 信任 {pc(c.trust)}
+                    </small>
                   </div>
-                ))
+                ))}
+                {!self.contacts.length && <Empty social>暂无联系人</Empty>}
+              </section>
+            </div>
+            <div className="sx-stack">
+              <section className="sx-card sx-pad sx-stack">
+                <h2>
+                  <Inbox size={19} />
+                  我的收件箱<small>待处理 {inbox.length} 条</small>
+                </h2>
+                <div className="sx-scroll">
+                  {inbox.length ? inbox.map(received) : <Empty>暂时没有新的消息</Empty>}
+                </div>
+              </section>
+              <section className="sx-card sx-pad sx-stack">
+                <h2>
+                  <NotebookText size={19} />
+                  个人记忆<small>共用容量 {self.capacity} 条</small>
+                </h2>
+                {memory.length ? [...memory].reverse().map(received) : <Empty>暂时没有相关记忆</Empty>}
+              </section>
+            </div>
+            <div className="sx-stack sx-private-compose">
+              {idle ? (
+                <section className="sx-card sx-pad sx-stack">
+                  <h2>本轮已结束</h2>
+                  <p>你最后一次选择了“{m.act ? prompt.yes : prompt.no}”。</p>
+                  <Action onClick={leave} solid>
+                    返回观察者视角
+                  </Action>
+                </section>
+              ) : self.pending && !editing ? (
+                <section className="sx-card sx-pad sx-stack">
+                  <h2>已安排本步选择</h2>
+                  <b>“{self.minds.find((v) => v.prompt.id === self.pending!.topic)?.prompt.claim}”</b>
+                  <p className="sx-prose">{enact(self, self.pending).text}。</p>
+                  <Action solid onClick={advanceQueued}>
+                    执行原选择
+                  </Action>
+                  <Action onClick={() => edit(true)}>修改本步选择</Action>
+                </section>
               ) : (
-                <Empty>还没有主动行动</Empty>
+                <Compose key={self.tick + '-' + topic} self={self} topic={topic} submit={submit} />
               )}
-            </section>
+              <section className="sx-card sx-pad sx-stack">
+                <h2>
+                  <History size={19} />
+                  我的行动日志
+                </h2>
+                {self.diary.length ? (
+                  [...self.diary].reverse().map((e) => (
+                    <div key={e.tick} className="sx-letter">
+                      <small>{stamp(e.tick)}</small>
+                      <p className="sx-prose">{e.text}</p>
+                    </div>
+                  ))
+                ) : (
+                  <Empty>还没有主动行动</Empty>
+                )}
+              </section>
+            </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   )

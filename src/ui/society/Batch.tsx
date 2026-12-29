@@ -69,6 +69,7 @@ export function Batch({
         </p>
         <Message>
           种子固定为 0–99。批量复核只统计初始议题，不重演后来添加的事件、玩家操作或干预时间。
+          {w.config.audience === 'neighbors' ? '首发仅限发言人及其联系人。' : ''}
           {w.issues.length > 1 ? '当前有多个议题。' : ''}
         </Message>
         {!summary && !running && (
@@ -99,6 +100,7 @@ export function Batch({
                     <th>条件</th>
                     <th>曾全员</th>
                     <th>末步全员</th>
+                    <th>末步知晓人数</th>
                     <th>不信却行动</th>
                     <th>Δ 百分点</th>
                   </tr>
@@ -111,6 +113,7 @@ export function Batch({
                       </td>
                       <td>{l.ever}</td>
                       <td>{l.finalAll}</td>
+                      <td>{l.know.mean.toFixed(2)}</td>
                       <td>{pc(l.gap.mean, 2)}</td>
                       <td>{sign(Number((l.difference.mean * 100).toFixed(2)))}</td>
                     </tr>
@@ -119,8 +122,8 @@ export function Batch({
               </table>
             </div>
             <p className="sx-prose">
-              前两列统计出现全员不信却行动的实验组数。占比的分母是全部居民与步数的乘积，差值均与同种子的 A
-              比较。
+              前两列统计出现全员不信却行动的实验组数。知晓人数取末步平均值。占比的分母是全部居民与步数的乘积，差值均与同种子的
+              A 比较。
             </p>
             <h3>{summary.metric}</h3>
             <div className="sx-numbers">

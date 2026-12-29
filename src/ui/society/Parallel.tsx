@@ -28,6 +28,7 @@ import { Batch } from './Batch.tsx'
 const colors = ['#6b46db', '#0e7867', '#b95315', '#3666ba']
 const metrics = {
   acting: '采取行动',
+  know: '已知晓',
   doubtingAction: '不信却行动',
   affirm: '私下相信',
   meanTrust: '平均信任',
@@ -183,6 +184,12 @@ function Arm({ row, i, adopt }: { row: Report['rows'][number]; i: number; adopt:
           <small> 人</small>
         </strong>
         {i !== 0 && <span>比 A {sign(d.acting)}</span>}
+      </div>
+      <div className="sx-line">
+        <small>已知晓 / 未知晓</small>
+        <b>
+          {f.know} / {f.people.length - f.know}
+        </b>
       </div>
       <div className="sx-line">
         <small>相信 / 不信却行动</small>

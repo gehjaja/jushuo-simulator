@@ -347,6 +347,12 @@ export function SocietyApp({ exit }: { exit: () => void }) {
               <i />
               {w.people.length} 人<i />
               种子 {config.seed}
+              {config.audience === 'neighbors' && (
+                <>
+                  <i />
+                  局部首发
+                </>
+              )}
             </span>
           </div>
           <div className="sx-actions">

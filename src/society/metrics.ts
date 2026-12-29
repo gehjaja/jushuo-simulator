@@ -83,6 +83,12 @@ export function tally(w: Society, topic = 0) {
 }
 export function outcome(w: Society, topic = 0) {
   const f = current(w, topic)
+  const line = describeOutcome(w, topic)
+  const unknown = w.people.length - f.know
+  return unknown && f.tick > w.issues[topic].opened ? line + `，${unknown} 人尚未知晓` : line
+}
+function describeOutcome(w: Society, topic: number) {
+  const f = current(w, topic)
   const issue = w.issues[topic]
   if (f.tick === issue.opened) return '等待居民作出首次选择'
   if (issue.mechanism === 'vote') {
@@ -109,5 +115,7 @@ export function outcome(w: Society, topic = 0) {
           ? '原始档案仍在，预定第 3 步删除'
           : `删除后又有 ${w.messages.filter((m) => m.topic === 0 && m.tick > issue.erased! && m.parent !== null && m.side !== 0).length} 次转述`
     }
-  return `${f.acting} 人选择“${issue.yes}”，其中 ${f.doubtingAction} 人私下不信这一说法`
+  return f.acting
+    ? `${f.acting} 人选择“${issue.yes}”，其中 ${f.doubtingAction} 人私下不信这一说法`
+    : `${f.know} 人选择“${issue.no}”`
 }

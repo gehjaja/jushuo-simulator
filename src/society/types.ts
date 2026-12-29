@@ -32,6 +32,7 @@ export type Config = {
   rules: Policy
   custom?: IssueInput
   firstSpeaker: number
+  audience?: 'neighbors' | 'all'
 }
 export type Settings = Partial<Omit<Config, 'rules'>> & { rules?: Partial<Policy> }
 export type Side = 1 | -1 | 0

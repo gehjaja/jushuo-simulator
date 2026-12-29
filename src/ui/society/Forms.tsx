@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import { createSociety } from '../../society/engine.ts'
 import { residentName } from '../../core/world.ts'
-import { issueInput, sceneIds, scenarios } from '../../society/scenarios.ts'
+import { issueInput, localOpening, sceneIds, scenarios } from '../../society/scenarios.ts'
 import type { IssueInput, Mode, Operation, Policy, Scene, Society } from '../../society/types.ts'
 import { Avatar } from '../Avatar.tsx'
 import { Action, Message, pc, roles } from './controls.tsx'
@@ -209,6 +209,7 @@ export function Gallery({
           density: Number(d.get('density')) / 100,
           firstSpeaker: Number(d.get('speaker')),
           duration: Number(d.get('duration')),
+          ...(d.get('audience') === 'neighbors' ? { audience: 'neighbors' } : {}),
           ...(scene === 'custom' ? { custom: readTopic(d) } : {}),
         }),
         mode === 'resident' ? { role: 'resident', id: Number(d.get('actor')) } : { role: mode },
@@ -227,7 +228,6 @@ export function Gallery({
             <button
               type="button"
               key={key}
-
               aria-pressed={key === scene}
               onClick={() => {
                 set(key)
@@ -298,6 +298,15 @@ export function Gallery({
             {scene === 'witness' ? '掌握排班记录的人' : scene === 'liar' ? '高信誉发言人' : '首位发言人'}
             <select name="speaker" defaultValue={world.config.firstSpeaker}>
               {people}
+            </select>
+          </label>
+        )}
+        {localOpening(scene) && (
+          <label>
+            首发范围
+            <select name="audience" defaultValue={world.config.audience ?? 'all'}>
+              <option value="all">所有居民</option>
+              <option value="neighbors">仅发言人及其联系人</option>
             </select>
           </label>
         )}

@@ -1,6 +1,6 @@
 import { advance, createSociety } from '../../society/engine.ts'
 import { book, replay, restore } from '../../society/snapshot.ts'
-import { sceneIds } from '../../society/scenarios.ts'
+import { localOpening, sceneIds } from '../../society/scenarios.ts'
 import { launch, plans, progress, type Comparison, type Plan } from '../../society/parallel.ts'
 import type { Book, Mode, Scene, Society } from '../../society/types.ts'
 
@@ -22,6 +22,7 @@ export function setSocietyRoute(active: boolean) {
   url.searchParams.delete('t')
   url.searchParams.delete('resident')
   url.searchParams.delete('compare')
+  url.searchParams.delete('audience')
   if (active) url.searchParams.set('society', '')
   if (url.href !== location.href) history.replaceState(history.state, '', url)
 }
@@ -111,7 +112,11 @@ export function openSession(): {
       : scenario === 'morning' && resident === null
         ? 5
         : 0
-  const world = advance(createSociety({ scenario, seed: n }), tick)
+  const local = localOpening(scenario) && p.get('audience') === 'neighbors'
+  const world = advance(
+    createSociety({ scenario, seed: n, ...(local ? { audience: 'neighbors' } : {}) }),
+    tick,
+  )
   const s = fresh(world, past)
   if (resident !== null) {
     const id = valid(+resident, world.people.length - 1) ? +resident : 0

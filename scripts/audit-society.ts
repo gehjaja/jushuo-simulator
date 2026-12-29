@@ -48,6 +48,8 @@ for (const s of data.samples) {
         Number((observations.reduce((a, b) => a + b, 0) / (frames.length * world.people.length)).toFixed(6)),
       )
       assert.equal(lane.acting, world.people.filter((p) => p.minds[0].act).length)
+      assert.equal(lane.know, world.people.filter((p) => p.minds[0].heard > 0).length)
+      assert.ok(world.people.every((p) => p.minds[0].heard > 0 || !p.minds[0].act))
       const misses = world.people.filter((p) => {
         const others = world.people.filter((o) => o.id !== p.id)
         const majority = others.filter((o) => o.minds[0].belief > 0.5).length > others.length / 2

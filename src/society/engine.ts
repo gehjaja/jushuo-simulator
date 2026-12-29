@@ -37,7 +37,8 @@ function updateFacts(w: Society) {
 function seedMessages(w: Society) {
   const { firstSpeaker: author, scenario } = w.config
   const { claim } = w.issues[0]
-  const audience = all(w)
+  const audience =
+    w.config.audience === 'neighbors' ? [author, ...w.people[author].contacts.map((c) => c.id)] : all(w)
   if (scenario === 'babel') {
     for (const zone of ['东区', '西区']) {
       const group = w.people.filter((p) => p.neighborhood === zone).map((p) => p.id)
