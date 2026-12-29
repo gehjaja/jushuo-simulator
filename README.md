@@ -1,5 +1,7 @@
 # 据说 · 微型人类社会实验室 V2.0
 
+[![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 用同一组虚拟居民对照传播机制。规则编辑器、命令行、网页批量实验和回放共用 TypeScript 内核。默认全程本地运行，不需要账号、数据库或模型服务。
 
 [下载完整离线包（ZIP）](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip) · [剧本、模型与复现方法](experiments/society-guide.md) · [100 种子实验报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/report.md) · [分支明细](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/pairs.csv)
@@ -295,3 +297,9 @@ npm run test:e2e
 
 - [gehjaja](https://github.com/gehjaja) · 项目维护者
 - OpenAI Codex · AI 辅助贡献，参与项目文档整理与许可信息核对。
+
+## 许可证
+
+本项目的原创代码采用 [MIT 许可证](LICENSE)。使用、修改或分发代码时，请在所有副本或实质性部分中保留版权声明和许可声明。
+
+模拟引擎、规则编辑器和实验工具的原创代码适用本许可。第三方数据集、外部模型服务和用户导入的实验材料仍受各自许可或使用条款约束。
