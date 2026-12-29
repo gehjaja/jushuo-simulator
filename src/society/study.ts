@@ -1,5 +1,6 @@
 import { current, tally } from './metrics.ts'
-import { strategies, type Comparison } from './parallel.ts'
+import { launch, progress, strategies, type Comparison } from './parallel.ts'
+import { advance, createSociety } from './engine.ts'
 import { equalJSON } from '../core/snapshot.ts'
 import type { Society } from './types.ts'
 
@@ -107,6 +108,14 @@ export function trial(batch: Comparison) {
   return { seed, plan, fork, design, lanes }
 }
 export type Trial = ReturnType<typeof trial>
+// Batch rows describe untouched scenarios. Reconstruct from their exact
+// design rather than from whichever snapshot the researcher now has open.
+export function playTrial(row: Trial) {
+  const source = advance(createSociety({ ...row.design, seed: row.seed }), row.fork)
+  const batch = progress(launch(source, row.fork, row.plan))
+  if (!equalJSON(trial(batch), row)) throw new Error('复算指标与原记录不一致，无法回放')
+  return batch
+}
 export function summarize(runs: Trial[]) {
   if (!runs.length) throw new Error('没有实验记录')
   const [{ plan, fork, design }] = runs

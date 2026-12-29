@@ -321,12 +321,14 @@ export function Parallel({
   topic,
   initial,
   adopt,
+  openTrial,
   save,
 }: {
   original: Society
   topic: number
   initial: Comparison
   adopt: (c: Comparison, i: number, person?: number) => void
+  openTrial: (c: Comparison) => void
   save: (b: Comparison) => void
 }) {
   const earliest = original.issues[topic].opened
@@ -452,7 +454,20 @@ export function Parallel({
           jump(t)
         }}
       />
-      {batch && <Batch w={original} plan={plan} close={() => check(false)} />}
+      {batch && (
+        <Batch
+          w={original}
+          plan={plan}
+          close={() => check(false)}
+          open={(c) => {
+            check(false)
+            change(c.fork)
+            select(c.plan)
+            warn('')
+            openTrial(c)
+          }}
+        />
+      )}
     </div>
   )
 }

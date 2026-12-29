@@ -1,15 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChartColumn, Play } from 'lucide-react'
-import { plans, sign, type Plan } from '../../society/parallel.ts'
+import { plans, sign, type Comparison, type Plan } from '../../society/parallel.ts'
 import { scenarios } from '../../society/scenarios.ts'
-import { summarize, type Trial } from '../../society/study.ts'
+import { playTrial, summarize, type Trial } from '../../society/study.ts'
 import { highlight, pairedCSV } from '../../society/study-report.ts'
 import type { Society } from '../../society/types.ts'
 import { Modal, saveFile } from '../common.tsx'
 import { Action, Exports, Message, pc } from './controls.tsx'
 import WorkerFactory from './sweep-worker.ts?worker&inline'
 
-export function Batch({ w, plan, close }: { w: Society; plan: Plan; close: () => void }) {
+export function Batch({
+  w,
+  plan,
+  close,
+  open,
+}: {
+  w: Society
+  plan: Plan
+  close: () => void
+  open: (c: Comparison) => void
+}) {
   const [completed, set] = useState(0)
   const [running, start] = useState(false)
   const [error, warn] = useState('')
@@ -137,10 +147,95 @@ export function Batch({ w, plan, close }: { w: Society; plan: Plan; close: () =>
                 },
               ]}
             />
+            <ReplaySeed data={data} open={open} />
           </>
         )}
         <small>这里的差异来自模型设定，仅用于比较模拟结果。</small>
       </div>
     </Modal>
+  )
+}
+function ReplaySeed({ data, open }: { data: Trial[]; open: (c: Comparison) => void }) {
+  const [arm, choose] = useState(0)
+  const [filter, filterBy] = useState('all')
+  const [seed, select] = useState(data[0].seed)
+  const [error, warn] = useState('')
+  const rows = data.filter((row) => {
+    const lane = row.lanes[arm]
+    switch (filter) {
+      case 'transient':
+        return lane.ever && !lane.finalAll
+      case 'final':
+        return lane.finalAll
+      case 'absent':
+        return !lane.ever
+      case 'differs':
+        return row.lanes.some((l) => l.acting !== row.lanes[0].acting)
+      default:
+        return true
+    }
+  })
+  const picked = rows.find((r) => r.seed === seed) ?? rows[0]
+  function replay() {
+    try {
+      open(playTrial(picked))
+    } catch (e) {
+      warn((e as Error).message)
+    }
+  }
+  return (
+    <section className="sx-seed-replay sx-stack sx-form" aria-label="复盘单个种子">
+      <div className="sx-line">
+        <h3>复盘单个种子</h3>
+        <small>符合条件 {rows.length} 组</small>
+      </div>
+      <div className="sx-seed-filters">
+        <label>
+          筛选分支
+          <select value={arm} onChange={(e) => choose(+e.target.value)}>
+            {data[0].lanes.map(({ id, title }, i) => (
+              <option key={id} value={i}>
+                {id} {title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          按全员现象筛选
+          <select value={filter} onChange={(e) => filterBy(e.target.value)}>
+            <option value="all">全部结果</option>
+            <option value="transient">曾全员，末步消退</option>
+            <option value="final">末步仍全员</option>
+            <option value="absent">从未全员</option>
+            <option value="differs">分支间末步行动人数不同</option>
+          </select>
+        </label>
+        <label>
+          回放种子
+          <select disabled={!picked} value={picked?.seed ?? ''} onChange={(e) => select(+e.target.value)}>
+            {rows.map(({ seed }) => (
+              <option key={seed} value={seed}>
+                {seed}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {picked ? (
+        <div className="sx-line sx-wrap-row">
+          <p className="sx-prose">
+            世界 {picked.lanes[arm].id} 不信却行动的峰值 {picked.lanes[arm].peak} 人，末步{' '}
+            {picked.lanes[arm].doubtingAction} 人。
+          </p>
+          <Action solid compact icon={Play} onClick={replay}>
+            回放种子 {picked.seed}
+          </Action>
+        </div>
+      ) : (
+        <small>没有匹配的种子。可切换分支或查看全部结果。</small>
+      )}
+      <small>回放会重新核对四个分支。当前世界会保留在存档中，批量结果可先导出。</small>
+      {error && <Message error>{error}</Message>}
+    </section>
   )
 }

@@ -391,6 +391,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             original={w}
             initial={comparison}
             topic={topic}
+            openTrial={(batch) => replace(fresh(batch.lanes[0].world, archive(s)), 'compare', batch)}
             adopt={(batch, index, selected) => {
               const lane = batch.lanes[index]
               const next = lane.world

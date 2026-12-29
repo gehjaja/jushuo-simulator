@@ -250,3 +250,25 @@
   color: #575e74;
   font-weight: 600;
 }
+.sx-seed-replay {
+  border: 1px solid var(--sx-line);
+  padding: 16px;
+  border-radius: 14px;
+  background: #f8f9fd;
+}
+.sx-seed-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(85px, 0.55fr);
+  gap: 12px;
+}
+.sx-seed-filters :is(label, select) {
+  min-width: 0;
+}
+@media (max-width: 610px) {
+  .sx-seed-filters {
+    grid-template-columns: minmax(0, 1fr) 88px;
+  }
+  .sx-seed-filters label:first-child {
+    grid-column: 1/-1;
+  }
+}

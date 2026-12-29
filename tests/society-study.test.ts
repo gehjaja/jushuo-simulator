@@ -65,3 +65,21 @@ test('the study report interprets transience, constraints and exclusion counts f
   assert.match(md, /新增敌对/)
   assert.doesNotMatch(md, /100 组|6800 个|undefined|NaN/)
 })
+test('the exact four-world comparison can be reconstructed from a single matching trial row', async () => {
+  const { playTrial } = await import('../src/society/study.ts')
+  const row = trial(
+    progress(
+      launch(
+        createSociety({ seed: 301, scenario: 'custom', population: 8, rules: { pressure: 0.6 } }),
+        0,
+        'behavior',
+      ),
+    ),
+  )
+  const again = playTrial(row)
+  assert.deepEqual(trial(again), row)
+  assert.equal(again.lanes[0].world.config.seed, 301)
+  const bad = structuredClone(row)
+  bad.lanes[0].peak++
+  assert.throws(() => playTrial(bad), /复算/)
+})
