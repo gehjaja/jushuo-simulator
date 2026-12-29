@@ -128,6 +128,7 @@ export const defaults: Policy = {
   resources: 1.25,
   open: false,
   institution: false,
+  countVoices: false,
 }
 function bool(value: boolean) {
   if (typeof value !== 'boolean') throw new Error('请使用布尔值')
@@ -153,6 +154,7 @@ export function policy(patch: Partial<Policy>, base = defaults): Policy {
     resources: inRange(p.resources, 0, 3, false),
     open: bool(p.open),
     institution: bool(p.institution),
+    countVoices: bool(p.countVoices),
   }
 }
 export function issueInput(input: IssueInput): IssueInput {
@@ -229,6 +231,7 @@ export function newMind(issue: Issue, person: Pick<Citizen, 'traits' | 'neighbor
     reason: '尚未行动',
     voices: 0,
     sources: 0,
+    assumed: 0,
     heard: 0,
     term: issue.mechanism === 'meaning' ? (neighborhood === '东区' ? 0.54 : 0.46) : null,
     desire: unit(0.68 + 0.32 * traits.interest),

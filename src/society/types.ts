@@ -20,6 +20,7 @@ export type Policy = {
   resources: number
   open: boolean
   institution: boolean
+  countVoices: boolean
 }
 export type Config = {
   scenario: Scene
@@ -46,6 +47,7 @@ export type Reading = {
   hop: number
   quality: number
   signed: boolean
+  asOf?: number
 }
 export type Transmission = Reading & {
   to: number[]
@@ -84,6 +86,7 @@ export type Mind = {
   reason: string
   voices: number
   sources: number
+  assumed: number
   heard: number
   term: number | null
   desire: number
@@ -139,7 +142,8 @@ export type Operation =
   | { type: 'rules'; patch: Partial<Policy> }
   | { type: 'introduce'; issue: IssueInput; from: number; side: 1 | -1; audience: 'neighbors' | 'all' }
   | { type: 'speak'; topic: number; from: number; side: 1 | -1; text: string; audience: 'neighbors' | 'all' }
-  | { type: 'publish' | 'erase'; topic: number }
+  | { type: 'publish'; topic: number }
+  | { type: 'erase'; topic: number }
   | { type: 'move'; actor: number; move: PlayerMove }
 export type Command = { tick: number; op: Operation }
 export type Organization = {

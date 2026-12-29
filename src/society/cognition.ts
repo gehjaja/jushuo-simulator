@@ -21,8 +21,22 @@ export function copyReading({
   tick,
   quality,
   signed,
+  asOf,
 }: Reading): Reading {
-  return { id, from, topic, kind, side, text, source, hop, tick, quality, signed }
+  return {
+    id,
+    from,
+    topic,
+    kind,
+    side,
+    text,
+    source,
+    hop,
+    tick,
+    quality,
+    signed,
+    ...(asOf === undefined ? {} : { asOf }),
+  }
 }
 function copyMind(m: Mind): Mind {
   const {
@@ -32,6 +46,7 @@ function copyMind(m: Mind): Mind {
     reason,
     voices,
     sources,
+    assumed,
     heard,
     term,
     desire,
@@ -48,6 +63,7 @@ function copyMind(m: Mind): Mind {
     reason,
     voices,
     sources,
+    assumed,
     heard,
     term,
     desire,
@@ -64,7 +80,7 @@ function copyMind(m: Mind): Mind {
 export function viewOf(person: Citizen, policy: Policy, tick: number, entropy: number) {
   const { id, mood, traits, neighborhood, interest } = person
   const { extraversion, skepticism, conformity, honesty, emotion, memory: recall } = traits
-  const { pressure, sharing, mutation, capacity, resources } = policy
+  const { pressure, sharing, mutation, capacity, resources, countVoices } = policy
   const contacts = person.contacts.map(
     ({ id, name, trust, initial, kind, allied, excluded, interest, affinity, prestige }) => ({
       id,
@@ -98,7 +114,7 @@ export function viewOf(person: Citizen, policy: Policy, tick: number, entropy: n
       interest: traits.interest,
       memory: recall,
     },
-    rules: { pressure, sharing, mutation, capacity, resources },
+    rules: { pressure, sharing, mutation, capacity, resources, countVoices },
     contacts,
     signals,
     memory: person.memory.map(copyReading),
@@ -118,22 +134,31 @@ export function credibility(m: Reading, contacts: Contact[], skepticism: number,
 
 // Recognizable copies of an origin cast a single vote. Unknown lineages
 // contribute weakly, without claiming additional verified sources.
-export function weigh(memory: Reading[], contacts: Contact[], skepticism: number, tick: number) {
+export function weigh(
+  memory: Reading[],
+  contacts: Contact[],
+  skepticism: number,
+  tick: number,
+  countVoices = false,
+) {
   const bySource = new Map<number | null, { weight: number; side: number }>()
   const voices = new Set<number>()
+  const known = new Set<number>()
   let certified = 0
   for (const m of memory) {
     if (!m.side) continue
     voices.add(m.from)
     const quality = credibility(m, contacts, skepticism, tick)
-    const weight = quality * (m.source === null ? 0.5 : 1)
-    const prev = bySource.get(m.source)
-    if (!prev || prev.weight <= weight) bySource.set(m.source, { weight, side: m.side })
+    if (m.source !== null) known.add(m.source)
+    const key = countVoices && !m.signed ? m.from : m.source
+    const weight = quality * (key === null ? 0.5 : 1)
+    const prev = bySource.get(key)
+    if (!prev || prev.weight <= weight) bySource.set(key, { weight, side: m.side })
     if (m.signed) certified = m.side
   }
-  const sources = bySource.size - Number(bySource.has(null))
+  const assumed = bySource.size - Number(bySource.has(null))
   const evidence = [...bySource.values()].reduce((s, e) => s + e.side * e.weight, 0)
-  return { evidence: round(evidence), sources, voices: voices.size, certified }
+  return { evidence: round(evidence), sources: known.size, assumed, voices: voices.size, certified }
 }
 
 function localEstimate(m: Mind, letters: Reading[], signals: Signal[], b: Beliefs) {
@@ -148,15 +173,22 @@ function localEstimate(m: Mind, letters: Reading[], signals: Signal[], b: Belief
     const sample = ([...voices.values()].reduce((s, v) => s + v, 0) + 0.22) / (voices.size + 0.44)
     norm = 0.18 * m.expectation + 0.82 * sample
   } else if (m.heard) norm = 0.5 + (m.expectation - 0.5) * 0.7
+  const usage = letters.filter((l) => l.side !== 0 && l.from >= 0 && !l.signed)
   const term =
     m.term === null
       ? null
       : unit(
-          0.56 * m.term +
-            0.26 * (peer.length ? peer.reduce((s, p) => s + (p.term ?? 0.5), 0) / peer.length : m.term) +
-            0.18 * (b.neighborhood === '东区' ? 0.96 : 0.04),
+          0.6 * m.term +
+            0.25 * (peer.length ? peer.reduce((s, p) => s + (p.term ?? 0.5), 0) / peer.length : m.term) +
+            0.15 * (usage.length ? usage.filter((l) => l.side === 1).length / usage.length : m.term),
         )
-  const { sources, voices: senders, certified, evidence } = weigh(letters, b.contacts, t.skepticism, b.tick)
+  const {
+    sources,
+    assumed,
+    voices: senders,
+    certified,
+    evidence,
+  } = weigh(letters, b.contacts, t.skepticism, b.tick, b.rules.countVoices)
   const bias = m.prompt.mechanism === 'join' ? -1.85 : -0.74 - t.skepticism * 0.52
   const logOdds = bias + 1.52 * evidence + (term === null ? 0 : (term - 0.5) * 4.4)
   const informed = letters.some((l) => l.side !== 0)
@@ -176,6 +208,7 @@ function localEstimate(m: Mind, letters: Reading[], signals: Signal[], b: Belief
     term,
     voices: senders,
     sources,
+    assumed,
     peerCount: voices.size,
     certified,
   }
@@ -191,24 +224,32 @@ export function chooseAction(m: Mind, b: Beliefs, certified: number) {
   let motive = norm > p && score >= threshold ? '跟随身边人的选择' : '按个人判断'
   switch (m.prompt.mechanism) {
     case 'vote': {
-      const chance = unit((1 - p) * (0.3 + norm * 0.39))
+      const chance = unit((1 - p) * (0.13 + norm * 0.24 * rules.pressure))
       score = 1 - chance
-      threshold = 0.68 + 0.24 * t.interest - 0.07 * t.conformity
+      threshold = 0.77 + 0.24 * t.interest - 0.06 * t.conformity
       motive = '估计自己一票可能改变结果的机会为 ' + Math.round(100 * chance) + '%'
       break
     }
-    case 'join':
-      score = 0.23 * m.desire + 0.26 * p + 0.51 * norm
+    case 'join': {
+      const peers = b.signals.filter((s) => s.topic === m.prompt.id)
+      const joined = peers.filter((s) => s.act).length
+      const support = joined ? 0.32 + (0.3 * joined) / peers.length : 0
+      score = m.act ? 1 : 0.24 * m.desire + 0.13 * p + 0.24 * norm + rules.pressure * support
       threshold = 0.39 + 0.21 * t.skepticism + 0.1 * (1 - t.extraversion)
-      motive = score >= threshold ? '参加意愿与身边的报名信号足够强' : '想参加，还在等待别人先报名'
+      motive = m.act
+        ? '保留报名名额'
+        : score >= threshold
+          ? '参加意愿与身边的报名信号足够强'
+          : '想参加，还在等待别人先报名'
       break
+    }
     case 'commons':
       score = 0.4 * p + 0.23 * norm + 0.42 * t.interest + 0.29 * (1 - rules.resources / 2)
       threshold = 0.56 + 0.18 * t.honesty
       motive = score >= threshold ? '优先保障自己的储备' : '按当前需求领取'
       break
     case 'meaning':
-      score = 0.47 * p + 0.43 * (m.term ?? 0.5) + 0.1 * norm
+      score = 0.17 * p + 0.62 * (m.term ?? 0.5) + 0.21 * norm
       threshold = 0.5
       motive = (m.term ?? 0.5) >= 0.5 ? '更倾向把“开放”理解为直接入场' : '更倾向把“开放”理解为开放预约'
       break
@@ -242,7 +283,13 @@ function react(inbox: Reading[], memory: Reading[], b: Beliefs) {
   // arrives after verification. A local memory limit bounds retrospective checks.
   for (const m of all) {
     if (!m.side || m.signed) continue
-    const proof = all.find((v) => v.topic === m.topic && v.signed && (inbox.includes(m) || inbox.includes(v)))
+    const proof = all.findLast(
+      (v) =>
+        v.topic === m.topic &&
+        v.signed &&
+        (v.asOf === undefined || v.asOf === m.tick) &&
+        (inbox.includes(m) || inbox.includes(v)),
+    )
     if (proof) review(m, proof.side === m.side ? '核实' : '证伪', proof.id)
   }
   return reviews
@@ -309,8 +356,14 @@ function retell(m: Mind, b: Beliefs, letters: Reading[], roll: () => number): Sp
 export function decide(inbox: Reading[], beliefs: Beliefs) {
   const b = beliefs
   const roll = randomStream(b.entropy)
-  const reviews = react(inbox, b.memory, b)
-  const memory = [...b.memory, ...inbox].slice(-b.rules.capacity)
+  // An old, dated receipt remains part of personal memory. It is not a
+  // certificate for today's registration count or resource level.
+  const age = (m: Reading) =>
+    m.signed && m.asOf !== undefined && m.asOf < b.tick - 1 ? { ...m, signed: false, quality: 0.23 } : m
+  const earlier = b.memory.map(age)
+  inbox = inbox.map(age)
+  const reviews = react(inbox, earlier, b)
+  const memory = [...earlier, ...inbox].slice(-b.rules.capacity)
   const speak: Speech[] = []
   const checks: { topic: number; message: number }[] = []
   const minds = b.minds.map((prev) => {
