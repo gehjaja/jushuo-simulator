@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { authorName, provenance, trace } from '../../society/messages.ts'
 import type { Society } from '../../society/types.ts'
-import { Action, Empty, PersonLabel, kinds, pc, stamp } from './controls.tsx'
+import { Action, Empty, PersonLabel, kinds, pc, stance, stamp } from './controls.tsx'
 import { MessageLine } from './Scene.tsx'
 
 export function ChoosePerson({
@@ -236,6 +236,7 @@ export function Sources({ w, topic, person, choose, id, inspect, example }: Prop
                   </div>
                   <p className="sx-prose">{m.text}</p>
                   <div className="sx-footnote">
+                    <span>{stance(m.side)}</span>
                     <span>
                       #{m.id + 1} · {m.to.length} 人接收
                     </span>

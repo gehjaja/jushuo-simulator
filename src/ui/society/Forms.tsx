@@ -181,11 +181,13 @@ export function Gallery({
   create,
   example,
   volunteer,
+  compareLocal,
 }: {
   world: Society
   create: (w: Society, mode: Mode) => void
   example: () => void
   volunteer: () => void
+  compareLocal: () => void
 }) {
   const [scene, set] = useState<Scene>(world.config.scenario)
   const [error, warn] = useState('')
@@ -331,7 +333,11 @@ export function Gallery({
         创建实验
       </button>
       <div className="sx-line sx-wrap-row">
-        <small>带干预的示例</small>
+        <small>可回放示例</small>
+        <button type="button" className="sx-link" onClick={compareLocal}>
+          <Radio size={16} />
+          局部首发对照
+        </button>
         <button type="button" className="sx-link" onClick={example}>
           <FileQuestion size={16} />
           五人同源转述

@@ -14,7 +14,7 @@ import {
 import { enact, type PrivateView } from '../../society/access.ts'
 import type { PlayerMove, Reading } from '../../society/types.ts'
 import { Avatar } from '../Avatar.tsx'
-import { Action, Empty, Message, kinds, pc, stamp } from './controls.tsx'
+import { Action, Empty, Message, kinds, pc, stance, stamp } from './controls.tsx'
 import { PrivateScales } from './Scene.tsx'
 
 // This subtree has no Society, inspector, archive or other citizens' records.
@@ -72,7 +72,7 @@ export function Resident({
           ) : (
             '标注来源为' + names(r.source)
           )}{' '}
-          · {r.hop} 跳
+          · {r.hop} 跳 · {stance(r.side)}
         </small>
       </div>
     )

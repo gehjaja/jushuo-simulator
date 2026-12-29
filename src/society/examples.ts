@@ -1,4 +1,11 @@
 import { createSociety, apply, advance } from './engine.ts'
+import { launch, progress } from './parallel.ts'
+// First qualifying seed from the fixed 1100–2099 sample. No scripted actions.
+export function localExample() {
+  return progress(
+    launch(createSociety({ scenario: 'morning', seed: 1115, audience: 'neighbors' }), 0, 'script'),
+  )
+}
 export function echoExample() {
   // This fixed network lets the author reach all five intermediaries without
   // reaching the listener. Every relay is an ordinary permitted player move.

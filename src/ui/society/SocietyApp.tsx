@@ -12,7 +12,7 @@ import {
 import { apply, step } from '../../society/engine.ts'
 import { residentView } from '../../society/access.ts'
 import { restore, parseFile, reviseMove } from '../../society/snapshot.ts'
-import { echoExample, volunteerExample } from '../../society/examples.ts'
+import { echoExample, localExample, volunteerExample } from '../../society/examples.ts'
 import { scenarios } from '../../society/scenarios.ts'
 import {
   explanation,
@@ -265,10 +265,12 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     set((s) => seek(s, to))
     focusMessage(null)
   }
+  function openTrial(c: Comparison) {
+    replace({ ...fresh(c.lanes[0].world, archive(s)), topic: c.topic ?? 0 }, 'compare', c)
+  }
   function upload(input: string) {
     if (parseFile(input)?.format === 'jushuo-comparison/2') {
-      const c = resumeComparison(input)
-      replace({ ...fresh(c.lanes[0].world, archive(s)), topic: c.topic ?? 0 }, 'compare', c)
+      openTrial(resumeComparison(input))
     } else start(restore(input))
   }
   function overlay() {
@@ -278,7 +280,15 @@ export function SocietyApp({ exit }: { exit: () => void }) {
       case 'intervention':
         return <Intervention w={w} topic={topic} act={intervene} history={past} />
       case 'gallery':
-        return <Gallery world={w} create={start} example={echo} volunteer={() => start(volunteerExample())} />
+        return (
+          <Gallery
+            world={w}
+            create={start}
+            example={echo}
+            volunteer={() => start(volunteerExample())}
+            compareLocal={() => openTrial(localExample())}
+          />
+        )
       case 'help':
         return <Guide w={w} />
       case 'metrics':
@@ -394,10 +404,11 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         )}
         {tab === 'compare' && comparison ? (
           <Parallel
+            key={[config.scenario, config.seed, comparison.fork, comparison.plan, topic].join('-')}
             original={w}
             initial={comparison}
             topic={topic}
-            openTrial={(batch) => replace(fresh(batch.lanes[0].world, archive(s)), 'compare', batch)}
+            openTrial={openTrial}
             adopt={(batch, index, selected) => {
               const lane = batch.lanes[index]
               const next = lane.world
