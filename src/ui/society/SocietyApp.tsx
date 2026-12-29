@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { apply, step } from '../../society/engine.ts'
 import { residentView } from '../../society/access.ts'
-import { restore, parseFile } from '../../society/snapshot.ts'
+import { restore, parseFile, reviseMove } from '../../society/snapshot.ts'
 import { echoExample, volunteerExample } from '../../society/examples.ts'
 import { scenarios } from '../../society/scenarios.ts'
 import { explanation, resumeComparison, saveComparison, type Comparison } from '../../society/parallel.ts'
@@ -211,10 +211,14 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     browse('map')
     notify(past ? '已保留原进度并从此刻分支' : '干预已记录，将在下一步影响判断')
   }
-  function act(move: PlayerMove) {
+  function act(move?: PlayerMove) {
     if (mode.role !== 'resident') return
     try {
-      const base = w.pending[mode.id] ? w : apply(w, mode, { type: 'move', actor: mode.id, move })
+      const base = !move
+        ? w
+        : w.pending[mode.id]
+          ? reviseMove(w, mode, move)
+          : apply(w, mode, { type: 'move', actor: mode.id, move })
       set(amend(s, step(base)))
       compare(null)
       window.scrollTo(0, 0)
@@ -262,10 +266,12 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   if (mode.role === 'resident')
     return (
       <Resident
+        key={w.tick}
         self={residentView(w, mode.id)}
         topic={topic}
         choose={change}
         submit={act}
+        advanceQueued={() => act()}
         error={error}
         leave={() => enter(observer)}
       />

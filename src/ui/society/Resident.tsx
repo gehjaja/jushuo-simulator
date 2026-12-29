@@ -11,7 +11,7 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react'
-import type { PrivateView } from '../../society/access.ts'
+import { enact, type PrivateView } from '../../society/access.ts'
 import type { PlayerMove, Reading } from '../../society/types.ts'
 import { Avatar } from '../Avatar.tsx'
 import { Action, Empty, Message, kinds, pc, stamp } from './controls.tsx'
@@ -23,6 +23,7 @@ export function Resident({
   topic,
   choose,
   submit,
+  advanceQueued,
   leave,
   error,
 }: {
@@ -30,9 +31,11 @@ export function Resident({
   topic: number
   choose: (i: number) => void
   submit: (m: PlayerMove) => void
+  advanceQueued: () => void
   leave: () => void
   error: string
 }) {
+  const [editing, edit] = useState(false)
   const m = self.minds.find((m) => m.prompt.id === topic) ?? self.minds[0]
   topic = m.prompt.id
   const { prompt } = m
@@ -185,6 +188,16 @@ export function Resident({
                 <Action onClick={leave} solid>
                   返回观察者视角
                 </Action>
+              </section>
+            ) : self.pending && !editing ? (
+              <section className="sx-card sx-pad sx-stack">
+                <h2>已安排本步选择</h2>
+                <b>“{self.minds.find((v) => v.prompt.id === self.pending!.topic)?.prompt.claim}”</b>
+                <p className="sx-prose">{enact(self, self.pending).text}。</p>
+                <Action solid onClick={advanceQueued}>
+                  执行原选择
+                </Action>
+                <Action onClick={() => edit(true)}>修改本步选择</Action>
               </section>
             ) : (
               <Compose key={self.tick + '-' + topic} self={self} topic={topic} submit={submit} />

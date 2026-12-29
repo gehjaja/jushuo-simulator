@@ -218,8 +218,13 @@ export function step(world: Society) {
           (move.talk === 'auto' ? '本次指定行动为' : '由玩家选择') +
           (move.act ? mind.prompt.yes : mind.prompt.no)
       }
-      if (move.talk === 'check') mind.lastCheck = tick
-      if (move.message !== undefined && move.talk !== 'check' && !mind.sent.includes(move.message))
+      if (move.talk === 'check' && checks.length) mind.lastCheck = tick
+      if (
+        move.message !== undefined &&
+        speech.length &&
+        mind.used.includes(move.message) &&
+        !mind.sent.includes(move.message)
+      )
         mind.sent.push(move.message)
       w.events.push({ kind: '居民行动', actor: id, tick, text: manual.text, topic: move.topic })
     }

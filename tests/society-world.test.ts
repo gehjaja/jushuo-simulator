@@ -180,3 +180,23 @@ test('each scenario has a real observable, bounded statistics and consistent loc
     assert.equal(new Set(w.groups.flatMap((g) => g.members)).size, w.groups.flatMap((g) => g.members).length)
   }
 })
+test('a queued reply cannot send forgotten content after a same-tick memory restriction', () => {
+  let world = sample()
+  world = apply(world, god, {
+    type: 'speak',
+    topic: 0,
+    from: 0,
+    side: -1,
+    text: '再核对一下',
+    audience: 'all',
+  })
+  world = player(step(world), 1, { topic: 0, talk: 'relay', message: 0, to: 2, act: true })
+  const limited = apply(world, god, { type: 'rules', patch: { capacity: 1 } })
+  assert.equal(limited.people[1].memory[0].id, 1)
+  const result = step(limited)
+  assert.ok(result.people[1].minds[0].act)
+  assert.equal(result.messages.length, 2)
+  assert.ok(result.events.some((e) => e.kind === '居民行动' && e.text.includes('已遗忘')))
+  assert.ok(!result.people[1].minds[0].sent.includes(0))
+  assert.ok(step(world).messages.some((m) => m.from === 1 && m.parent === 0))
+})

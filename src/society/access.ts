@@ -139,7 +139,10 @@ export function enact(view: PrivateView, m: PlayerMove) {
   const speak: Speech[] = []
   const checks: { topic: number; message: number | null }[] = []
   let text = '保持沉默'
-  if (talk === 'auto') {
+  const parent = [...view.inbox, ...view.memory].find((r) => r.id === m.message)
+  if (m.message !== undefined && !parent) {
+    text = '原消息已遗忘，取消本次交流'
+  } else if (talk === 'auto') {
     text = '保留自主交流'
   } else if (talk === 'check') {
     checks.push({ topic, message: m.message ?? null })
@@ -160,8 +163,7 @@ export function enact(view: PrivateView, m: PlayerMove) {
         cite: true,
       })
       text = `向${contact.name}陈述“${m.text}”`
-    } else {
-      const parent = [...view.inbox, ...view.memory].find((r) => r.id === m.message)!
+    } else if (parent) {
       const challenge = talk === 'challenge'
       speak.push({
         topic,

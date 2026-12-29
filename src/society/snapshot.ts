@@ -1,7 +1,7 @@
 import { equalJSON } from '../core/snapshot.ts'
 import { inRange } from '../core/world.ts'
 import { createSociety, step, apply } from './engine.ts'
-import type { Book, Society } from './types.ts'
+import type { Book, Mode, PlayerMove, Society } from './types.ts'
 
 export function book({ format, config, tick, commands }: Book): Book {
   return { format, config, tick, commands }
@@ -32,6 +32,16 @@ export function replay(data: Book, until = data.tick) {
 
 export function serialize(w: Society, compact = false) {
   return JSON.stringify(compact ? book(w) : w)
+}
+// Rewind keeps that tick's original commands. Copy the journal without
+// this one resident's pending choice so the replacement is validated anew.
+export function reviseMove(world: Society, mode: Mode, move: PlayerMove) {
+  if (mode.role !== 'resident' || !world.pending[mode.id]) throw new Error('本人没有待执行的选择')
+  const actor = mode.id
+  const commands = world.commands.filter(
+    ({ tick, op }) => tick !== world.tick || op.type !== 'move' || op.actor !== actor,
+  )
+  return apply(replay({ ...book(world), commands }), mode, { type: 'move', actor, move })
 }
 export function parseFile(json: string) {
   if (json.length > 64 * 1024 * 1024) throw new Error('文件过大，请导入精简记录')
