@@ -25,6 +25,12 @@
 
 居民模式是单机角色扮演。界面和决策函数都使用受限视图。完整实验仍在本机，使用者可以主动结束扮演，存档与开发者工具也可查看实验者数据。多人对抗或盲测应另设服务端权限。
 
+### 只扮演一个回合
+
+在「实验存档」导入[第 2 步起点](../results/society-player/start.json)，选择扮演赵一诺。保留默认的“根据本人的判断决定”，在「交流方式」选择「私下查证」，不指定引用消息。提交后便能看到回执，点击「结束扮演」并把时间拖到第 12 步。再次导入同一起点，改用「保持沉默」。
+
+这一次末步缺席人数从 30 降到了 1。可以打开[两种选择的回放和数据](../results/society-player/report.md)，查看签名课表如何继续被转述。这个案例是从已有实验中选取的。在原有 100 个种子中，有 84 组的赵一诺在第 2 步已经读过传言，其中 83 组查证后缺席人数减少，1 组持平。其余 16 组没有让玩家操作。
+
 ### 网页入口
 
 | 路径 | 用途 |
@@ -33,6 +39,7 @@
 | `/?society=morning&compare=institutions` | 直接查看制度对照终局 |
 | `/?society=morning&compare=script` | 直接比较自主查证倾向 |
 | `/?society=morning&seed=1115&audience=neighbors&compare=script` | 回放局部首发后首次命中的新种子 |
+| `/?society=morning&seed=1115&audience=neighbors&checking=0&t=2&resident=9` | 以赵一诺的视角，选择是否私下查一次课表 |
 | `/?society=morning&seed=42&checking=0&compare=signals` | 关闭自主查证，对照估计他人信念的四种方法 |
 | `/?society=morning&seed=2&checking=0&compare=signals` | 看一次只参考发言时反而更容易集体缺席的案例 |
 | `/?society=liar&resident=1` | 以普通居民身份面对高信誉发言人 |
@@ -161,9 +168,12 @@ npm run audit:society
 npm run society:reach
 npm run society:confirm
 npm run society:signals
+npm run society:player
 ```
 
 `society:reach` 运行并复核 100 组局部首发的三套方案。`society:confirm` 在两种首发范围下各运行 1,000 个新种子，复算并汇总。若上述数据已完整生成，执行 `npm run society:confirm -- --existing` 会重做配对、核对逐种子与汇总的一致性，复查局部 B 的命中世界并重建报告。
+
+`society:player` 重建单回合干预示例，同时输出同一种子换人、同一居民换种子的逐组 CSV，核对查证回执的收件人、时间、签名及处理前的行动一致性。
 
 只跑一组，或换用自己的事件，可以复制[自定义配置](society-custom.json)。下例选用一个真实发生在剧本内的渡轮调整，便于和不实传言对比。
 

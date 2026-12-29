@@ -536,3 +536,25 @@ test('the reversed speech example opens by URL and survives a reload without rew
     expect(new URL(p.url()).searchParams.has('checking')).toBe(false)
   }
 })
+test('one resident can request a private record at tick two without being told to change attendance', async ({
+  page: p,
+}) => {
+  for (const talk of ['silent', 'check']) {
+    await p.goto('/?society=morning&seed=1115&audience=neighbors&checking=0&t=2&resident=9')
+    await expect(p.getByRole('heading', { name: '我是赵一诺' })).toBeVisible()
+    await expect(p.getByLabel('选择行动')).toHaveValue('auto')
+    await expect(p.locator('body')).not.toContainText('教务处排课表')
+    await p.getByLabel('交流方式').selectOption(talk)
+    await go(p, '提交并推进一步')
+    if (talk === 'check') await expect(p.getByRole('main')).toContainText('教务处排课表')
+    else await expect(p.getByRole('main')).toContainText('保持沉默')
+    await go(p, '结束扮演')
+    await clock(p).fill('12')
+    await go(p, '实验存档')
+    const raw = await download(p, '导出精简回放')
+    const result = restore(raw)
+    expect(result.commands).toEqual([{ tick: 2, op: { type: 'move', actor: 9, move: { topic: 0, talk } } }])
+    expect(result.timeline[12].acting).toBe(talk === 'check' ? 1 : 30)
+    expect(result.timeline[12].affirm).toBe(0)
+  }
+})

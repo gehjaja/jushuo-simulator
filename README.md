@@ -13,6 +13,8 @@
 - 在「剧本库」选择七个社会实验、早八或自定义议题。可从个人收件箱开局，也能切换神明模式干预。
 - 在「平行世界」对照信息公开、核验机构和短期记忆，或切换到群体预期依据、认知与传播、剧本变量。批量复核可筛选种子并重建四条时间线。
 
+**想自己玩一局？** 打开 `/?society=morning&seed=1115&audience=neighbors&checking=0&t=2&resident=9`，或导入[第 2 步存档](results/society-player/start.json)并扮演赵一诺。让她自己决定是否上课，只选择一次「私下查证」，提交后结束扮演，拖到第 12 步。再试一次「保持沉默」。[两条时间线和换人复核](results/society-player/report.md)保留了每一步的结果。
+
 同一批 100 个种子中，64 个基准世界曾出现全员不信却缺席，第 12 步仍如此的有 0 个。关闭自主查证后，第 12 步有 80 个世界仍如此。这个结果依赖初始发言、从众权重、查证和决策规则，只说明本模型中的可能性。
 
 **消息先在小范围流传，还能扩散到全员吗？** 在 1,000 个新种子的局部首发实验中，默认查证倾向下没有一个世界在第 12 步全员不信却缺席。关闭自主查证后有 34 个，若开局就发给全体则有 787 个。[首发范围复核报告](results/society-confirm/report.md)给出了逐种子对照和统计区间。点击「剧本库 → 局部首发对照」即可复盘[种子 1115](results/society-confirm/example.md)。
@@ -27,6 +29,7 @@ npm run audit:society
 npm run society:reach
 npm run society:confirm
 npm run society:signals
+npm run society:player
 ```
 
 需要 Node.js 22.18 及以上。网页入口为 `/?society=morning`，直接扮演用 `/?society=morning&resident=4`，直接对照用 `/?society=morning&compare=script`。`npm run build` 同时生成两套离线入口。项目保留原有传播实验的包版本和存档格式，两个实验室分别保存进度。以下为传播实验的历史结果与复现说明。
