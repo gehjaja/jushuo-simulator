@@ -4,20 +4,29 @@
 
 [打开社会实验室离线版](dist/society.html) · [剧本、模型与复现方法](experiments/society-guide.md) · [100 种子实验报告](results/society/report.md) · [分支明细](results/society/pairs.csv)
 
+![种子 42 的第 5 步，王浩有 34.8% 的把握相信停课，却认为同伴大都相信，因而选择缺席](experiments/society-preview.png)
+
 **一条大家都怀疑的消息，能让所有人一起缺席吗？** 在早八剧本、种子 42 的第 2 步，30 人都认为停课的概率低于一半，30 人都选择缺席。在第 12 步，基准世界已经全员返课，同一世界仅关闭自主查证则仍全员缺席。打开[这组对照](results/society/morning-script/comparison.md)，或把[回放文件](results/society/morning-script/comparison.json)导入「社会实验室 → 实验存档」。
 
 - 在「社会现场」选一名居民，查看事实、听闻、个人判断、群体预期和行动。打开档案，可以拖动个人轨迹并回到任一步。
 - 在「消息溯源」打开五人同源示例，区分转述人数与原始来源。「关系演化」记录背叛、结盟、组织分合、换届和排斥。
 - 在「剧本库」选择七个社会实验、早八或自定义议题。可从个人收件箱开局，也能切换神明模式干预。
-- 在「平行世界」对照信息公开、核验机构和短期记忆，或切换到剧本变量。批量复核可筛选种子并重建四条时间线。
+- 在「平行世界」对照信息公开、核验机构和短期记忆，或切换到群体预期依据、认知与传播、剧本变量。批量复核可筛选种子并重建四条时间线。
 
 同一批 100 个种子中，64 个基准世界曾出现全员不信却缺席，第 12 步仍如此的有 0 个。关闭自主查证后，第 12 步有 80 个世界仍如此。这个结果依赖初始发言、从众权重、查证和决策规则，只说明本模型中的可能性。
+
+**消息先在小范围流传，还能扩散到全员吗？** 在 1,000 个新种子的局部首发实验中，默认查证倾向下没有一个世界在第 12 步全员不信却缺席。关闭自主查证后有 34 个，若开局就发给全体则有 787 个。[首发范围复核报告](results/society-confirm/report.md)给出了逐种子对照和统计区间。点击「剧本库 → 局部首发对照」即可复盘[种子 1115](results/society-confirm/example.md)。
+
+**居民从哪里猜出别人相信什么？** 全体首发、关闭自主查证后，在原 100 个种子中，参考发言和行动时有 80 组在末步全员不信却缺席。只参考发言时有 8 组，只看行动和两者都不看时各为 0 组。[逐项对照](results/society-signals/report.md)中也有[方向相反的例子](results/society-signals/reverse.md)。可在「平行世界 → 群体预期依据」同步回看四条曲线。
 
 ```sh
 npm ci
 npm run dev
 npm run society
 npm run audit:society
+npm run society:reach
+npm run society:confirm
+npm run society:signals
 ```
 
 需要 Node.js 22.18 及以上。网页入口为 `/?society=morning`，直接扮演用 `/?society=morning&resident=4`，直接对照用 `/?society=morning&compare=script`。`npm run build` 同时生成两套离线入口。项目保留原有传播实验的包版本和存档格式，两个实验室分别保存进度。以下为传播实验的历史结果与复现说明。
