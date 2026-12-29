@@ -1,6 +1,7 @@
 import { advance, createSociety } from '../../society/engine.ts'
 import { book, replay, restore } from '../../society/snapshot.ts'
 import { sceneIds } from '../../society/scenarios.ts'
+import { launch, plans, progress, type Comparison, type Plan } from '../../society/parallel.ts'
 import type { Book, Mode, Scene, Society } from '../../society/types.ts'
 
 export const sessionKey = 'jushuo:human-lab:2'
@@ -20,6 +21,7 @@ export function setSocietyRoute(active: boolean) {
   url.searchParams.delete('seed')
   url.searchParams.delete('t')
   url.searchParams.delete('resident')
+  url.searchParams.delete('compare')
   if (active) url.searchParams.set('society', '')
   if (url.href !== location.href) history.replaceState(history.state, '', url)
 }
@@ -50,10 +52,17 @@ export function fresh(full: Society, past: Saved[] = []): Session {
   return { full, tick: full.tick, person: full.config.firstSpeaker, topic: full.issues.length - 1, past }
 }
 
-export function openSession(): { s: Session; warning: string; role: Mode; visit?: Visit } {
+export function openSession(): {
+  s: Session
+  warning: string
+  role: Mode
+  visit?: Visit
+  comparison?: Comparison
+} {
   const p = new URLSearchParams(location.search)
   const linked = p.get('society') as Scene
   const resident = p.get('resident')
+  const plan = p.get('compare') as Plan | null
   const observer = { role: 'observer' } as const
   let warning = ''
   let past: Saved[] = []
@@ -63,10 +72,21 @@ export function openSession(): { s: Session; warning: string; role: Mode; visit?
       const file = JSON.parse(raw)
       if (!Array.isArray(file.past) || file.past.length > 10) throw new Error()
       const s = recall(file.current, file.past)
-      if (!linked && resident === null) {
+      if (!linked && resident === null && !plan) {
         const role: Mode = valid(file.actor, s.full.people.length - 1)
           ? { role: 'resident', id: file.actor }
           : observer
+        if (role.role === 'observer' && file.comparison && !file.visit) {
+          try {
+            const { fork, plan, tick } = file.comparison
+            const original = visible(s)
+            const min = original.issues[Math.min(s.topic, original.issues.length - 1)].opened
+            if (fork < min) throw new Error()
+            return { s, warning, role, comparison: progress(launch(original, fork, plan), tick) }
+          } catch {
+            return { s, warning: '对照位置无法恢复，已保留原世界。', role }
+          }
+        }
         return {
           s,
           warning,
@@ -104,6 +124,8 @@ export function openSession(): { s: Session; warning: string; role: Mode; visit?
       .sort((a, b) => distance(a.position) - distance(b.position))[0]
     if (example) s.person = example.id
   }
+  if (plan && Object.hasOwn(plans, plan))
+    return { s, warning, role: observer, comparison: progress(launch(world, 0, plan)) }
   return { s, warning, role: observer }
 }
 export function visible(s: Session) {

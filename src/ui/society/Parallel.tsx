@@ -22,7 +22,7 @@ import {
 } from '../../society/parallel.ts'
 import type { Society } from '../../society/types.ts'
 import { saveFile } from '../common.tsx'
-import { Action, Exports, Timebar, colorStyle, pc, stamp } from './controls.tsx'
+import { Action, Exports, Message, Timebar, colorStyle, pc, stamp } from './controls.tsx'
 import { Batch } from './Batch.tsx'
 
 const colors = ['#6b46db', '#0e7867', '#b95315', '#3666ba']
@@ -312,26 +312,30 @@ export function Parallel({
 }: {
   original: Society
   topic: number
-  initial: Comparison | null
+  initial: Comparison
   adopt: (c: Comparison, i: number) => void
   save: (b: Comparison) => void
 }) {
   const earliest = original.issues[topic].opened
   const upper = Math.min(original.config.duration - 1, original.tick)
-  const latest = original.commands.at(-1)?.tick ?? earliest
-  const [fork, change] = useState(initial?.fork ?? Math.max(earliest, latest))
-  const [plan, select] = useState<Plan>(initial?.plan ?? 'institutions')
+  const [fork, change] = useState(initial.fork)
+  const [plan, select] = useState<Plan>(initial.plan)
+  const [error, warn] = useState('')
   const [playing, play] = useState(false)
   const [batch, check] = useState(false)
-  const [c, set] = useState(() => initial ?? progress(launch(original, fork, plan)))
+  const c = initial
   const r = useMemo(() => report(c, topic), [c, topic])
   function commit(next: Comparison) {
-    set(next)
+    warn('')
     save(next)
   }
   function reset() {
     play(false)
-    commit(launch(original, fork, plan))
+    try {
+      commit(launch(original, fork, plan))
+    } catch (e) {
+      warn((e as Error).message + '。可选择更早的分支起点。')
+    }
   }
   function jump(t: number) {
     if (t >= r.tick) commit(progress(c, t))
@@ -400,6 +404,7 @@ export function Parallel({
           {r.tick === r.config.duration ? '已运行至结束' : '当前 ' + stamp(r.tick)}
         </p>
         {pending && <p className="sx-pending">设置已经更改，请重建四个世界以应用新条件。</p>}
+        {error && <Message error>{error}</Message>}
       </section>
       <div className="sx-arms">
         {r.rows.map((row, i) => (

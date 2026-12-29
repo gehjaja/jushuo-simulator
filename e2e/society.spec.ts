@@ -306,3 +306,23 @@ test('on revisiting the past the player can keep or replace a queued action and 
   const orig = await download(p, '导出世界快照')
   expect(restore(orig).people[4].minds[0].act).toBe(true)
 })
+test('direct comparison links and refresh restore the selected experiment while a resident link stays private', async ({
+  page: p,
+}) => {
+  await p.goto('/?society=morning&compare=script&seed=42')
+  await expect(p.getByLabel('对照方案')).toHaveValue('script')
+  await expect(p.getByLabel('对照时间')).toHaveValue('12')
+  await expect(p.getByRole('main')).toContainText('共有 11 步全员如此')
+  await p.getByLabel('分支起点', { exact: true }).selectOption('2')
+  await go(p, '重建四个世界')
+  await go(p, '同步单步')
+  const from = await download(p, '导出对照回放')
+  await p.reload()
+  await expect(p.getByLabel('对照方案')).toHaveValue('script')
+  await expect(p.getByLabel('对照时间')).toHaveValue('3')
+  expect(await download(p, '导出对照回放')).toEqual(from)
+  await p.goto('/?society=morning&compare=script&resident=4')
+  await expect(p.getByRole('heading', { name: '我是苏晴' })).toBeVisible()
+  await expect(p.locator('body')).not.toContainText('教务处排课表')
+  await expect(p.getByLabel('对照方案')).toHaveCount(0)
+})

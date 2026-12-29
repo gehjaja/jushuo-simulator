@@ -14,7 +14,14 @@ import { residentView } from '../../society/access.ts'
 import { restore, parseFile, reviseMove } from '../../society/snapshot.ts'
 import { echoExample, volunteerExample } from '../../society/examples.ts'
 import { scenarios } from '../../society/scenarios.ts'
-import { explanation, resumeComparison, saveComparison, type Comparison } from '../../society/parallel.ts'
+import {
+  explanation,
+  launch,
+  progress,
+  resumeComparison,
+  saveComparison,
+  type Comparison,
+} from '../../society/parallel.ts'
 import type { Mode, Operation, PlayerMove, Society } from '../../society/types.ts'
 import { Modal } from '../common.tsx'
 import { Action, Header, Icon, RoleBadge, Timebar, type Tab } from './controls.tsx'
@@ -57,11 +64,11 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const [s, set] = useState(initial.s)
   const [mode, setMode] = useState<Mode>(initial.role)
   const [playing, play] = useState(false)
-  const [tab, switchTab] = useState<Tab>('map')
+  const [tab, switchTab] = useState<Tab>(initial.comparison ? 'compare' : 'map')
   const [panel, display] = useState<Overlay | null>(null)
   const [proposed, propose] = useState<Mode['role']>('observer')
   const [message, focusMessage] = useState<number | null>(null)
-  const [comparison, compare] = useState<Comparison | null>(null)
+  const [comparison, compare] = useState<Comparison | null>(initial.comparison ?? null)
   const [visit, setVisit] = useState<Visit | undefined>(initial.visit)
   const [error, warn] = useState(initial.warning)
   const [toast, notify] = useState('')
@@ -90,13 +97,22 @@ export function SocietyApp({ exit }: { exit: () => void }) {
           current: remember(s),
           visit,
           past: s.past,
+          ...(tab === 'compare' && comparison && mode.role !== 'resident'
+            ? {
+                comparison: {
+                  plan: comparison.plan,
+                  fork: comparison.fork,
+                  tick: comparison.lanes[0].world.tick,
+                },
+              }
+            : {}),
           ...(mode.role === 'resident' ? { actor: mode.id } : {}),
         }),
       )
     } catch {
       warn('无法保存到本机，请在实验存档中导出备份。')
     }
-  }, [s, mode, visit, initial.warning])
+  }, [s, mode, visit, initial.warning, tab, comparison])
   useEffect(() => {
     if (!toast) return
     const timer = setTimeout(() => notify(''), 2900)
@@ -139,6 +155,15 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   function browse(t: Tab) {
     play(false)
     close()
+    if (t === 'compare' && !visit && !comparison) {
+      try {
+        const fork = Math.max(w.issues[topic].opened, w.commands.at(-1)?.tick ?? 0)
+        compare(progress(launch(w, fork)))
+      } catch (e) {
+        warn((e as Error).message + '。可回到更早的时间再分支。')
+        return
+      }
+    }
     if (t === 'compare' && visit) {
       try {
         const source = recall(visit.source, archive(s))
@@ -340,7 +365,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             </div>
           </div>
         )}
-        {tab === 'compare' ? (
+        {tab === 'compare' && comparison ? (
           <Parallel
             original={w}
             initial={comparison}

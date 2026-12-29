@@ -231,7 +231,7 @@ export function report(batch: Comparison, topic = 0) {
     const later = series.slice(1)
     const atRisk = later.length ? later : series
     const peak = atRisk.reduce((best, f) => (f.doubtingAction > best.doubtingAction ? f : best))
-    const peakCount = atRisk.filter((f) => f.doubtingAction === config.population).length
+    const peakCount = later.filter((f) => f.doubtingAction === config.population).length
     const delta = differences(frame, base)
     const turns = later
       .map((f, i) => ({ tick: f.tick, shift: f.acting - series[i].acting }))
@@ -353,7 +353,7 @@ export function table(r: Report) {
         ...deltaKeys.map((k) => row.delta[k]),
         row.first?.tick ?? '',
         row.firstAction?.tick ?? '',
-        row.peak.doubtingAction,
+        r.tick > r.fork ? row.peak.doubtingAction : '',
         row.peakCount,
         row.divergentSteps,
       ]),
