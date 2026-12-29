@@ -1,8 +1,28 @@
-# 据说 · 微型社会模拟器 v3
+# 据说 · 微型人类社会实验室 V2.0
 
 用同一组虚拟居民对照传播机制。规则编辑器、命令行、网页批量实验和回放共用 TypeScript 内核。默认全程本地运行，不需要账号、数据库或模型服务。
 
-## v3 · 不同居民知道不同的事
+[打开社会实验室离线版](dist/society.html) · [剧本、模型与复现方法](experiments/society-guide.md) · [100 种子实验报告](results/society/report.md) · [分支明细](results/society/pairs.csv)
+
+**一条大家都怀疑的消息，能让所有人一起缺席吗？** 在早八剧本、种子 42 的第 2 步，30 人都认为停课的概率低于一半，30 人都选择缺席。在第 12 步，基准世界已经全员返课，同一世界仅关闭自主查证则仍全员缺席。打开[这组对照](results/society/morning-script/comparison.md)，或把[回放文件](results/society/morning-script/comparison.json)导入「社会实验室 → 实验存档」。
+
+- 在「社会现场」选一名居民，查看事实、听闻、个人判断、群体预期和行动。打开档案，可以拖动个人轨迹并回到任一步。
+- 在「消息溯源」打开五人同源示例，区分转述人数与原始来源。「关系演化」记录背叛、结盟、组织分合、换届和排斥。
+- 在「剧本库」选择七个社会实验、早八或自定义议题。可从个人收件箱开局，也能切换神明模式干预。
+- 在「平行世界」对照信息公开、核验机构和短期记忆，或切换到剧本变量。批量复核可筛选种子并重建四条时间线。
+
+同一批 100 个种子中，64 个基准世界曾出现全员不信却缺席，第 12 步仍如此的有 0 个。关闭自主查证后，第 12 步有 80 个世界仍如此。这个结果依赖初始发言、从众权重、查证和决策规则，只说明本模型中的可能性。
+
+```sh
+npm ci
+npm run dev
+npm run society
+npm run audit:society
+```
+
+需要 Node.js 22.18 及以上。网页入口为 `/?society=morning`，直接扮演用 `/?society=morning&resident=4`，直接对照用 `/?society=morning&compare=script`。`npm run build` 同时生成两套离线入口。项目保留原有传播实验的包版本和存档格式，两个实验室分别保存进度。以下为传播实验的历史结果与复现说明。
+
+## 传播实验 v3 · 不同居民知道不同的事
 
 [离线单文件](dist/jushuo.html)　[操作与复现](experiments/knowledge-guide.md)　[完整实验报告](results/knowledge/report.md)　[换序检查](results/robustness/report.md)
 

@@ -1,0 +1,21 @@
+{
+  "scenario": "custom",
+  "population": 24,
+  "density": 0.24,
+  "duration": 14,
+  "firstSpeaker": 3,
+  "custom": {
+    "claim": "渡轮今晚提前收班",
+    "truth": true,
+    "fact": "码头已发布 18 点末班船通知，晚于 18 点的航班停开。",
+    "yes": "提前乘船",
+    "no": "按原计划到港"
+  },
+  "rules": {
+    "pressure": 0.68,
+    "sharing": 0.72,
+    "mutation": 0.15,
+    "checking": 0.06,
+    "capacity": 7
+  }
+}
