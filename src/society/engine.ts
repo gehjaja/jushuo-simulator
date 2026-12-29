@@ -4,7 +4,7 @@ import { authorized, enact, residentView } from './access.ts'
 import { decide, viewOf, weigh } from './cognition.ts'
 import { announce, erase, notifyPolicy, official, transmit } from './messages.ts'
 import { record } from './metrics.ts'
-import { makeCitizens, newMind, opening, policy, setup } from './scenarios.ts'
+import { makeCitizens, newMind, opening, policy, setup, signalLabels } from './scenarios.ts'
 import { adapt, organize } from './social.ts'
 import type { Citizen, Mode, Operation, Settings, Society, Speech } from './types.ts'
 
@@ -129,6 +129,7 @@ export function apply(world: Society, mode: Mode, input: Operation) {
       for (const p of w.people) trim(p, w.rules.capacity, tick, w.rules.countVoices)
     updateFacts(w)
     const labels = {
+      peerEvidence: '群体预期依据',
       pressure: '社会压力',
       sharing: '分享倾向',
       checking: '自主查证倾向',
@@ -143,7 +144,9 @@ export function apply(world: Society, mode: Mode, input: Operation) {
       Object.entries(op.patch)
         .map(
           ([k, v]) =>
-            labels[k as keyof typeof labels] + '调整为' + (v === true ? '开启' : v === false ? '关闭' : v),
+            labels[k as keyof typeof labels] +
+            '调整为' +
+            (typeof v === 'string' ? signalLabels[v] : v === true ? '开启' : v === false ? '关闭' : v),
         )
         .join('，'),
     )

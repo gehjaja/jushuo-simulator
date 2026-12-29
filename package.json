@@ -25,6 +25,7 @@
     "model": "node scripts/with-model.ts",
     "society": "node scripts/society.ts",
     "society:confirm": "node scripts/confirm-society.ts",
+    "society:signals": "node scripts/society-signals.ts",
     "society:reach": "node scripts/society.ts --config experiments/society-local.json --out results/society-local && node scripts/audit-society.ts --out results/society-local",
     "audit:society": "node scripts/audit-society.ts"
   },

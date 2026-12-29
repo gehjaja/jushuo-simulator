@@ -6,6 +6,7 @@ import { advance, createSociety } from '../src/society/engine.ts'
 import { sceneIds, scenarios } from '../src/society/scenarios.ts'
 import {
   launch,
+  plans as comparisons,
   progress,
   report,
   markdown,
@@ -37,8 +38,9 @@ const scenario = v.scenario ?? settings.scenario ?? 'all'
 const plan = v.plan ?? 'auto'
 if (scenario !== 'all' && !sceneIds.includes(scenario as Scene))
   throw new Error('剧本可选 all 或 ' + sceneIds.join('、'))
-if (!['auto', 'institutions', 'behavior', 'script', 'both', 'all'].includes(plan))
-  throw new Error('方案可选 auto、institutions、behavior、script、both、all')
+const available = Object.keys(comparisons) as Plan[]
+if (!['auto', ...available, 'both', 'all'].includes(plan))
+  throw new Error('方案可选 auto、' + available.join('、') + '、both、all')
 if (v.seed !== undefined && (v.seeds !== undefined || v.start !== undefined))
   throw new Error('单次使用 --seed，批量使用 --seeds 和 --start')
 const start = inRange(Number(v.seed ?? v.start ?? settings.seed ?? 0), 0, 4294967295)
@@ -55,13 +57,15 @@ const collected: Trial[] = []
 const scenes = scenario === 'all' ? sceneIds.filter((id) => id !== 'custom') : [scenario as Scene]
 for (const id of scenes) {
   const plans: Plan[] =
-    plan === 'all' || (plan === 'auto' && id === 'morning')
-      ? ['institutions', 'behavior', 'script']
-      : plan === 'auto'
-        ? ['institutions', 'script']
-        : plan === 'both'
-          ? ['institutions', 'behavior']
-          : [plan as Plan]
+    plan === 'all'
+      ? available
+      : plan === 'auto' && id === 'morning'
+        ? ['institutions', 'behavior', 'script']
+        : plan === 'auto'
+          ? ['institutions', 'script']
+          : plan === 'both'
+            ? ['institutions', 'behavior']
+            : [plan as Plan]
   for (const p of plans) {
     const folder = join(root, id + '-' + p)
     await mkdir(folder, { recursive: true })

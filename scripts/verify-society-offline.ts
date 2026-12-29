@@ -41,10 +41,15 @@ try {
   }
   await page.context().setOffline(true)
   await page.setContent(await readFile('dist/society.html', 'utf8'))
-  for (const dir of ['results/society', 'results/society-local']) {
+  const conditions = [
+    'results/society',
+    'results/society-local',
+    ...['full', 'full-unchecked', 'local', 'local-unchecked'].map((s) => 'results/society-signals/' + s),
+  ]
+  for (const dir of conditions) {
     const read = (...path: string[]) => readFile(join(dir, ...path), 'utf8')
     const study: Study = JSON.parse(await read('summary.json'))
-    assert.equal(study.samples.length, dir.endsWith('-local') ? 3 : 17)
+    assert.equal(study.samples.length, dir.includes('society-signals') ? 1 : dir.endsWith('-local') ? 3 : 17)
     const [header, ...lines] = (await read('pairs.csv')).trimEnd().split('\n')
     for (const sample of study.samples) {
       const { scenario } = sample.design
@@ -70,18 +75,15 @@ try {
       console.log(dir, name, expected.length, '条分支记录一致')
     }
   }
-  for (const name of ['example', 'pilot']) {
-    await upload(await readFile('results/society-confirm/' + name + '.json', 'utf8'))
-    assert.equal(
-      await save('导出差异报告'),
-      await readFile('results/society-confirm/' + name + '.md', 'utf8'),
-    )
+  for (const path of ['society-confirm/example', 'society-confirm/pilot', 'society-signals/reverse']) {
+    await upload(await readFile('results/' + path + '.json', 'utf8'))
+    assert.equal(await save('导出差异报告'), await readFile('results/' + path + '.md', 'utf8'))
   }
   assert.deepEqual(errors, [])
-  assert.equal(rows, 8000)
-  assert.equal(launches, 20)
+  assert.equal(rows, 9600)
+  assert.equal(launches, 24)
   assert.equal(page.workers().length, 0)
-  console.log('离线 20 组条件共 8000 条分支与 CLI 逐列相同，22 份对照回放一致，无网络访问。')
+  console.log('离线 24 组条件共 9600 条分支与 CLI 逐列相同，27 份对照回放一致，无网络访问。')
 } finally {
   await browser.close()
 }

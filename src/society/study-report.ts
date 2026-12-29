@@ -1,5 +1,5 @@
 import { explanation, plans, sign } from './parallel.ts'
-import { scenarios } from './scenarios.ts'
+import { scenarios, signalLabels } from './scenarios.ts'
 import { precise, type Summary, type Trial } from './study.ts'
 
 export type Study = { seeds: number[]; samples: Summary[] }
@@ -28,6 +28,8 @@ export function highlight(s: Summary) {
   const [a, b] = s.lanes
   const { scenario, rules, population } = s.design
   if (scenario === 'morning') {
+    if (s.plan === 'signals')
+      return `在 ${s.n} 组早八实验中，末步全员不信却缺席的次数分别为${s.lanes.map((l) => l.title + ' ' + l.finalAll + ' 次').join('，')}。`
     const compare =
       s.plan === 'script' && b.changed
         ? `自主查证倾向从 ${percent(rules.checking)} 调至 0 后，末步有 ${b.finalAll} 组仍全员如此。`
@@ -46,7 +48,7 @@ export function summaryText({ seeds, samples }: Study) {
   const n = seeds.length
   const points = (v: number) => sign(Number((100 * v).toFixed(2)))
   const findings = samples
-    .filter((s) => s.plan === 'script')
+    .filter((s) => s.plan === 'script' || s.plan === 'signals')
     .map(highlight)
     .filter(Boolean)
   const lines = [
@@ -93,6 +95,11 @@ export function summaryText({ seeds, samples }: Study) {
       scenarios[scenario].description,
       s.lanes.map((l) => l.id + ' ' + l.title).join('，') + '。',
       `每个世界 ${population} 人，首位指定居民编号 ${firstSpeaker}，第 ${s.fork} 步分支，运行至第 ${duration} 步。`,
+      ...(s.plan === 'signals'
+        ? [
+            `A 按原规则（${signalLabels[s.design.rules.peerEvidence ?? 'both']}）估计他人信念。四个世界自主查证倾向均为 ${percent(s.design.rules.checking)}。B 只用发言，C 只用可见行动，D 不使用这两类新线索。原有预期会衰减，私人证据的计算方式不变，后续沟通和行为可能分化。`,
+          ]
+        : []),
       ...(s.design.audience === 'neighbors'
         ? [
             '首发仅限发言人及其联系人。末步平均已知晓人数为' +

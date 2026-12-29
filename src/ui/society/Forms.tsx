@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import { createSociety } from '../../society/engine.ts'
 import { residentName } from '../../core/world.ts'
-import { issueInput, localOpening, sceneIds, scenarios } from '../../society/scenarios.ts'
+import { issueInput, localOpening, sceneIds, scenarios, signalLabels } from '../../society/scenarios.ts'
 import type { IssueInput, Mode, Operation, Policy, Scene, Society } from '../../society/types.ts'
 import { Avatar } from '../Avatar.tsx'
 import { Action, Message, pc, roles } from './controls.tsx'
@@ -358,7 +358,12 @@ const ruleLabels = [
 ] as const
 export function Rules({ initial, update }: { initial: Policy; update: (patch: Partial<Policy>) => void }) {
   const [draft, set] = useState(initial)
-  const patch = Object.fromEntries(Object.entries(draft).filter(([k, v]) => v !== initial[k as keyof Policy]))
+  const patch = Object.fromEntries(
+    Object.entries(draft).filter(
+      ([k, v]) =>
+        v !== (k === 'peerEvidence' ? (initial.peerEvidence ?? 'both') : initial[k as keyof Policy]),
+    ),
+  )
   function toggle(key: 'open' | 'institution' | 'countVoices', title: string, text: string) {
     return (
       <label className="sx-toggle">
@@ -426,6 +431,21 @@ export function Rules({ initial, update }: { initial: Policy; update: (patch: Pa
         </label>
       </div>
       <small>缩小容量会淘汰旧消息。人均物资会影响乌托邦的实际供应和资源分配决策。</small>
+      <label>
+        群体预期依据
+        <select
+          aria-label="群体预期依据"
+          value={draft.peerEvidence ?? 'both'}
+          onChange={(e) => set({ ...draft, peerEvidence: e.target.value as Policy['peerEvidence'] })}
+        >
+          {Object.entries(signalLabels).map(([value, title]) => (
+            <option value={value} key={value}>
+              {title}
+            </option>
+          ))}
+        </select>
+        <small>只改变居民如何估计他人的信念。仍然收信、核实和观察邻居，旧预期逐步衰减。</small>
+      </label>
       {toggle('open', '信息公开', '公开现存原始记录，每 3 步刷新，报名表每步刷新。')}
       {toggle('institution', '引入核验机构', '每 3 步给约 12% 的受提名者发放核验回执。')}
       {toggle('countVoices', '按转述人数采信', '每个发言者算一份口头证据，可能重复计算同一来源。')}

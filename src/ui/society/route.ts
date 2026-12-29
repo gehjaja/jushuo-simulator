@@ -15,6 +15,7 @@ export function setSocietyRoute(active: boolean) {
   url.searchParams.delete('resident')
   url.searchParams.delete('compare')
   url.searchParams.delete('audience')
+  url.searchParams.delete('checking')
   if (active) url.searchParams.set('society', '')
   if (url.href !== location.href) history.replaceState(history.state, '', url)
 }

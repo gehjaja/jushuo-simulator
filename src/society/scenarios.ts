@@ -120,6 +120,12 @@ export const scenarios = {
   IssueInput & { title: string; kind: Mechanism; theme: string; description: string }
 >
 export const sceneIds = Object.keys(scenarios) as Scene[]
+export const signalLabels = {
+  both: '发言与行动',
+  speech: '只看发言',
+  actions: '只看行动',
+  none: '两者都不看',
+} as const
 export function localOpening(scene: Scene) {
   return scenarios[scene].kind === 'coordination' && scene !== 'witness'
 }
@@ -148,9 +154,16 @@ export function keysOf(value: unknown, fields: string[]) {
     throw new Error('实验参数含有未知字段')
 }
 export function policy(patch: Partial<Policy>, base = defaults): Policy {
-  keysOf(patch, Object.keys(defaults))
+  keysOf(patch, [...Object.keys(defaults), 'peerEvidence'])
   const p = { ...base, ...patch }
+  if (
+    Object.hasOwn(p, 'peerEvidence') &&
+    (typeof p.peerEvidence !== 'string' || !Object.hasOwn(signalLabels, p.peerEvidence))
+  )
+    throw new Error('群体预期的依据无效')
   return {
+    // Omission means both channels, also preserving older journals byte for byte.
+    ...(p.peerEvidence ? { peerEvidence: p.peerEvidence } : {}),
     pressure: inRange(p.pressure, 0, 1, false),
     sharing: inRange(p.sharing, 0, 1, false),
     checking: inRange(p.checking, 0, 1, false),

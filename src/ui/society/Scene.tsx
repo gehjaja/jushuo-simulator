@@ -311,7 +311,7 @@ export function PersonInfo({
       <h3>当下的判断 · {stamp(w.tick)}</h3>
       <p className="sx-prose">
         {m.reason}。<br />
-        观察到 {m.peerCount} 位发言或行动的居民。行动得分 {pc(m.score, 1)}，阈值 {pc(m.threshold, 1)}。
+        估计群体预期时参考了 {m.peerCount} 人。行动得分 {pc(m.score, 1)}，阈值 {pc(m.threshold, 1)}。
         {m.term !== null ? '把“开放”理解为直接入场的倾向为 ' + pc(m.term) + '。' : ''}
         {m.prompt.mechanism === 'join' ? '参加意愿为 ' + pc(m.desire) + '。' : ''}
       </p>

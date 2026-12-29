@@ -117,7 +117,16 @@ export function viewOf(person: Citizen, policy: Policy, tick: number, entropy: n
       interest: traits.interest,
       memory: recall,
     },
-    rules: { pressure, sharing, checking, mutation, capacity, resources, countVoices },
+    rules: {
+      pressure,
+      sharing,
+      checking,
+      mutation,
+      capacity,
+      resources,
+      countVoices,
+      peerEvidence: policy.peerEvidence ?? 'both',
+    },
     contacts,
     signals,
     memory: person.memory.map(copyReading),
@@ -168,11 +177,18 @@ function localEstimate(m: Mind, letters: Reading[], signals: Signal[], b: Belief
   const { traits: t } = b
   const peer = signals.filter((s) => s.topic === m.prompt.id && s.from !== b.id)
   const voices = new Map<number, number>()
+  // This intervention affects only the inferred opinions of others. Keeping
+  // the same readings is essential for the private evidence comparison.
+  const channel = b.rules.peerEvidence
   // A copy of my own public post is a memory, not an observation of another person.
-  for (const message of letters)
-    if (message.side && message.from >= 0 && message.from !== b.id)
-      voices.set(message.from, message.side === 1 ? 0.94 : 0.06)
-  for (const observation of peer) voices.set(observation.from, observation.act ? 0.97 : 0.03)
+  if (channel === 'both' || channel === 'speech') {
+    for (const message of letters)
+      if (message.side && message.from >= 0 && message.from !== b.id)
+        voices.set(message.from, message.side === 1 ? 0.94 : 0.06)
+  }
+  if (channel === 'both' || channel === 'actions') {
+    for (const observation of peer) voices.set(observation.from, observation.act ? 0.97 : 0.03)
+  }
   let norm = 0.5
   if (voices.size) {
     const sample = ([...voices.values()].reduce((s, v) => s + v, 0) + 0.22) / (voices.size + 0.44)
@@ -227,6 +243,10 @@ export function chooseAction(m: Mind, b: Beliefs, certified: number) {
   let score = p * (1 - social) + norm * social
   let threshold = 0.37 + 0.2 * t.skepticism + 0.05 * t.honesty
   let motive = norm > p && score >= threshold ? '跟随身边人的选择' : '按个人判断'
+  if (rules.peerEvidence === 'none' || (rules.peerEvidence === 'actions' && !m.peerCount))
+    motive = '结合私人判断与既有预期'
+  if (rules.peerEvidence === 'speech' && norm > p && score >= threshold)
+    motive = m.peerCount ? '参考他人的发言' : '结合私人判断与既有预期'
   switch (m.prompt.mechanism) {
     case 'vote': {
       const chance = unit((1 - p) * (0.13 + norm * 0.24 * rules.pressure))

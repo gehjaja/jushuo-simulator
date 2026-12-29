@@ -491,3 +491,48 @@ test('unavailable browser storage cannot report a successful save, and export re
   const json = await download(p, '导出精简回放')
   expect(restore(json).tick).toBe(1)
 })
+test('a player can change only the source of perceived consensus, replay it and compare four channels', async ({
+  page: p,
+}) => {
+  await p.goto('/?society=morning&seed=42&compare=signals')
+  await expect(p.getByLabel('对照方案')).toHaveValue('signals')
+  await expect(p.getByLabel('轨迹指标')).toHaveValue('expectation')
+  const cards = p.locator('.sx-arm')
+  await expect(cards.nth(1)).toContainText('只看发言')
+  await expect(cards.nth(2)).toContainText('只看行动')
+  await expect(cards.nth(3)).toContainText('两者都不看')
+  await expect(cards.nth(3)).toContainText('50.0%')
+  const branches = resumeComparison(await download(p, '导出对照回放'))
+  expect(branches.lanes[2].world.rules.peerEvidence).toBe('actions')
+  await p.getByLabel('轨迹指标').selectOption('belief')
+  await p.getByLabel('轨迹指标').selectOption('wrongMajority')
+  await go(p, '社会现场')
+  await go(p, '回到起点')
+  await go(p, '切换身份')
+  await go(p, '神明')
+  await go(p, '进入神明模式')
+  await go(p, '干预世界')
+  await p.getByLabel('群体预期依据', { exact: true }).selectOption('none')
+  await go(p, '应用规则')
+  await go(p, '单步推进')
+  await p.reload()
+  await go(p, '实验存档')
+  const w = restore(await download(p, '导出精简回放'))
+  expect(w.rules.peerEvidence).toBe('none')
+  expect(w.people.every((c) => c.minds[0].expectation === 0.5)).toBeTruthy()
+  expect(w.commands.map((c) => c.op)).toEqual([{ type: 'rules', patch: { peerEvidence: 'none' } }])
+})
+test('the reversed speech example opens by URL and survives a reload without rewriting the seed', async ({
+  page: p,
+}) => {
+  await p.goto('/?society=morning&seed=2&checking=0&compare=signals')
+  for (let i = 0; i < 2; i++) {
+    if (i) await p.reload()
+    await expect(p.getByLabel('对照方案')).toHaveValue('signals')
+    await expect(p.locator('.sx-arm').first()).toContainText('自主查证倾向均为 0%')
+    await expect(p.locator('.sx-arm-count strong')).toHaveText(['26 人', '30 人', '0 人', '8 人'])
+    const replay = resumeComparison(await download(p, '导出对照回放'))
+    expect(replay.lanes.map((l) => l.world.config.seed)).toEqual([2, 2, 2, 2])
+    expect(new URL(p.url()).searchParams.has('checking')).toBe(false)
+  }
+})

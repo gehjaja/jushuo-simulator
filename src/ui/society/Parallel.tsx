@@ -32,17 +32,19 @@ const metrics = {
   doubtingAction: '不信却行动',
   affirm: '私下相信',
   meanTrust: '平均信任',
+  belief: '平均相信程度',
   expectation: '群体预期',
+  wrongMajority: '误判多数',
   groups: '组织数量',
   excluded: '个人排斥',
   groupExclusions: '集体排斥',
 }
 type Metric = keyof typeof metrics
 function Curves({ comparison, r }: { comparison: Comparison; r: Report }) {
-  const [metric, view] = useState<Metric>('acting')
+  const [metric, view] = useState<Metric>(comparison.plan === 'signals' ? 'expectation' : 'acting')
   const [hover, mark] = useState<number | null>(null)
   const [active, highlight] = useState<number | null>(null)
-  const ratio = metric === 'meanTrust' || metric === 'expectation'
+  const ratio = metric === 'meanTrust' || metric === 'expectation' || metric === 'belief'
   const series = comparison.lanes.map((l) =>
     l.world.timeline.filter((f) => f.topic === r.topic && f.tick >= r.fork).map((f) => f[metric]),
   )
@@ -195,6 +197,12 @@ function Arm({ row, i, adopt }: { row: Report['rows'][number]; i: number; adopt:
         <small>相信 / 不信却行动</small>
         <b>
           {f.affirm} / {f.doubtingAction}
+        </b>
+      </div>
+      <div className="sx-line">
+        <small>个人信念 / 群体预期</small>
+        <b>
+          {pc(f.belief, 1)} / {pc(f.expectation, 1)}
         </b>
       </div>
       <div className="sx-line">

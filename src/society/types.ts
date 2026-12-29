@@ -13,6 +13,7 @@ export type Issue = IssueInput & {
   erased: number | null
 }
 export type Policy = {
+  peerEvidence?: 'both' | 'speech' | 'actions' | 'none'
   pressure: number
   sharing: number
   checking: number

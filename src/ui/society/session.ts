@@ -140,8 +140,16 @@ export function openSession(): {
         ? 5
         : 0
   const local = localOpening(scenario) && p.get('audience') === 'neighbors'
+  const checking = p.get('checking')
   const world = advance(
-    createSociety({ scenario, seed: n, ...(local ? { audience: 'neighbors' } : {}) }),
+    createSociety({
+      scenario,
+      seed: n,
+      ...(local ? { audience: 'neighbors' } : {}),
+      ...(checking !== null && /^(0(\.\d+)?|1(\.0+)?)$/.test(checking)
+        ? { rules: { checking: +checking } }
+        : {}),
+    }),
     tick,
   )
   const s = fresh(world, past)

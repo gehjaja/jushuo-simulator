@@ -4,11 +4,16 @@ import { inRange } from '../core/world.ts'
 import { advance, apply } from './engine.ts'
 import { current, outcome } from './metrics.ts'
 import { book, replay, parseFile } from './snapshot.ts'
-import { scenarios } from './scenarios.ts'
+import { scenarios, signalLabels } from './scenarios.ts'
 import type { Frame, Policy, Society } from './types.ts'
 
-export type Plan = 'institutions' | 'behavior' | 'script'
-export const plans = { institutions: '制度对照', behavior: '认知与传播', script: '剧本变量' }
+export const plans = {
+  institutions: '制度对照',
+  behavior: '认知与传播',
+  script: '剧本变量',
+  signals: '群体预期依据',
+}
+export type Plan = keyof typeof plans
 export const explanation = '结果只描述本模型、初始条件与规则下的模拟，不代表现实社会规律。'
 export type Lane = {
   id: 'A' | 'B' | 'C' | 'D'
@@ -23,6 +28,31 @@ type Condition = Pick<Lane, 'id' | 'title' | 'detail' | 'patch'> & { starters?: 
 export function strategies(w: Society, plan: Plan): readonly Condition[] {
   const capacity = Math.max(1, Math.min(2, w.rules.capacity - 1))
   const base = { id: 'A', title: '基准世界', detail: '沿用分支起点的所有条件', patch: {} } as const
+  if (plan === 'signals')
+    return [
+      {
+        ...base,
+        detail: `群体预期依据为${signalLabels[w.rules.peerEvidence ?? 'both']}，四个世界的自主查证倾向均为 ${round(w.rules.checking * 100)}%`,
+      },
+      {
+        id: 'B',
+        title: signalLabels.speech,
+        detail: '只根据其他人的发言估计他们的信念',
+        patch: { peerEvidence: 'speech' },
+      },
+      {
+        id: 'C',
+        title: signalLabels.actions,
+        detail: '只根据邻居上一步的行动估计他们的信念',
+        patch: { peerEvidence: 'actions' },
+      },
+      {
+        id: 'D',
+        title: signalLabels.none,
+        detail: '保留私人证据，群体预期逐步回到 50%',
+        patch: { peerEvidence: 'none' },
+      },
+    ]
   if (plan === 'institutions')
     return [
       base,

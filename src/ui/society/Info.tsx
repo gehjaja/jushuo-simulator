@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { saveFile } from '../common.tsx'
-import { scenarios } from '../../society/scenarios.ts'
+import { scenarios, signalLabels } from '../../society/scenarios.ts'
 import { serialize } from '../../society/snapshot.ts'
 import { current, outcome } from '../../society/metrics.ts'
 import { explanation } from '../../society/parallel.ts'
@@ -221,6 +221,7 @@ export function Guide({ w }: { w: Society }) {
           '自主查证 ' + pc(r.checking, 1),
           '记忆 ' + r.capacity + ' 条',
           '人均物资 ' + r.resources + ' 份',
+          '群体预期依据 · ' + signalLabels[r.peerEvidence ?? 'both'],
           r.countVoices ? '按转述人采信' : '按信源去重',
           r.open ? '公开信息' : '常规披露',
           r.institution ? '设有核验机构' : '无核验机构',
