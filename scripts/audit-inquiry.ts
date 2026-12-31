@@ -273,6 +273,7 @@ if (sensitivity) {
     ['inquiry', 1115, 'A', 9],
     ['reverse', 30296, 'A', 14],
     ['offset', 30746, 'C', 16],
+    ['temporary', 30050, 'C', 8],
   ] as const) {
     const record = JSON.parse(text(key + '.json'))
     const start = cohort(seed)
@@ -286,8 +287,9 @@ if (sensitivity) {
       .split('\n')
     assert.equal(lines.length, 30)
     const cols = header.split(',')
+    const sample = { left: worldAt(start, left), right: worldAt(start, 'D') }
     for (const side of ['left', 'right'] as const) {
-      const w = worldAt(start, side === 'left' ? left : 'D')
+      const w = sample[side]
       for (let i = 0; i < 30; i++) {
         const cells = lines[i].split(',')
         const m = w.people[i].minds[0]
@@ -296,6 +298,50 @@ if (sensitivity) {
         for (const f of ['belief', 'expectation'] as const)
           assert.equal(cells[cols.indexOf(side + '_' + f)], m.heard ? String(m[f]) : '')
       }
+    }
+    const steps = text(key + '-steps.csv')
+      .trimEnd()
+      .split('\n')
+    assert.equal(steps.length, 12)
+    const ever = new Set<number>()
+    for (let t = 2; t <= 12; t++) {
+      const x = sample.left.timeline[t].people,
+        y = sample.right.timeline[t].people
+      const ca = x.filter((p) => p.known && p.act).length,
+        cb = y.filter((p) => p.known && p.act).length
+      let more = 0,
+        fewer = 0,
+        exposure = 0,
+        extra = 0
+      x.forEach((person, id) => {
+        if (person.known !== y[id].known) {
+          exposure++
+          extra += Number(y[id].known && y[id].act) - Number(person.known && person.act)
+        } else if (person.known && person.act !== y[id].act) {
+          ever.add(id)
+          if (person.act) fewer++
+          else more++
+        }
+      })
+      const values = [
+        seed,
+        0,
+        9,
+        2,
+        t,
+        left,
+        'D',
+        ca,
+        cb,
+        cb - ca,
+        more + fewer,
+        ever.size,
+        more,
+        fewer,
+        exposure,
+        extra,
+      ]
+      assert.equal(steps[t - 1], values.join(','), key + '-steps tick ' + t)
     }
   }
   const replica = table('replication'),

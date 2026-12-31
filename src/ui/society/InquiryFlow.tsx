@@ -196,7 +196,7 @@ export function InquiryFlow({
   set: ChangeView
   comparison: ReturnType<typeof compareAt>
 }) {
-  const { flow, first } = comparison
+  const { flow, first, history, peak } = comparison
   const { left, right, focus } = view
   const { yes, no } = run.start.issues[view.topic]
   const labels = { yes, no, unread: '未读' }
@@ -244,6 +244,41 @@ export function InquiryFlow({
             <Route size={15} />
             首次分歧 {stamp(jump.tick)}
           </button>
+        )}
+      </div>
+      <div className="iq-history">
+        <small>累计 {first.length} 人曾改变行动</small>
+        <div
+          className="iq-bars"
+          role="img"
+          aria-label={
+            '每步分歧人数，从 ' +
+            stamp(view.fork) +
+            ' 至 ' +
+            stamp(view.tick) +
+            '，' +
+            history.map((h) => h.switched).join('、')
+          }
+        >
+          {history.map((h) => (
+            <i
+              key={h.tick}
+              style={{ height: Math.max(2, (25 * h.switched) / run.start.people.length) }}
+              className={h === peak ? 'is-peak' : h.switched ? 'is-gap' : ''}
+              title={stamp(h.tick) + ' · ' + h.switched + ' 人选择不同'}
+            />
+          ))}
+        </div>
+        {peak ? (
+          <button
+            type="button"
+            className="sx-link"
+            onClick={() => set({ tick: peak.tick, focus: peak.focus })}
+          >
+            分歧峰值 {stamp(peak.tick)} · {peak.switched} 人
+          </button>
+        ) : (
+          <small>截至 {stamp(view.tick)}</small>
         )}
       </div>
       <Streams flow={flow} labels={labels} focus={focus} choose={(link) => set({ focus: link.ids[0] })} />

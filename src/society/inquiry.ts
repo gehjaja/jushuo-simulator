@@ -99,22 +99,41 @@ export function actionFlow(left: Choice[], right: Choice[]) {
 
 export function compareAt(run: Inquiry, left: Arm, right: Arm, tick: number) {
   if (left === right) throw new Error('请选择两个不同的分支')
-  const a = inquiryWorld(run, left, tick),
-    b = inquiryWorld(run, right, tick)
-  const flow = actionFlow(current(a, run.topic).people, current(b, run.topic).people)
+  inRange(tick, run.start.tick, run.start.config.duration)
   const first: { id: number; tick: number }[] = []
   const seen = new Set<number>()
-  for (let t = run.start.tick + 1; t <= tick; t++) {
-    const p = current(inquiryWorld(run, left, t), run.topic).people
-    const q = current(inquiryWorld(run, right, t), run.topic).people
-    p.forEach((person, id) => {
-      if (!seen.has(id) && person.known && q[id].known && person.act !== q[id].act) {
+  let flow: ReturnType<typeof actionFlow>
+  function at(t: number) {
+    const p = current(inquiryWorld(run, left, t), run.topic)
+    const q = current(inquiryWorld(run, right, t), run.topic)
+    flow = actionFlow(p.people, q.people)
+    for (const id of flow.switched) {
+      if (!seen.has(id)) {
         seen.add(id)
         first.push({ id, tick: t })
       }
-    })
+    }
+    return {
+      tick: t,
+      left: p.acting,
+      right: q.acting,
+      net: flow.net,
+      switched: flow.switched.length,
+      ever: seen.size,
+      more: flow.more,
+      fewer: flow.fewer,
+      exposure: flow.exposure.length,
+      exposureNet: flow.exposureNet,
+      focus: flow.switched[0],
+    }
   }
-  return { flow, first }
+  const history = Array.from({ length: tick - run.start.tick + 1 }, (_, i) => at(run.start.tick + i))
+  // Only search the inspected prefix. In a tie prefer the earliest peak.
+  const peak = history.reduce<(typeof history)[number] | null>(
+    (p, x) => (x.switched > (p?.switched ?? 0) ? x : p),
+    null,
+  )
+  return { flow: flow!, first, history, peak }
 }
 
 // Attribute delivery only to the root returned to this person at this tick.

@@ -36,7 +36,7 @@ export function defaultInquiry(w: Society, actor: number, topic: number, at = w.
   const fork = Math.min(last, Math.max(w.issues[topic].opened + 1, at))
   return { actor, topic, fork, tick: w.config.duration, left: 'A', right: 'D', focus: actor }
 }
-// The latter two cases are post-hoc selections from the fixed replication.
+// Apart from 1115 the gallery cases are post-hoc selections from the fixed replication.
 // They set the focus and contrast only. All outcomes come from the engine.
 export function exampleInquiry(seed = 1115) {
   const start = advance(
@@ -45,9 +45,9 @@ export function exampleInquiry(seed = 1115) {
   )
   const view = defaultInquiry(start, 9, 0)
   if (seed === 30296) view.focus = 14
-  if (seed === 30746) {
+  if (seed === 30746 || seed === 30050) {
     view.left = 'C'
-    view.focus = 16
+    view.focus = seed === 30746 ? 16 : 8
   }
   return { start, view }
 }
@@ -90,6 +90,32 @@ function selected(run: Inquiry, view: InquiryView) {
     trace: receiptAt(run, a, tick),
   })
   return { ...pair, left: info(left), right: info(right) }
+}
+export function historyTable(run: Inquiry, view: InquiryView) {
+  const { history } = selected(run, view)
+  const head =
+    'seed,topic,actor,fork,tick,left,right,left_acting,right_acting,net,switched,ever,more,fewer,exposure,exposure_net'
+  const rows = history.map((x) =>
+    [
+      run.start.config.seed,
+      run.topic,
+      run.actor,
+      view.fork,
+      x.tick,
+      view.left,
+      view.right,
+      x.left,
+      x.right,
+      x.net,
+      x.switched,
+      x.ever,
+      x.more,
+      x.fewer,
+      x.exposure,
+      x.exposureNet,
+    ].join(','),
+  )
+  return [head, ...rows, ''].join('\n')
 }
 export function peopleTable(run: Inquiry, view: InquiryView) {
   const { left, right, first } = selected(run, view)
@@ -197,7 +223,7 @@ export function inquiryReport(run: Inquiry, view: InquiryView) {
   const { left, right, tick, fork, actor, topic } = view
   const { people, config, issues } = run.start
   const issue = issues[topic]
-  const { flow, first } = selected(run, view)
+  const { flow, first, peak } = selected(run, view)
   const event = first[0]?.tick
   const label = escapeText(issue.yes)
   return [
@@ -272,6 +298,20 @@ export function inquiryReport(run: Inquiry, view: InquiryView) {
     '',
     '到达人数按本次查证产生的消息根去重，包含本人及后续同源说法，不含独立查档。到达时间与行动变化的先后只能帮助追溯，不能证明某一条消息是唯一原因。',
     '',
+    ...(peak
+      ? [
+          '截至第 ' +
+            tick +
+            ' 步，共有 ' +
+            first.length +
+            ' 人至少一次在两边做出不同行动。首次达到分歧峰值是在第 ' +
+            peak.tick +
+            ' 步，当时有 ' +
+            peak.switched +
+            ' 人选择不同。',
+          '',
+        ]
+      : []),
     ...explainStep(run, view),
     '> ' + explanation,
     '',

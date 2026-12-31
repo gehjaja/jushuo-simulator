@@ -190,3 +190,45 @@ test('a local one-step replay exposes the speaker and decision threshold without
   await button(p, '回到分支起点').click()
   await expect(button(p, '拆解这一步')).toBeDisabled()
 })
+
+test('an endpoint tie can be rewound to the peak without leaking later rows into a CSV export', async ({
+  page: p,
+}) => {
+  await p.goto(demo)
+  await sel(p, '查证案例').selectOption('30050', { timeout: 3000 })
+  const flow = p.getByRole('region', { name: '行动流向' })
+  await expect(flow).toContainText('0 人改变行动')
+  await expect(flow).toContainText('累计 22 人')
+  await button(p, '分歧峰值 T+07 · 17 人').click()
+  await expect(flow).toContainText('17 人改变行动')
+  await expect(p.getByRole('slider', { name: '对照时间' })).toHaveValue('7')
+  await expect(p.getByRole('region', { name: '个人对照' })).toContainText('行动不同')
+  const csv = await download(p, '逐步 CSV')
+  expect(csv.trim().split('\n')).toHaveLength(7)
+  await button(p, '回到分支起点').click()
+  await expect(flow).not.toContainText('分歧峰值')
+  await expect(flow).toContainText('累计 0 人')
+})
+
+test('saving a review or switching examples keeps its exact conditions and cursor in the local archive', async ({
+  page: p,
+}) => {
+  await p.goto(demo)
+  await sel(p, '查证案例').selectOption('30746')
+  await button(p, '同步后退').click()
+  await sel(p, '核对居民').selectOption('10')
+  const original = await download(p, '导出查证回放')
+  await button(p, '实验存档').click()
+  await button(p, '另存到本机').click()
+  const stored = p.getByRole('button', { name: /载入查证.*30746.*T\+11/ })
+  await expect(stored).toBeVisible({ timeout: 4000 })
+  await button(p, '关闭').click()
+  await sel(p, '查证案例').selectOption('30296')
+  await p.reload()
+  await button(p, '实验存档').click()
+  await stored.click()
+  expect(await download(p, '导出查证回放')).toBe(original)
+  await button(p, '社会现场').click()
+  await button(p, '一人查证').click()
+  expect(await download(p, '导出查证回放')).toBe(original)
+})

@@ -4,7 +4,13 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { advance, createSociety } from '../src/society/engine.ts'
 import { arms, conditions, inquiryWorld, runInquiry } from '../src/society/inquiry.ts'
-import { exampleInquiry, inquiryReport, peopleTable, saveInquiry } from '../src/society/inquiry-record.ts'
+import {
+  exampleInquiry,
+  historyTable,
+  inquiryReport,
+  peopleTable,
+  saveInquiry,
+} from '../src/society/inquiry-record.ts'
 import { current } from '../src/society/metrics.ts'
 import { restore, serialize } from '../src/society/snapshot.ts'
 import {
@@ -48,6 +54,7 @@ for (const [key, seed] of [
   ['inquiry', 1115],
   ['reverse', 30296],
   ['offset', 30746],
+  ['temporary', 30050],
 ] as const) {
   const { start: base, view } = exampleInquiry(seed)
   const trial = key === 'inquiry' ? demo : runInquiry(base, actor, topic)
@@ -55,6 +62,7 @@ for (const [key, seed] of [
   await save(key + '.json', saveInquiry(base, view))
   await save(key + '.md', inquiryReport(trial, view))
   await save(key === 'inquiry' ? 'people.csv' : key + '.csv', peopleTable(trial, view))
+  await save(key + '-steps.csv', historyTable(trial, view))
 }
 for (const a of arms) {
   const w = inquiryWorld(demo, a, 12)
@@ -212,11 +220,12 @@ const lines = [
   '',
   '## 回放和复核',
   '',
-  '在「实验存档」中导入以下回放。种子 1115 是上一版个案，不纳入统计。其余两组看过完整新样本后挑选，只用于解释数字，不另作检验。',
+  '在「实验存档」中导入以下回放。种子 1115 是上一版个案，不纳入统计。其余三组看过完整新样本后挑选，只用于解释数字，不另作检验。',
   '',
   '- [早八示例 1115](./inquiry.json) · [逐人明细](./people.csv) · [查证人判断](./inquiry.md)。对照 A 与 D，观察回执送达和改变行动的先后。',
   '- [反向个案 30296](./reverse.json) · [逐人明细](./reverse.csv) · [王浩的判断](./reverse.md)。比较 A 和 D，检查一个没有收到本次回执的人。',
   '- [相反选择 30746](./offset.json) · [逐人明细](./offset.csv) · [单步判断](./offset.md)。比较 C 和 D，查看一组内相互抵消的行动。',
+  '- [终局持平 30050](./temporary.json) · [逐步明细](./temporary-steps.csv) · [分歧峰值](./temporary.md)。比较 C 和 D，点击分歧峰值，观察哪些差异在终局前消失。',
   '',
   '也可以直接导入种子 1115 的[起点](./start.json)或任意一条时间线。',
   '',

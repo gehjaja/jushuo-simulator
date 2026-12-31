@@ -12,7 +12,7 @@ import type { Book, Mode, Scene, Society } from '../../society/types.ts'
 
 export const sessionKey = 'jushuo:human-lab:2'
 type Cursor = { topic: number; person: number; tick: number }
-export type Saved = Cursor & { data: Book }
+export type Saved = Cursor & { data: Book; inquiry?: InquiryView; comparison?: string }
 export type Session = Cursor & { full: Society; past: Saved[] }
 export type Visit = { source: Saved; lane: string } & ({ comparison: string } | { inquiry: InquiryView })
 
@@ -32,10 +32,11 @@ export function recall(x: Saved, past: Saved[]): Session {
   return { full, tick: x.tick, person: x.person, topic: x.topic, past }
 }
 
-export function archive(s: Session) {
-  const item = remember(s)
-  const code = JSON.stringify(item.data)
-  return [item, ...s.past.filter((x) => JSON.stringify(x.data) !== code)].slice(0, 10)
+export function archive(s: Session, review?: { inquiry: InquiryView } | { comparison: string }) {
+  const item = { ...remember(s), ...review }
+  const code = (x: Saved) => JSON.stringify([x.data, x.inquiry, x.comparison])
+  const target = code(item)
+  return [item, ...s.past.filter((x) => code(x) !== target)].slice(0, 10)
 }
 
 export function fresh(full: Society, past: Saved[] = []): Session {
@@ -143,7 +144,7 @@ export function openSession(): {
             : {}),
         }
       }
-      past = archive(s)
+      past = archive(s, file.inquiry ? { inquiry: file.inquiry } : undefined)
     }
   } catch {
     warning = '本机记录无法恢复，已载入示例。可通过实验存档导入备份。'

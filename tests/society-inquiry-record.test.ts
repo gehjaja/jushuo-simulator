@@ -85,3 +85,43 @@ test('the text report shows local choices, cues, thresholds and the one-step lim
   const past = records.inquiryReport(run, { ...view, tick: 2 })
   assert.ok(!past.includes('0.6044') && !past.includes('方远'))
 })
+
+test('a tied endpoint retains the first peak and the number of distinct people who differed without showing future decisions', async () => {
+  const { compareAt } = await import('../src/society/inquiry.ts')
+  const { start, view } = records.exampleInquiry(30050)
+  const run = runInquiry(start, view.actor)
+  const pair = compareAt(run, 'C', 'D', 12)
+  assert.equal(pair.flow.net, 0)
+  assert.equal(pair.flow.exposure.length, 1)
+  assert.deepEqual(
+    pair.history.map((t) => t.switched),
+    [0, 0, 0, 1, 6, 17, 16, 11, 5, 1, 0],
+  )
+  assert.equal(pair.peak?.tick, 7)
+  assert.equal(pair.peak?.switched, 17)
+  assert.equal(pair.history.at(-1)?.ever, 22)
+  assert.equal(pair.first.length, 22)
+  const past = compareAt(run, 'C', 'D', 6)
+  assert.equal(past.peak?.tick, 6)
+  assert.equal(past.history.at(-1)?.ever, 6)
+  assert.equal(compareAt(run, 'C', 'D', 3).peak, null)
+  assert.equal(view.left, 'C')
+  const lines = records
+    .historyTable(run, { ...view, tick: 6 })
+    .trimEnd()
+    .split('\n')
+  assert.equal(lines.length, 6)
+  assert.equal(lines.at(-1)!.split(',')[4], '6')
+  const md = records.inquiryReport(run, view)
+  assert.ok(md.includes('第 7 步') && md.includes('17 人') && md.includes('22 人'))
+  assert.ok(!records.inquiryReport(run, { ...view, tick: 6 }).includes('第 7 步'))
+  const reverse = compareAt(run, 'D', 'C', 12)
+  for (const [i, item] of reverse.history.entries()) {
+    const f = pair.history[i]
+    assert.equal(item.net + f.net, 0)
+    assert.equal(item.net, item.more - item.fewer + item.exposureNet)
+    assert.equal(item.left, f.right)
+    assert.equal(item.right, f.left)
+    assert.equal(item.ever, f.ever)
+  }
+})

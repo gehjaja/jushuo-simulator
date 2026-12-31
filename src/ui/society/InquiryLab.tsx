@@ -28,6 +28,7 @@ import {
 import {
   branchAt,
   defaultInquiry,
+  historyTable,
   inquiryReport,
   peopleTable,
   saveInquiry,
@@ -351,6 +352,10 @@ function Details({
               onClick: () => saveFile(inquiryReport(run, view), name + '.md', 'text/markdown'),
             },
             { label: '逐人 CSV', onClick: () => saveFile(peopleTable(run, view), name + '.csv', 'text/csv') },
+            {
+              label: '逐步 CSV',
+              onClick: () => saveFile(historyTable(run, view), name + '-steps.csv', 'text/csv'),
+            },
           ]}
         />
       </div>

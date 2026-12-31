@@ -47,6 +47,7 @@ test('inquiry CLI emits traceable pairs, no early choices at the last step and v
     ['inquiry', 1115],
     ['reverse', 30296],
     ['offset', 30746],
+    ['temporary', 30050],
   ] as const) {
     const data = openInquiry(text(name + '.json'))
     assert.equal(data.start.config.seed, seed)
@@ -63,6 +64,15 @@ test('inquiry CLI emits traceable pairs, no early choices at the last step and v
   const verify = () =>
     execFileSync(process.execPath, ['scripts/audit-inquiry.ts', '--quick', '--out', out], { stdio: 'pipe' })
   assert.match(verify().toString(), /通过/)
+  const steps = text('temporary-steps.csv')
+  const points = steps.split('\n')
+  const peak = points[6].split(',')
+  assert.equal(peak[4], '7')
+  peak[points[0].split(',').indexOf('switched')] = '0'
+  points[6] = peak.join(',')
+  writeFileSync(join(out, 'temporary-steps.csv'), points.join('\n'))
+  assert.throws(verify, /temporary-steps/)
+  writeFileSync(join(out, 'temporary-steps.csv'), steps)
   const lines = text('confirmation.csv').split('\n')
   const cells = lines[1].split(',')
   cells[lines[0].split(',').indexOf('C_reached')] = '31'
