@@ -75,3 +75,13 @@ test('plain markdown is safe for imported statements containing markup and table
   const text = records.inquiryReport(runInquiry(s, 9), view)
   assert.ok(!text.includes('<b>') && !text.includes('[伪装]('))
 })
+
+test('the text report shows local choices, cues, thresholds and the one-step limit of the probes', () => {
+  const { start, view } = records.exampleInquiry(30296)
+  const run = runInquiry(start, view.actor, view.topic)
+  const md = records.inquiryReport(run, view)
+  for (const item of ['王浩', '方远', '暂停推测同伴', '0.6044', '0.4314', '0.5457', '只重算当前一步'])
+    assert.ok(md.includes(item), item)
+  const past = records.inquiryReport(run, { ...view, tick: 2 })
+  assert.ok(!past.includes('0.6044') && !past.includes('方远'))
+})

@@ -12,6 +12,7 @@ import {
   type Inquiry,
 } from './inquiry.ts'
 import { current } from './metrics.ts'
+import { localProbe, masks, maskLabels } from './inquiry-probe.ts'
 import { book, parseFile, replay, restore } from './snapshot.ts'
 import { keysOf } from './scenarios.ts'
 import { explanation, sign } from './parallel.ts'
@@ -132,6 +133,66 @@ export function peopleTable(run: Inquiry, view: InquiryView) {
   return [head, ...rows].map((row) => row.join(',')).join('\n') + '\n'
 }
 const escapeText = (s: string) => s.replace(/[\r\n]+/g, ' ').replace(/[\\|*_`<>[\]#&]/g, '\\$&')
+
+function explainStep(run: Inquiry, view: InquiryView) {
+  if (view.fork === view.tick) return []
+  const { people, issues } = run.start
+  const { focus, topic, tick } = view
+  const issue = issues[topic]
+  const options = { yes: escapeText(issue.yes), no: escapeText(issue.no), unread: '未读' }
+  const pc = (x: number) => (x * 100).toFixed(1) + '%'
+  const lines = [
+    '## ' + people[focus].name + '的第 ' + tick + ' 步判断',
+    '',
+    '以下只重算当前一步。保留此前的信念、关系和记忆上限。遮住本次回执链时，只移去还在本步判断中使用的同源消息，不找回已遗忘的内容。暂停推测同伴时，仍可把发言当成个人证据，但不再用本步发言和观察到的行动更新群体预期，原有预期向 50% 回落。',
+    '',
+  ]
+  for (const arm of [view.left, view.right]) {
+    const result = localProbe(run, arm, focus, tick)
+    lines.push('### ' + arm + ' · ' + conditions[arm].name, '')
+    if (result.status !== 'ready') {
+      lines.push(result.status === 'manual' ? '本步行动由玩家指定，不做重算。' : '本步尚未读到议题。', '')
+      continue
+    }
+    const cues = result.cues.map(
+      (c) =>
+        people[c.from].name +
+        (c.via === 'speech' ? '的发言 #' + (c.message + 1) : '的上一步行动') +
+        '（' +
+        pc(c.value) +
+        '）',
+    )
+    lines.push(
+      '上一步预期 ' +
+        pc(result.prior) +
+        '。本步使用 ' +
+        result.retained.length +
+        ' 条相关消息，其中 ' +
+        result.focal.length +
+        ' 条来自本次回执链。' +
+        (cues.length
+          ? '居民用以下线索推测同伴相信这一说法的程度。' + cues.join('、') + '。'
+          : '没有用来推测同伴的新线索。'),
+      '',
+      '| 本步处理 | 个人相信 | 群体预期 | 得分 | 门槛 | 行动 |',
+      '| --- | ---: | ---: | ---: | ---: | --- |',
+    )
+    for (const mask of masks) {
+      const r = result.rows[mask]
+      const values =
+        r.state === 'unread'
+          ? ['—', '—', '—', '—']
+          : [pc(r.belief), pc(r.expectation), r.score.toFixed(4), r.threshold.toFixed(4)]
+      lines.push('| ' + [maskLabels[mask], ...values, options[r.state]].join(' | ') + ' |')
+    }
+    lines.push('')
+  }
+  lines.push(
+    '得分与门槛按模型记录显示，行动在四舍五入之前判定。单步变化不能推断此前的因果路径，也不代表重跑整个社会的结果。',
+    '',
+  )
+  return lines
+}
 export function inquiryReport(run: Inquiry, view: InquiryView) {
   const { left, right, tick, fork, actor, topic } = view
   const { people, config, issues } = run.start
@@ -211,6 +272,7 @@ export function inquiryReport(run: Inquiry, view: InquiryView) {
     '',
     '到达人数按本次查证产生的消息根去重，包含本人及后续同源说法，不含独立查档。到达时间与行动变化的先后只能帮助追溯，不能证明某一条消息是唯一原因。',
     '',
+    ...explainStep(run, view),
     '> ' + explanation,
     '',
   ].join('\n')

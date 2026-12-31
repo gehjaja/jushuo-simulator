@@ -149,3 +149,44 @@ test('the lab stays legible at mobile and desktop widths and has no high-priorit
     [],
   )
 })
+
+test('a local one-step replay exposes the speaker and decision threshold without editing either lane', async ({
+  page: p,
+}) => {
+  await p.goto(demo)
+  await sel(p, '查证案例').selectOption('30296')
+  const json = await download(p, '导出查证回放')
+  await button(p, '拆解这一步').click({ timeout: 3000 })
+  const modal = p.getByRole('dialog', { name: '拆解这一步' })
+  await expect(modal).toContainText('王浩')
+  await expect(modal).toContainText('方远')
+  await expect(modal).toContainText('0.6044')
+  await expect(modal).toContainText('0.5457')
+  await expect(modal).toContainText('暂停推测同伴')
+  await expect(modal).toContainText('0.4314')
+  await expect(modal).toContainText('照常到课')
+  await button(p, 'A · 沉默一步').click()
+  await expect(modal).toContainText('0.2429')
+  await button(p, 'D · 带签转发').click()
+  for (const width of [320, 390, 540, 840, 1280]) {
+    await p.setViewportSize({ width, height: 860 })
+    expect(
+      await modal.evaluate((el) => el.scrollWidth - el.clientWidth),
+      'modal overflow ' + width,
+    ).toBeLessThan(2)
+  }
+  const { violations } = await new AxeBuilder({ page: p })
+    .include('dialog')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations.map((v) => [v.id, v.nodes[0]?.target, v.nodes[0]?.failureSummary])).toEqual([])
+  await button(p, '查看方远的发言路径').click()
+  await expect(p.locator('.sx-chain')).toContainText('方远')
+  await button(p, '返回一人查证').click()
+  expect(await download(p, '导出查证回放')).toBe(json)
+  const md = await download(p, '查证报告')
+  expect(md).toContain('0.4314')
+  expect(md).toContain('暂停推测同伴')
+  await button(p, '回到分支起点').click()
+  await expect(button(p, '拆解这一步')).toBeDisabled()
+})

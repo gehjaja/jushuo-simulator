@@ -40,6 +40,7 @@ import { Avatar } from '../Avatar.tsx'
 import { Action, Exports, Message, Timebar, colorStyle, pc, stamp } from './controls.tsx'
 import { armColors, InquiryFlow, type ChangeView } from './InquiryFlow.tsx'
 import { InquirySweep } from './InquirySweep.tsx'
+import { InquiryProbe } from './InquiryProbe.tsx'
 import './inquiry.css'
 
 type Props = {
@@ -136,12 +137,14 @@ function Personal({
   left,
   right,
   view,
+  probe,
   set,
   visit,
   first,
 }: {
   left: Lane
   right: Lane
+  probe: () => void
   view: InquiryView
   set: ChangeView
   visit: Props['visit']
@@ -170,7 +173,12 @@ function Personal({
           <ScanSearch size={18} />
           个人对照
         </h2>
-        <span className="iq-status">{label}</span>
+        <div className="sx-inline sx-wrap-row">
+          <span className="iq-status">{label}</span>
+          <Action compact disabled={view.tick === view.fork || (!p.known && !q.known)} onClick={probe}>
+            拆解这一步
+          </Action>
+        </div>
       </div>
       <div className="sx-line iq-name sx-wrap-row">
         <div className="sx-by">
@@ -263,6 +271,7 @@ function Details({
   paused: boolean
 }) {
   const [playing, play] = useState(false)
+  const [probe, show] = useState(false)
   useEffect(() => {
     if (paused) play(false)
   }, [paused])
@@ -311,8 +320,27 @@ function Details({
       />
       <div className="iq-work">
         <InquiryFlow run={run} view={view} set={edit} comparison={pair} />
-        <Personal view={view} left={leftLane} right={rightLane} set={edit} visit={visit} first={pair.first} />
+        <Personal
+          view={view}
+          left={leftLane}
+          right={rightLane}
+          set={edit}
+          visit={visit}
+          first={pair.first}
+          probe={() => {
+            play(false)
+            show(true)
+          }}
+        />
       </div>
+      {probe && (
+        <InquiryProbe
+          run={run}
+          view={view}
+          close={() => show(false)}
+          inspect={(id, letter) => visit(inquiryWorld(run, id, view.tick), id, view.focus, letter)}
+        />
+      )}
       <div className="sx-line sx-wrap-row iq-foot">
         <small>只统计本次查档产生的消息链。回执到达不等于它导致了行动变化。</small>
         <Exports
