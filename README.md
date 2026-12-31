@@ -2,11 +2,17 @@
 
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**[打开社会实验室](https://gehjaja.github.io/jushuo-simulator/)** · [直接体验一人查证](https://gehjaja.github.io/jushuo-simulator/?society=morning&inquiry=example) · [扮演一名居民](https://gehjaja.github.io/jushuo-simulator/?society=morning&resident=4) · [进入传播实验](https://gehjaja.github.io/jushuo-simulator/?propagation)
+
 用同一组虚拟居民对照传播机制。规则编辑器、命令行、网页批量实验和回放共用 TypeScript 内核。默认全程本地运行，不需要账号、数据库或模型服务。
 
 [一人查证与复现指南](experiments/inquiry-guide.md) · [全部查证样本](benchmarks/inquiry/README.md) · [社会实验室总指南](experiments/society-guide.md) · [渡轮自定义复核方案](experiments/inquiry-ferry.json)
 
-**直接体验**　从完整包解压后打开 `dist/society.html`，选「剧本库 → 一人查证示例」。从源码启动请使用 Node.js 22.18 或更高版本，执行 `npm ci` 和 `npm run dev`，在开发服务器地址后加上 `/?society=morning&inquiry=example`。执行 `npm run build` 可自行生成单文件离线版。
+**在线体验**　打开上方链接即可运行。进度保存在当前浏览器里。分享示例链接会让对方从示例开始，要保留自己的选择和进度，请在「实验存档」中导出回放。
+
+**离线使用**　下载 [V2.1 离线网页包](https://github.com/gehjaja/jushuo-simulator/archive/refs/heads/gh-pages.zip)，解压后用浏览器打开 `society.html` 或 `jushuo.html`。这两个文件均可单独复制使用。包含源码和实验报告的完整包里，对应的入口位于 `dist/` 目录。
+
+**从源码启动**　使用 Node.js 22.18 或更高版本，执行 `npm ci` 和 `npm run dev`，在开发服务器地址后加上 `/?society=morning&inquiry=example`。执行 `npm run build` 可自行生成单文件离线版。
 
 ## 一人查证，谁会改变行动？
 
@@ -319,6 +325,12 @@ npm run test:e2e
 ```
 
 浏览器测试会先构建，再用 Playwright 在 4173 端口检查生产版。优先使用 `CHROMIUM_PATH` 或 `/usr/bin/chromium`。若没有兼容的 Chromium，可用 `npx playwright install chromium` 安装测试浏览器。离线测试在断网的空文档中载入单文件 HTML，检查无外部请求，核对浏览器和 Node.js 的完整终局快照，并复跑 100 对文化馆场景。网页测试也核对主检验、导入场景的逐种子结果、知识移除、停止计算、历史迁移、移动端和无障碍。生成知情实验结果后可另用 `npm run verify:offline` 断网重跑两组全部 13,200 对，逐行比对 CSV 和网页内置汇总。
+
+## 发布和验证 GitHub Pages
+
+公开站点使用 `gh-pages` 分支的根目录。源码位于 `main`。执行 `npm ci` 和 `npm run build:pages` 生成 `dist/pages/`，再运行 `npm run verify:pages`。这个检查在本机模拟项目子路径，覆盖桌面和手机宽度、两个实验室之间的切换、刷新、样本库、批量重算与居民入口。
+
+更新站点时，将 `dist/pages/` 中的文件（含 `.nojekyll`）提交到 `gh-pages` 分支根目录。只更新 `main` 不会更换线上版本。GitHub Pages 部署成功后，运行 `npm run verify:pages -- --live` 可用新的浏览器会话检查公开网址。浏览器检查需要 Chromium。
 
 ## 贡献者
 

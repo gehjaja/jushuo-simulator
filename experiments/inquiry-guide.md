@@ -8,7 +8,7 @@
 
 ## 先看一局
 
-打开 `dist/society.html`，选择「剧本库 → 一人查证示例」。从源码启动时可以打开 `/?society=morning&inquiry=example`。这一局的种子是 1115，首发人只把消息发给自己和联系人。为了观察单次人工查档的后续影响，剧本关闭了居民的自主查证。
+[直接打开一人查证示例](https://gehjaja.github.io/jushuo-simulator/?society=morning&inquiry=example)，或在离线版 `dist/society.html` 选择「剧本库 → 一人查证示例」。从源码启动时可以打开 `/?society=morning&inquiry=example`。这一局的种子是 1115，首发人只把消息发给自己和联系人。为了观察单次人工查档的后续影响，剧本关闭了居民的自主查证。
 
 ![同一位居民已经读过传言，分支 A 与 D 的末步缺席人数分别是 30 和 1。选择行动流向后可点头像查看个人判断。](inquiry-preview.png)
 
