@@ -126,7 +126,7 @@ export function Header({
     <header className="sx-header">
       <div className="sx-wrap">
         <button className="sx-brand" onClick={() => change('map')} title="回到社会现场">
-          <img src="/mark.svg" alt="" />
+          <img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
           <strong>据说</strong>
           <span>微型人类社会实验室</span>
           <b>V2.1</b>

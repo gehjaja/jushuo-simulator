@@ -479,7 +479,7 @@ export default function App({
       <header className="topbar">
         <div className="wrap">
           <button className="brand" onClick={() => navigate('lab')}>
-            <img alt="" src="/mark.svg" />
+            <img alt="" src={import.meta.env.BASE_URL + 'mark.svg'} />
             <strong>据说</strong>
             <span>微型社会模拟器</span>
           </button>

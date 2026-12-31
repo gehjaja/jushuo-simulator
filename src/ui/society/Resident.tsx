@@ -84,7 +84,7 @@ export function Resident({
       <header className="sx-header">
         <div className="sx-wrap">
           <div className="sx-brand">
-            <img alt="" src="/mark.svg" />
+            <img alt="" src={import.meta.env.BASE_URL + 'mark.svg'} />
             <strong>据说</strong>
             <b>居民模式</b>
           </div>
