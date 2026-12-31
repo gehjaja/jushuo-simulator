@@ -4,7 +4,7 @@
 
 **[先玩一局「明早的课，真的取消了？」](https://gehjaja.github.io/jushuo-simulator/)** · [进入完整实验室](https://gehjaja.github.io/jushuo-simulator/?society) · [一人查证](https://gehjaja.github.io/jushuo-simulator/?society=morning&inquiry=example) · [扮演一名居民](https://gehjaja.github.io/jushuo-simulator/?society=morning&resident=4) · [进入传播实验](https://gehjaja.github.io/jushuo-simulator/?propagation)
 
-班级群里有人说早八取消了。你会让赵一诺查一下课表，还是先不回应？选一次，看看全班 30 人的上课计划怎么变。**点头像**能看这个人怎么想、消息从谁那里来。到了结局，**点另一种做法**就能看同一班人会怎么选。
+班级群里有人说早八取消了。你会让赵一诺查一下课表，还是先不回应？**紫色箭头**标出消息的去向。点「谁影响了谁」逐段看原话和收件人的反应，点座位上的头像看这个人怎么想。到了结局，点另一种做法就能看同一班人会怎么选。
 
 [![快速体验，帮赵一诺决定下一步，右边的座位图显示每个人的上课计划](experiments/classroom-preview.png)](https://gehjaja.github.io/jushuo-simulator/)
 
@@ -19,6 +19,19 @@
 **离线使用**　下载 [V2.1 离线网页包](https://github.com/gehjaja/jushuo-simulator/archive/refs/heads/gh-pages.zip)，解压后用浏览器打开 `society.html` 或 `jushuo.html`。这两个文件均可单独复制使用。包含源码和实验报告的完整包里，对应的入口位于 `dist/` 目录。
 
 **从源码启动**　使用 Node.js 22.18 或更高版本，执行 `npm ci` 和 `npm run dev`，在开发服务器地址后加上 `/?story` 进入快速体验，或加上 `/?society=morning&inquiry=example` 打开一人查证。执行 `npm run build` 可自行生成单文件离线版。
+
+## 同样改了主意，真是因为这条消息吗？
+
+两位同学都在第 5 轮收到课表，第 6 轮从打算缺席改成照常到课。把其中一份转发单独拿掉，结果就不同了。
+
+| 点开传播路径 | 第 6 轮读完 | 少了最后这一条 |
+| --- | --- | --- |
+| [教务处 → 赵一诺 → 江悦 → 王浩](https://gehjaja.github.io/jushuo-simulator/?story=trace) | 王浩认为停课的可能性为 1.5%，打算到课 | 估计为 45.7%，打算缺席 |
+| [教务处 → 赵一诺 → 苏晴 → 夏桐](https://gehjaja.github.io/jushuo-simulator/?story=trace&student=11) | 夏桐认为停课的可能性为 1.5%，打算到课 | 方远也转来了同一份课表，夏桐仍打算到课 |
+
+[![沿江悦发给王浩的课表，对照读之前、读之后和少了这条时的决定](experiments/influence-preview.png)](https://gehjaja.github.io/jushuo-simulator/?story=trace)
+
+「少这条」只重算这一人的一次判断，保留当时记住的其他消息和同伴行动。要看随后全班如何变化，可用「一人查证」或「平行世界」重跑。完整实验室的自定义事件也能[逐段追踪](experiments/society-guide.md#沿一条消息找人)。
 
 ## 一人查证，谁会改变行动？
 

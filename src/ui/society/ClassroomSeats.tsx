@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Ellipsis, Hand, Minus, School } from 'lucide-react'
-import type { Transmission } from '../../society/types.ts'
+import { deliveryPath as traceHops, type Delivery as Edge } from '../../society/influence.ts'
 import { Avatar } from '../Avatar.tsx'
 import { Modal } from '../common.tsx'
 import { pc } from './controls.tsx'
@@ -35,7 +35,8 @@ function deliveryPath(points: Center[], width: number, r: number, from: number, 
   return `${first} ${aisle + h * bend} ${endY} H${x - h * turn} Q${x} ${endY} ${x} ${b.y - r * 0.66}`
 }
 
-function Delivery({ message }: { message: Transmission }) {
+type Link = { from: number; to: number; id: number }
+function Delivery({ links }: { links: Link[] }) {
   const svg = useRef<SVGSVGElement>(null)
   const [lines, draw] = useState<string[]>([])
   useLayoutEffect(() => {
@@ -48,13 +49,13 @@ function Delivery({ message }: { message: Transmission }) {
         y: p.parentElement!.offsetTop + p.offsetTop + p.offsetHeight / 2,
       }))
       const r = portraits[0].offsetWidth / 2
-      draw(message.to.map((id) => deliveryPath(points, area.clientWidth, r, message.from, id)))
+      draw(links.map(({ from, to }) => deliveryPath(points, area.clientWidth, r, from, to)))
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(area)
     return () => observer.disconnect()
-  }, [message])
+  }, [links])
   return (
     <svg aria-hidden="true" className="qs-delivery" ref={svg}>
       <defs>
@@ -71,7 +72,7 @@ function Delivery({ message }: { message: Transmission }) {
         </marker>
       </defs>
       {lines.map((line, i) => (
-        <g key={message.id + '-' + i}>
+        <g key={(links[i]?.id ?? '') + '-' + i}>
           <path d={line} stroke="white" strokeWidth={5} />
           <path
             d={line}
@@ -90,13 +91,27 @@ export function ClassroomSeats({
   scene,
   inspect,
   replay,
+  trail,
+  release,
 }: {
   scene: Classroom
   inspect: (id: number) => void
   replay: boolean
+  trail: Edge | null
+  release?: () => void
 }) {
   const { world, seats, counts, changed, actor } = scene
   const message = replay ? scene.exchange : undefined
+  const links: Link[] = message
+    ? message.to.map((to) => ({ from: message.from, to, id: message.id }))
+    : trail
+      ? traceHops(world, trail).map(({ message, to }) => ({
+          id: message,
+          to,
+          from: world.messages[message].from,
+        }))
+      : []
+  const visible = links.filter((l) => l.from >= 0 && l.to !== l.from)
   return (
     <section className="qs-class" aria-label="全班的上课计划">
       <div className="qs-room">
@@ -128,7 +143,11 @@ export function ClassroomSeats({
                 data-seat={seat}
                 data-actor={id === actor || undefined}
                 data-relay={
-                  message?.from === id ? 'sender' : message?.to.includes(id) ? 'recipient' : undefined
+                  links.some((l) => l.from === id)
+                    ? 'sender'
+                    : links.some((l) => l.to === id)
+                      ? 'recipient'
+                      : undefined
                 }
                 aria-label={'查看' + name + '的想法'}
                 aria-description={title}
@@ -146,13 +165,20 @@ export function ClassroomSeats({
               </button>
             )
           })}
-          {message && message.from >= 0 && <Delivery message={message} />}
+          {!!visible.length && <Delivery links={visible} />}
         </div>
       </div>
-      <p className="qs-hint">
-        <Hand size={15} />
-        {replay && message ? '本轮消息示例 · 点头像看来源' : '点头像，看同学的想法和消息来源'}
-      </p>
+      {release && trail ? (
+        <p className="qs-hint">
+          已追踪到{world.people[trail.to].name} · 第 {world.messages[trail.message].tick} 轮
+          <button onClick={release}>回到示例路径</button>
+        </p>
+      ) : (
+        <p className="qs-hint">
+          <Hand size={15} />
+          {replay && message ? '本轮消息示例 · 点头像看来源' : '点头像，看同学的想法和消息来源'}
+        </p>
+      )}
     </section>
   )
 }
@@ -175,11 +201,13 @@ function Path({ scene, route }: { scene: Classroom; route: Route }) {
 export function StudentThoughts({
   scene,
   alternative,
+  follow,
   id,
   close,
 }: {
   scene: Classroom
   alternative?: Classroom
+  follow: (edge: Edge) => void
   id: number
   close: () => void
 }) {
@@ -231,6 +259,10 @@ export function StudentThoughts({
               {reply.signed ? '课表原件' : '口头转述'} · 第 {reply.tick} 轮收到
             </h3>
             <Path scene={scene} route={reply} />
+            <button className="ri-open" onClick={() => follow({ message: reply.message, to: id })}>
+              追踪课表的影响
+              <ArrowRight size={14} />
+            </button>
             <p>
               {reply.pending
                 ? '刚收到，还没读，下一轮才会考虑。'
@@ -245,6 +277,15 @@ export function StudentThoughts({
             <h3>{rumor.path.length === 1 ? '最早的说法' : '停课的消息从哪来？'}</h3>
             <Path scene={scene} route={rumor} />
             {echo && <Path scene={scene} route={echo} />}
+            {rumor.path.length > 1 && (
+              <button
+                className="ri-open"
+                onClick={() => follow({ message: (echo ?? rumor).message, to: id })}
+              >
+                追踪传言的影响
+                <ArrowRight size={14} />
+              </button>
+            )}
             <p>
               {echo
                 ? '这两条消息其实有同一个源头。'

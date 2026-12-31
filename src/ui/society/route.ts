@@ -26,6 +26,7 @@ export function setSocietyRoute(active: boolean, story = false) {
   const socialHome = document.documentElement.dataset.society === 'true'
   url.searchParams.delete('propagation')
   url.searchParams.delete('society')
+  if (url.searchParams.get('story') === 'trace') url.searchParams.delete('student')
   url.searchParams.delete('story')
   for (const key of experimentKeys) url.searchParams.delete(key)
   const storyHome = document.documentElement.dataset.story === 'true'

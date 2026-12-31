@@ -1,5 +1,6 @@
 import { inquiryWorld, receiptAt, type Arm, type Inquiry } from '../../society/inquiry.ts'
 import { current } from '../../society/metrics.ts'
+import { highlightReceipt, type Delivery } from '../../society/influence.ts'
 import { trace } from '../../society/messages.ts'
 import type { Transmission } from '../../society/types.ts'
 
@@ -49,6 +50,33 @@ export function classAt(run: Inquiry, arm: Arm, tick: number) {
 
 export type Classroom = ReturnType<typeof classAt>
 
+// This choice only points the walkthrough at a readable path. As in the lab's
+// example picker, it does not edit the message, the agent or the decision.
+export function featuredDelivery(scene: Classroom, playing: boolean): Delivery | null {
+  const { world, actor, topic, exchange, first, arm } = scene
+  if (playing && exchange) return highlightReceipt(world, topic, actor, exchange.id)
+  if (arm !== 'A' && first[actor]) {
+    const wang = 14
+    const relay = first.findIndex((x) => x && world.messages[x.message].hop >= 2)
+    const to = first[wang] ? wang : relay >= 0 ? relay : actor
+    return { message: first[to]!.message, to }
+  }
+  return highlightReceipt(world, topic, actor)
+}
+
+// These links navigate the existing example. They never modify its seed, rules,
+// actor or progress in a separately saved experiment.
+export function linkedDelivery(run: Inquiry, search: string): Delivery | null {
+  const params = new URLSearchParams(search)
+  if (params.get('story') !== 'trace') return null
+  const scene = classAt(run, 'D', run.start.config.duration)
+  const student = params.get('student')
+  if (student !== null && /^\d{1,2}$/.test(student) && scene.first[+student]) {
+    return { message: scene.first[+student]!.message, to: +student }
+  }
+  return featuredDelivery(scene, false)
+}
+
 export function routesFor({ world, topic, first }: Classroom, id: number) {
   const person = world.people[id]
   function route(m: Transmission | undefined) {
@@ -56,6 +84,7 @@ export function routesFor({ world, topic, first }: Classroom, id: number) {
     const path = trace(world, m.id).path.map((message) => message.from)
     if (path.at(-1) !== id) path.push(id)
     return {
+      message: m.id,
       path,
       tick: m.tick,
       signed: m.signed,

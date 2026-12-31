@@ -22,8 +22,11 @@ import { arms, runInquiry, type Arm, type Inquiry } from '../../society/inquiry.
 import { exampleInquiry, type InquiryView } from '../../society/inquiry-record.ts'
 import { current } from '../../society/metrics.ts'
 import type { Society } from '../../society/types.ts'
+import type { Delivery } from '../../society/influence.ts'
+import { Modal } from '../common.tsx'
+import { Influence, TrailButton } from './Influence.tsx'
 import { Avatar } from '../Avatar.tsx'
-import { choices, classAt, type Classroom } from './classroom.ts'
+import { choices, classAt, featuredDelivery, linkedDelivery, type Classroom } from './classroom.ts'
 import { ClassroomSeats, StudentThoughts } from './ClassroomSeats.tsx'
 import './classroom.css'
 
@@ -292,13 +295,32 @@ export function ClassroomStory({
   const { start, topic, actor } = run
   const fork = start.tick,
     end = start.config.duration
-  const [arm, select] = useState<Arm>('A')
-  const [stage, setStage] = useState<Stage>('opening')
-  const [tick, move] = useState(fork)
+  const [linked] = useState(() => linkedDelivery(run, location.search))
+  const [arm, select] = useState<Arm>(linked ? 'D' : 'A')
+  const [stage, setStage] = useState<Stage>(linked ? 'watch' : 'opening')
+  const [tick, move] = useState(linked ? end : fork)
   const [playing, play] = useState(false)
   const [focus, inspect] = useState<number | null>(null)
+  const [tracking, track] = useState<Delivery | null>(linked)
+  const [pinned, pin] = useState<Delivery | null>(linked)
   const scene = classAt(run, arm, tick)
   const finished = tick === end
+  const replaying = stage === 'watch' && !finished
+  const trail = pinned ?? featuredDelivery(scene, replaying)
+  const board = useRef<HTMLDivElement>(null)
+  function showTrail(edge: Delivery) {
+    pin(edge)
+    track(null)
+    requestAnimationFrame(() => {
+      board.current?.scrollIntoView({ block: 'nearest' })
+      board.current?.querySelector<HTMLButtonElement>('.ri-strip button')?.focus({ preventScroll: true })
+    })
+  }
+  function openTrail(edge: Delivery) {
+    play(false)
+    inspect(null)
+    track(edge)
+  }
   const story = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -307,6 +329,7 @@ export function ClassroomStory({
     return () => clearTimeout(timer)
   }, [playing, finished, tick])
   function go(target: Stage, key: Arm, at: number) {
+    pin(null)
     setStage(target)
     select(key)
     move(at)
@@ -362,7 +385,10 @@ export function ClassroomStory({
               run={run}
               restart={restart}
               replay={() => go('watch', arm, fork + 1)}
-              select={select}
+              select={(key) => {
+                pin(null)
+                select(key)
+              }}
               explore={compare}
             />
           ) : (
@@ -370,22 +396,31 @@ export function ClassroomStory({
               scene={scene}
               min={fork + 1}
               playing={playing}
-              play={play}
+              play={(value) => {
+                pin(null)
+                play(value)
+              }}
               seek={(n) => {
+                pin(null)
                 play(false)
                 move(n)
               }}
             />
           )}
         </div>
-        <ClassroomSeats
-          scene={scene}
-          replay={stage === 'watch' && !finished}
-          inspect={(id) => {
-            play(false)
-            inspect(id)
-          }}
-        />
+        <div className="qs-visual" ref={board}>
+          {trail && <TrailButton w={scene.world} edge={trail} open={() => openTrail(trail)} />}
+          <ClassroomSeats
+            scene={scene}
+            replay={replaying && !pinned}
+            trail={trail}
+            release={pinned ? () => pin(null) : undefined}
+            inspect={(id) => {
+              play(false)
+              inspect(id)
+            }}
+          />
+        </div>
       </main>
       <footer className="qs-footer">
         这局只有赵一诺能主动查课表。每个人自行决定是否转发和上课。
@@ -396,8 +431,27 @@ export function ClassroomStory({
           scene={scene}
           alternative={finished ? classAt(run, arm === 'D' ? 'A' : 'D', end) : undefined}
           id={focus}
+          follow={openTrail}
           close={() => inspect(null)}
         />
+      )}
+      {tracking && (
+        <Modal wide title="谁影响了谁" close={() => track(null)}>
+          <Influence
+            w={scene.world}
+            initial={tracking}
+            advance={
+              replaying
+                ? () => {
+                    pin(null)
+                    move(tick + 1)
+                  }
+                : undefined
+            }
+            pin={showTrail}
+            board="座位图"
+          />
+        </Modal>
       )}
     </div>
   )

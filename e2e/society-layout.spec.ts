@@ -110,6 +110,24 @@ test('dense world, fullscreen and mobile map controls', async ({ page: p }) => {
   await go(p, '选择居民 居民60')
   await expect(p.getByRole('region', { name: '居民认知' })).toContainText('居民60')
 })
+test('on a phone the delivery list, pinned map and duplicate receipts have accessible labels and contrast', async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 375, height: 765 })
+  await p.goto('/?society=morning&t=5')
+  await go(p, '传播')
+  await audit(p, 'mobile deliveries and counters')
+  await go(p, '查看刘扬发给王浩的消息')
+  await audit(p, 'unread copy')
+  await go(p, '前进一轮看反应')
+  await go(p, '在关系图上看')
+  await audit(p, 'pinned handoffs')
+  await p.goto('/?story=trace&student=11')
+  await go(p, '查看方远的同源消息')
+  await audit(p, 'different outcomes of one broadcast')
+  await go(p, '在座位图上看')
+  await audit(p, 'selected classroom path')
+})
 test('society views and player forms meet WCAG color and naming checks', async ({ page: p }) => {
   test.setTimeout(120000)
   await p.goto('/?society=morning')

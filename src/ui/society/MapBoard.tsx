@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, Expand, Minimize2, Network, ScanEye, Share2, UsersRound } from 'lucide-react'
 import { linkPath } from '../../layout.ts'
+import { deliveryPath, highlightReceipt, type Delivery } from '../../society/influence.ts'
 import type { Citizen, Society } from '../../society/types.ts'
 import { Avatar } from '../Avatar.tsx'
-import { Icon, pc, colorStyle } from './controls.tsx'
+import { Icon, pc, colorStyle, deliveryName } from './controls.tsx'
 
 const palette = {
   yes: '#6746de',
@@ -29,6 +30,9 @@ export function MapBoard({
   pick,
   detail,
   inspect,
+  follow,
+  pinned,
+  release,
 }: {
   w: Society
   topic: number
@@ -36,10 +40,15 @@ export function MapBoard({
   pick: (n: number) => void
   detail: () => void
   inspect: (id: number) => void
+  follow: (edge: Delivery) => void
+  pinned?: Delivery
+  release: () => void
 }) {
-  const [mode, setMode] = useState<MapKind>('行动')
+  const [layer, setMode] = useState<MapKind>('行动')
+  const mode = pinned ? '传播' : layer
   const [big, expand] = useState(false)
-  const [all, showAll] = useState(false)
+  const [everyone, showAll] = useState(false)
+  const all = !pinned && everyone
   const viewport = useRef<HTMLDivElement>(null)
   const [{ width, height }, setSize] = useState({ width: 830, height: 400 })
   const issue = w.issues[topic]
@@ -48,15 +57,25 @@ export function MapBoard({
   const student = w.people[focus]
   const mind = student.minds[topic]
   const trusted = student.contacts.slice().sort((a, b) => b.trust - a.trust)[0]
+  const trail = useMemo(() => (pinned ? deliveryPath(w, pinned) : []), [w, pinned])
   const messages = useMemo(() => {
     const list = []
     for (let i = w.messages.length - 1; i >= 0; i--) {
       const m = w.messages[i]
       if (m.tick < w.tick) break
-      if (m.topic === topic && m.to.length && (all || m.from === focus || m.to.includes(focus))) list.push(m)
+      if (
+        m.topic === topic &&
+        m.to.some((to) => to !== m.from) &&
+        (all || m.from === focus || m.to.includes(focus))
+      )
+        list.push(m)
     }
     return list
   }, [w, topic, all, focus])
+  const selected = useMemo(
+    () => pinned ?? highlightReceipt(w, topic, focus, mode === '传播' ? messages[0]?.id : undefined),
+    [w, topic, focus, mode, messages, pinned],
+  )
   useLayoutEffect(() => {
     const element = viewport.current!
     const resize = () => setSize({ width: element.clientWidth, height: element.clientHeight })
@@ -134,16 +153,20 @@ export function MapBoard({
       }
     }
     if (mode === '传播') {
-      for (const m of messages) {
-        for (const to of m.to) {
-          if (!all && m.from !== focus && to !== focus) continue
-          related(
-            m.from,
-            to,
-            m.kind === 'edit' ? 'edit' : m.signed ? 'no' : m.kind === 'challenge' ? 'doubt' : 'link',
-            m.change,
+      const edges = trail.length
+        ? trail
+        : messages.flatMap((m) =>
+            m.to.filter((to) => all || m.from === focus || to === focus).map((to) => ({ message: m.id, to })),
           )
-        }
+      for (const { message, to } of edges) {
+        const m = w.messages[message]
+        highlighted.add(to)
+        related(
+          m.from,
+          to,
+          m.kind === 'edit' ? 'edit' : m.signed ? 'no' : m.kind === 'challenge' ? 'doubt' : 'link',
+          m.change,
+        )
       }
     }
     return {
@@ -163,7 +186,7 @@ export function MapBoard({
         title: w.people[a].name + ' → ' + w.people[b].name + ' · ' + label,
       })),
     }
-  }, [w, focus, messages, all, mode, size, width, height, points])
+  }, [w, focus, messages, all, mode, size, width, height, points, trail])
   const legends: [Hue, string][] =
     mode === '行动'
       ? [
@@ -195,7 +218,14 @@ export function MapBoard({
           居民关系图
         </h2>
         <div className="sx-map-note">
-          {mode === '传播' ? (
+          {pinned ? (
+            <>
+              <span>
+                追踪到{student.name} · 第 {w.messages[pinned.message].tick} 轮
+              </span>
+              <button onClick={release}>退出追踪</button>
+            </>
+          ) : mode === '传播' ? (
             <>
               <span>
                 本轮{all ? '共有' : student.name + '收发'} {messages.length} 条
@@ -225,6 +255,19 @@ export function MapBoard({
                 : '还没读到消息'}
             </span>
           )}
+          {selected && (
+            <button
+              className="ri-open"
+              aria-haspopup="dialog"
+              onClick={() => {
+                expand(false)
+                follow(selected)
+              }}
+            >
+              谁影响了谁
+              <ArrowRight size={14} />
+            </button>
+          )}
         </div>
         <div className="sx-segment" role="group" aria-label="关系图图层">
           {(['行动', '传播', '信任'] as const).map((k, i) => {
@@ -234,6 +277,7 @@ export function MapBoard({
                 key={k}
                 aria-pressed={k === mode}
                 onClick={() => {
+                  release()
                   setMode(k)
                   showAll(false)
                 }}
@@ -250,6 +294,51 @@ export function MapBoard({
           onClick={() => expand(!big)}
         />
       </div>
+      {mode === '传播' && !pinned && !all && messages.length > 0 && (
+        <div className="ri-map-mail" role="group" aria-label="点开本轮收发的消息">
+          {messages.map((m) => {
+            const edge = highlightReceipt(w, topic, focus, m.id)!
+            const peers = m.to.filter((id) => id !== m.from)
+            const audience = m.from === focus && peers.length > 1 ? '等 ' + peers.length + ' 人' : ''
+            const line = deliveryName(w, m.from, topic) + '发给' + deliveryName(w, edge.to) + audience
+            return (
+              <button
+                key={m.id}
+                aria-haspopup="dialog"
+                aria-label={'查看' + line + '的消息'}
+                onClick={() => {
+                  expand(false)
+                  follow(edge)
+                }}
+              >
+                {line}
+                <ArrowRight size={13} />
+              </button>
+            )
+          })}
+        </div>
+      )}
+      {!!trail.length && (
+        <div className="ri-map-trace" role="group" aria-label="关系图上的传播路径">
+          <span>{deliveryName(w, w.messages[trail[0].message].from, topic)}</span>
+          {trail.map((edge) => (
+            <span key={edge.message}>
+              <ArrowRight size={14} aria-label="传给" />
+              <button
+                aria-label={
+                  '查看第 ' + w.messages[edge.message].tick + ' 轮传给' + w.people[edge.to].name + '的消息'
+                }
+                onClick={() => {
+                  expand(false)
+                  follow(edge)
+                }}
+              >
+                {w.people[edge.to].name}
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="sx-plane-wrap">
         <div
           className="sx-plane"
@@ -302,7 +391,7 @@ export function MapBoard({
               <button
                 key={i}
                 className={
-                  mode !== '行动' && highlighted.size > 1 && !highlighted.has(i)
+                  mode !== '行动' && (pinned || highlighted.size > 1) && !highlighted.has(i)
                     ? 'sx-node is-background'
                     : 'sx-node'
                 }

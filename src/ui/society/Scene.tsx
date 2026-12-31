@@ -33,7 +33,7 @@ const measures = [
     id: 'doubtingAction',
     name: '其中存疑',
     icon: UsersRound,
-    color: '#c4621d',
+    color: '#b44f12',
     desc: '作出这一选择的人中，对当前说法的相信程度低于 50% 的人数',
   },
 ] as const

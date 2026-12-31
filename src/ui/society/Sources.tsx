@@ -109,9 +109,10 @@ type Props = {
   choose: (id: number) => void
   id: number | null
   inspect: (id: number, scroll?: boolean) => void
+  follow: (id: number) => void
   example: () => void
 }
-export function Sources({ w, topic, person, choose, id, inspect, example }: Props) {
+export function Sources({ w, topic, person, choose, id, inspect, example, follow }: Props) {
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(35)
@@ -213,6 +214,12 @@ export function Sources({ w, topic, person, choose, id, inspect, example }: Prop
             #{selected.id + 1} · 转述 {selected.hop} 跳
           </small>
         </div>
+        {selected.to.some((to) => to !== selected.from) && (
+          <button className="ri-open" aria-haspopup="dialog" onClick={() => follow(selected.id)}>
+            查看这条的影响
+            <ArrowRight size={15} />
+          </button>
+        )}
         <div className="sx-source-label">
           <span>原始来源</span>
           <PersonLabel world={w} id={selected.origin} />

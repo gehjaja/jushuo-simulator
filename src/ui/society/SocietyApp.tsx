@@ -14,6 +14,7 @@ import { residentView } from '../../society/access.ts'
 import { restore, parseFile, reviseMove } from '../../society/snapshot.ts'
 import { echoExample, localExample, volunteerExample } from '../../society/examples.ts'
 import { canAsk } from '../../society/inquiry.ts'
+import { highlightReceipt, type Delivery } from '../../society/influence.ts'
 import { openRecipe, type Recipe } from '../../society/inquiry-recipe.ts'
 import {
   branchAt,
@@ -51,6 +52,7 @@ import {
 } from './session.ts'
 import { setSocietyRoute, storyRoute } from './route.ts'
 import { ClassroomStory } from './ClassroomStory.tsx'
+import { Influence } from './Influence.tsx'
 import { ChooseRole, Gallery, Intervention } from './Forms.tsx'
 import { Guide, Library, Metrics } from './Info.tsx'
 import { Brief, PersonInfo, Profile, Results } from './Scene.tsx'
@@ -70,6 +72,7 @@ const titles = {
   intervention: '干预世界',
   person: '居民档案',
   metrics: '社会指标',
+  influence: '谁影响了谁',
 }
 type Overlay = keyof typeof titles
 const observer = { role: 'observer' } as const
@@ -85,6 +88,8 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const [recipe, loadRecipe] = useState<Recipe>()
   const [proposed, propose] = useState<Mode['role']>('observer')
   const [message, focusMessage] = useState<number | null>(null)
+  const [delivery, focusDelivery] = useState<Delivery>()
+  const [pinned, pin] = useState<{ world: Society; edge: Delivery }>()
   const [comparison, compare] = useState<Comparison | null>(initial.comparison ?? null)
   const [visit, setVisit] = useState<Visit | undefined>(initial.visit)
   const [error, warn] = useState(initial.warning)
@@ -94,6 +99,8 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const { config } = w
   const topic = Math.min(s.topic, w.issues.length - 1)
   const person = s.person
+  // A ledger ID is only meaningful inside one world at one time.
+  useEffect(() => pin(undefined), [w, topic])
   const done = w.tick >= config.duration
   const past = s.tick < s.full.tick
   const title = scenarios[config.scenario].title
@@ -199,6 +206,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   }
   function browse(t: Tab) {
     play(false)
+    pin(undefined)
     close()
     if (t === 'inquiry' || t === 'compare') {
       if (visit && ('inquiry' in visit ? t === 'inquiry' : t === 'compare')) {
@@ -249,6 +257,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     }
   }
   function pick(person: number) {
+    pin(undefined)
     if (person !== s.person) configure(undefined)
     set((s) => ({ ...s, person }))
   }
@@ -257,6 +266,20 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     compare(null)
     set((s) => ({ ...s, topic }))
     focusMessage(null)
+  }
+  function follow(edge: Delivery) {
+    focusDelivery(edge)
+    open('influence')
+  }
+  function showTrail(edge: Delivery) {
+    browse('map')
+    pick(edge.to)
+    pin({ world: w, edge })
+    requestAnimationFrame(() => {
+      const board = document.querySelector<HTMLElement>('.sx-map')
+      board?.scrollIntoView({ block: 'nearest' })
+      board?.querySelector<HTMLButtonElement>('.ri-open')?.focus({ preventScroll: true })
+    })
   }
   function inspect(id: number, scroll = true) {
     focusMessage(id)
@@ -348,6 +371,18 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   }
   function overlay() {
     switch (panel) {
+      case 'influence':
+        return (
+          delivery && (
+            <Influence
+              w={w}
+              initial={delivery}
+              advance={() => jump(w.tick + 1)}
+              board="关系图"
+              pin={showTrail}
+            />
+          )
+        )
       case 'role':
         return <ChooseRole w={w} initial={proposed} person={person} enter={enter} />
       case 'intervention':
@@ -603,6 +638,13 @@ export function SocietyApp({ exit }: { exit: () => void }) {
                     pick={pick}
                     detail={detail}
                     inspect={inspect}
+                    follow={follow}
+                    pinned={
+                      pinned?.world === w && pinned.world.messages[pinned.edge.message].topic === topic
+                        ? pinned.edge
+                        : undefined
+                    }
+                    release={() => pin(undefined)}
                   />
                   <Profile
                     w={w}
@@ -625,6 +667,10 @@ export function SocietyApp({ exit }: { exit: () => void }) {
                 id={message}
                 inspect={inspect}
                 example={echo}
+                follow={(id) => {
+                  const edge = highlightReceipt(w, topic, person, id)
+                  if (edge) follow(edge)
+                }}
               />
             )}
             {tab === 'groups' && (
@@ -651,7 +697,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             title={titles[panel]}
             close={close}
             drawer={panel === 'person' || panel === 'intervention'}
-            wide={panel === 'gallery'}
+            wide={panel === 'gallery' || panel === 'influence'}
           >
             {overlay()}
           </Modal>

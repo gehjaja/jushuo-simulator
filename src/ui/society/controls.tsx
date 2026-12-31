@@ -51,6 +51,8 @@ export const kinds: Record<Kind, string> = {
   lost: '缺档',
 }
 export const pc = (n: number, d = 0) => (100 * n).toFixed(d) + '%'
+export const deliveryName = (w: Society, id: number, topic = 0) =>
+  id === -1 && topic === 0 && w.config.scenario === 'morning' ? '教务处' : authorName(w, id)
 export const stance = (side: number) => (side === 1 ? '支持说法' : side === -1 ? '反对说法' : '未表态')
 export const stamp = (t: number) => 'T+' + String(t).padStart(2, '0')
 export const colorStyle = (c: string) => ({ '--hue': c }) as CSSProperties

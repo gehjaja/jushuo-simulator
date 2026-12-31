@@ -11,6 +11,7 @@
     "build": "npm run check && vite build && node scripts/offline.ts",
     "build:pages": "npm run build && node scripts/pages.ts",
     "verify:pages": "node scripts/verify-pages.ts",
+    "verify:influence": "node scripts/verify-influence.ts",
     "preview": "vite preview",
     "check": "tsc --noEmit",
     "format:check": "prettier --check src tests scripts e2e index.html tsconfig.json *.config.ts",

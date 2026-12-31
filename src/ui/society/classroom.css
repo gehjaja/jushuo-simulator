@@ -98,7 +98,7 @@
   grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.05fr);
   align-items: center;
   gap: clamp(36px, 6vw, 100px);
-  padding-block: 32px;
+  padding-block: clamp(14px, calc((100dvh - 850px) * 0.3), 32px);
 }
 .qs-storyline {
   min-width: 0;
@@ -736,9 +736,9 @@
   .qs-stage {
     padding-block: 14px;
   }
-  .qs-class {
+  .qs-visual {
     width: 100%;
-    max-width: max(510px, calc(100dvh - 130px));
+    max-width: max(455px, calc(100dvh - 225px));
     justify-self: center;
   }
   .qs-tag {
