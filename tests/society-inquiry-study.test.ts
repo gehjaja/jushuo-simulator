@@ -82,3 +82,44 @@ test('a sweep row can be matched to a replay using the numerical CSV alone plus 
   assert.equal(cols.length, data.length)
   assert.equal(new Set(cols).size, cols.length)
 })
+
+test('extra batch conditions are applied at the fork on the same prefix, with full replayable commands', () => {
+  const batch = { base: book(start), actor: 9, topic: 0, first: 40000, total: 10, setting: 'resume' } as const
+  const prefix = study.seedStart(book(start), 40000)
+  const unchanged = study.batchStart({ ...batch, setting: 'keep' }, 40000)
+  const resumed = study.batchStart(batch, 40000)
+  assert.deepEqual(unchanged, prefix)
+  assert.deepEqual(resumed.people, prefix.people)
+  assert.deepEqual(resumed.messages, prefix.messages)
+  assert.equal(resumed.rules.checking, 0.055)
+  assert.equal(resumed.commands.at(-1)?.tick, 2)
+  assert.deepEqual(resumed.commands.at(-1)?.op, { type: 'rules', patch: { checking: 0.055 } })
+  assert.deepEqual(study.batchPoint(batch, 0), study.measure(resumed, 9, 0))
+  assert.deepEqual(study.batchPoint({ ...batch, setting: 'quiet' }, 7).gaps.CD, {
+    more: 0,
+    fewer: 0,
+    exposure: 0,
+    exposureNet: 0,
+    first: null,
+  })
+  assert.throws(() => study.batchStart(batch, 39999))
+  assert.throws(() => study.batchPoint(batch, 10))
+  assert.throws(() => study.batchPoint({ ...batch, total: 1001 }, 0))
+  assert.throws(() => study.batchPoint({ ...batch, first: 0xffffffff }, 0))
+  assert.throws(() => study.batchPoint({ ...batch, setting: 'other' as 'resume' }, 0))
+})
+test('drilling into a direction never redefines the sample or confuses temporary and opposing cases', () => {
+  const rows = [30050, 30296, 30746, 3].map((seed) => study.measure(study.seedStart(book(start), seed), 9, 0))
+  const select = (mode: study.Filter, left: 'A' | 'C' = 'C') =>
+    study.reviewRows(rows, left, 'D', mode).map((r) => r.seed)
+  assert.deepEqual(select('eligible'), [30050, 30296, 30746])
+  assert.deepEqual(select('offset'), [30746])
+  assert.ok(select('transient').includes(30050))
+  assert.ok(!select('transient').includes(30746))
+  assert.deepEqual(select('higher', 'A'), [30296])
+  assert.deepEqual(
+    study.reviewRows(rows, 'D', 'A', 'lower').map((r) => r.seed),
+    [30296],
+  )
+  assert.equal(study.summarizeInquiry(rows, 'C', 'D').total, 4)
+})

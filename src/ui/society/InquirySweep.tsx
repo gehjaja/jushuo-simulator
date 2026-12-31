@@ -3,10 +3,15 @@ import { ChartColumn, Download, Play, ScanSearch } from 'lucide-react'
 import { arms, conditions, type Arm } from '../../society/inquiry.ts'
 import type { InquiryView } from '../../society/inquiry-record.ts'
 import {
+  batchStart,
   difference,
+  filters,
+  followups,
   inquiryTable,
-  seedStart,
+  reviewRows,
   summarizeInquiry,
+  type BatchPlan,
+  type Filter,
   type Measurement,
 } from '../../society/inquiry-study.ts'
 import { book } from '../../society/snapshot.ts'
@@ -14,7 +19,7 @@ import type { Society } from '../../society/types.ts'
 import { Modal, saveFile } from '../common.tsx'
 import { Action, Message, stamp } from './controls.tsx'
 import { delta } from './InquiryFlow.tsx'
-import WorkerFactory from './inquiry-worker.ts?worker&inline'
+import { beginBatch } from './inquiry-batch.ts'
 
 type Props = {
   start: Society
@@ -23,15 +28,16 @@ type Props = {
 }
 const fmt = (v: number | null) => (v === null ? '—' : v.toFixed(2).replace('-', '−'))
 
-function Results({ start, view, rows, open }: Props & { rows: Measurement[] }) {
+function Results({ start, view, rows, open, plan }: Props & { rows: Measurement[]; plan: BatchPlan }) {
   const [left, toLeft] = useState(view.left)
   const [right, toRight] = useState(view.right)
   const [selected, select] = useState(rows.find((r) => r.eligible)?.seed)
+  const [filter, subset] = useState<Filter>('eligible')
   const stats = summarizeInquiry(rows, left, right)
   const { count, total, lower, same, higher, mean, allMean, interval } = stats
   const issue = start.issues[view.topic]
-  const choices = rows.filter((r) => r.eligible)
-  const pick = choices.find((r) => r.seed === selected)
+  const choices = reviewRows(rows, left, right, filter)
+  const pick = choices.find((r) => r.seed === selected) ?? choices[0]
   const armSelect = (side: '左' | '右') => (
     <select
       aria-label={'批量对照' + side + '侧'}
@@ -55,7 +61,7 @@ function Results({ start, view, rows, open }: Props & { rows: Measurement[] }) {
     </select>
   )
   function inspect(row: Measurement) {
-    const w = seedStart(book(start), row.seed)
+    const w = batchStart(plan, row.seed)
     open(w, { ...view, left, right, tick: start.config.duration, focus: view.actor })
   }
   return (
@@ -70,7 +76,17 @@ function Results({ start, view, rows, open }: Props & { rows: Measurement[] }) {
           onClick={() =>
             saveFile(
               inquiryTable(rows),
-              'inquiry-pairs-' + view.actor + '-t' + view.fork + '.csv',
+              'inquiry-pairs-' +
+                view.actor +
+                '-t' +
+                view.fork +
+                '-' +
+                plan.setting +
+                '-' +
+                plan.first +
+                '-' +
+                plan.total +
+                '.csv',
               'text/csv',
             )
           }
@@ -123,10 +139,26 @@ function Results({ start, view, rows, open }: Props & { rows: Measurement[] }) {
             每个种子只换一次人际网络和居民属性，同组四个分支共用起点。未读组不更换查证人，按未干预运行，差值为
             0。区间用已读组的配对差标准误估计，仅表示模型内种子间的波动。
           </p>
-          <div className="sx-line sx-wrap-row">
+          <div className="sx-line sx-wrap-row iq-review">
+            <label>
+              复盘范围
+              <select aria-label="复盘范围" value={filter} onChange={(e) => subset(e.target.value as Filter)}>
+                {Object.entries(filters).map(([id, name]) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
             <div className="sx-inline">
               <label htmlFor="iq-seed">复盘种子</label>
-              <select id="iq-seed" value={selected} onChange={(e) => select(+e.target.value)}>
+              <select
+                id="iq-seed"
+                disabled={!pick}
+                value={pick?.seed ?? ''}
+                onChange={(e) => select(+e.target.value)}
+              >
+                {!pick && <option value="">没有符合的种子</option>}
                 {choices.map((r) => (
                   <option key={r.seed} value={r.seed}>
                     {r.seed} · 净差 {delta(difference(r, left, right).delta)} 人
@@ -142,7 +174,8 @@ function Results({ start, view, rows, open }: Props & { rows: Measurement[] }) {
           </div>
           {pick && (
             <small>
-              种子 {pick.seed} · 两边都读过的人中，{difference(pick, left, right).more} 人改为「{issue.yes}
+              符合条件 {choices.length} 组 · 种子 {pick.seed} · 两边都读过的人中，
+              {difference(pick, left, right).more} 人改为「{issue.yes}
               」，{difference(pick, left, right).fewer} 人改为「{issue.no}」。另有{' '}
               {difference(pick, left, right).exposure} 人只在一边已读。
             </small>
@@ -158,47 +191,37 @@ export function InquirySweep({ start, view, open, close }: Props & { close: () =
   const [running, active] = useState(false)
   const [error, warn] = useState('')
   const [rows, setRows] = useState<Measurement[]>([])
-  const worker = useRef<Worker | null>(null)
-  const moved = start.commands.some((c) => c.op.type === 'move')
+  const cancel = useRef<() => void>(() => {})
+  const [initial, from] = useState('0')
+  const [total, size] = useState(100)
+  const [setting, adjust] = useState<BatchPlan['setting']>('keep')
+  const [local, inPage] = useState(false)
+  const first = Number(initial)
   const { actor, topic } = view
+  const plan = { base: book(start), actor, topic, first, total, setting }
+  const valid = /^\d+$/.test(initial) && Number.isSafeInteger(first) && first + total <= 4294967296
+  const moved = start.commands.some((c) => c.op.type === 'move')
+  const full = setting !== 'keep' && start.commands.length >= 255
+  const review = !!rows.length
   function stop() {
-    worker.current?.terminate()
-    worker.current = null
+    cancel.current()
     active(false)
   }
-  useEffect(
-    () => () => {
-      worker.current?.terminate()
-      worker.current = null
-    },
-    [],
-  )
-  function fail(message: string) {
-    stop()
-    warn(message)
-  }
+  useEffect(() => () => cancel.current(), [])
   function run() {
-    try {
-      set(0)
-      warn('')
-      const agent = new WorkerFactory()
-      worker.current = agent
-      active(true)
-      agent.onmessage = ({ data }) => {
-        if (worker.current !== agent) return
-        if (data.error) fail(data.error)
-        else if (data.rows) {
-          setRows(data.rows)
-          stop()
-        } else set(data.completed)
+    set(0)
+    inPage(false)
+    warn('')
+    active(true)
+    cancel.current = beginBatch(plan, (data) => {
+      if ('completed' in data) set(data.completed)
+      else if ('local' in data) inPage(true)
+      else {
+        stop()
+        if ('error' in data) warn(data.error)
+        else setRows(data.rows)
       }
-      agent.onerror = () => {
-        if (worker.current === agent) fail('无法在浏览器后台运行。请允许此页面使用本地 Worker。')
-      }
-      agent.postMessage({ base: book(start), actor, topic })
-    } catch (e) {
-      fail((e as Error).message)
-    }
+    })
   }
   return (
     <Modal wide title="换种子复核" close={close}>
@@ -207,33 +230,96 @@ export function InquirySweep({ start, view, open, close }: Props & { close: () =
           <ChartColumn size={18} />
           {start.people[actor].name} · {stamp(start.tick)} 查证 · {start.issues[topic].claim}
         </h3>
-        <p className="sx-prose">
-          使用种子 0–99 重新生成 {start.people.length}{' '}
-          人的世界，重放查证时点前的剧本、事件和规则调整。固定同一位居民与同一议题，每组运行至{' '}
-          {stamp(start.config.duration)}。在本机计算，无需联网。
-        </p>
         {moved ? (
           <Message>
             此前有居民操作。换种子后，可见的消息和联系人可能不同，无法安全重演。请把查证时点调回第一次居民操作之前。
           </Message>
-        ) : running ? (
-          <>
-            <div className="sx-line">
-              <b>已完成 {completed} / 100 组</b>
-              <Action compact onClick={stop}>
-                停止计算
-              </Action>
-            </div>
-            <progress aria-label="查证复核进度" value={completed} max={100} />
-          </>
-        ) : rows.length ? (
-          <Results start={start} view={view} open={open} rows={rows} />
         ) : (
-          <Action solid icon={Play} onClick={run}>
-            运行 100 组
-          </Action>
+          <>
+            {review || running ? (
+              <div className="sx-line sx-wrap-row">
+                <span className="sx-prose">
+                  种子 {first}–{first + total - 1} · {followups[setting].name} · 运行到{' '}
+                  {stamp(start.config.duration)}
+                </span>
+                {review && (
+                  <Action compact onClick={() => setRows([])}>
+                    调整复核条件
+                  </Action>
+                )}
+              </div>
+            ) : (
+              <>
+                <p className="sx-prose">
+                  重新生成 {start.people.length} 人的世界，重放截至 {stamp(start.tick)}{' '}
+                  的剧本、事件和规则调整。固定同一位居民与同一议题，每组运行至 {stamp(start.config.duration)}
+                  。在本机计算，无需联网。
+                </p>
+                <div className="iq-plan">
+                  <label>
+                    起始种子
+                    <input
+                      type="number"
+                      min={0}
+                      max={4294967296 - total}
+                      step={1}
+                      value={initial}
+                      onChange={(e) => from(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    复核组数
+                    <select value={total} onChange={(e) => size(+e.target.value)}>
+                      {[10, 100, 1000].map((n) => (
+                        <option key={n} value={n}>
+                          {n} 组
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    查证后规则
+                    <select value={setting} onChange={(e) => adjust(e.target.value as BatchPlan['setting'])}>
+                      {Object.entries(followups).map(([id, item]) => (
+                        <option value={id} key={id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {valid ? (
+                  <small>
+                    种子 {first}–{first + total - 1}，每组 4
+                    条路径。额外规则只作用于查证时点之后的决策，同组四条路径一起调整。当前世界保持不变。
+                  </small>
+                ) : (
+                  <Message error>起始种子须为非负整数，最后一组不能超过 4294967295。</Message>
+                )}
+                {full && <Message error>操作记录剩余的容量只够安排一次查证，请沿用原有规则。</Message>}
+                <Action solid disabled={!valid || full} icon={Play} onClick={run}>
+                  运行 {total} 组
+                </Action>
+              </>
+            )}
+            {running && (
+              <>
+                <div className="sx-line">
+                  <b>
+                    已完成 {completed} / {total} 组
+                  </b>
+                  <Action compact onClick={stop}>
+                    停止计算
+                  </Action>
+                </div>
+                <progress aria-label="查证复核进度" value={completed} max={total} />
+                {local && <small>此浏览器未启用后台线程，正在逐组计算。仍可停止或关闭。</small>}
+              </>
+            )}
+            {review && <Results start={start} view={view} open={open} rows={rows} plan={plan} />}
+            {error && <Message error>{error}</Message>}
+          </>
         )}
-        {error && <Message error>{error}</Message>}
       </div>
     </Modal>
   )

@@ -1,9 +1,9 @@
 import { inRange } from '../core/world.ts'
-import { advance } from './engine.ts'
+import { advance, apply } from './engine.ts'
 import { arms, canAsk, compareAt, inquiryWorld, receiptAt, runInquiry, type Arm } from './inquiry.ts'
 import { current } from './metrics.ts'
 import { replay } from './snapshot.ts'
-import type { Book, Society } from './types.ts'
+import type { Book, Policy, Society } from './types.ts'
 
 export const pairs = arms.flatMap((a, i) => arms.slice(i + 1).map((b) => [a, b] as const))
 
@@ -13,6 +13,69 @@ export function seedStart(base: Book, seed: number) {
   if (base.commands.some(({ op }) => op.type === 'move'))
     throw new Error('起点包含居民操作，换种子可能改变其视野。请回到这次操作之前。')
   return replay({ ...base, config: { ...base.config, seed } })
+}
+
+export const followups = {
+  keep: { name: '沿用原有规则', patch: null },
+  resume: { name: '自主查证倾向设为 5.5%', patch: { checking: 0.055 } },
+  unchecked: { name: '停止自主查证', patch: { checking: 0 } },
+  pressure: { name: '社会压力设为 45%', patch: { pressure: 0.45 } },
+  peers: { name: '停止更新群体预期', patch: { peerEvidence: 'none' } },
+  quiet: { name: '停止自主分享', patch: { sharing: 0 } },
+} as const satisfies Record<string, { name: string; patch: Partial<Policy> | null }>
+export type BatchPlan = {
+  base: Book
+  actor: number
+  topic: number
+  first: number
+  total: number
+  setting: keyof typeof followups
+}
+export function batchStart(plan: BatchPlan, seed: number) {
+  const { first, total, setting } = plan
+  inRange(total, 1, 1000)
+  inRange(first, 0, 4294967296 - total)
+  inRange(seed, first, first + total - 1)
+  if (!Object.hasOwn(followups, setting)) throw new Error('无法识别查证后规则')
+  const w = seedStart(plan.base, seed)
+  const { patch } = followups[setting]
+  return patch ? apply(w, { role: 'god' }, { type: 'rules', patch }) : w
+}
+export function batchPoint(plan: BatchPlan, index: number) {
+  return measure(batchStart(plan, plan.first + index), plan.actor, plan.topic)
+}
+
+export const filters = {
+  eligible: '全部已读组',
+  lower: '人数减少',
+  same: '人数持平',
+  higher: '人数增加',
+  transient: '曾经分歧，末步持平',
+  offset: '两种方向同时出现',
+  exposure: '仅一边已读',
+}
+export type Filter = keyof typeof filters
+export function reviewRows(rows: Measurement[], left: Arm, right: Arm, mode: Filter) {
+  return rows.filter((r) => {
+    if (!r.eligible) return false
+    const gap = difference(r, left, right)
+    switch (mode) {
+      case 'eligible':
+        return true
+      case 'lower':
+        return gap.delta < 0
+      case 'same':
+        return gap.delta === 0
+      case 'higher':
+        return gap.delta > 0
+      case 'transient':
+        return gap.first !== null && gap.delta === 0
+      case 'offset':
+        return gap.more > 0 && gap.fewer > 0
+      case 'exposure':
+        return gap.exposure > 0
+    }
+  })
 }
 
 type Counts = { acting: number; known: number; doubt: number; reached: number; held: number; missing: number }
