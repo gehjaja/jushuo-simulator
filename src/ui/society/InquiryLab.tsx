@@ -41,6 +41,7 @@ import { Avatar } from '../Avatar.tsx'
 import { Action, Exports, Message, Timebar, colorStyle, pc, stamp } from './controls.tsx'
 import { armColors, InquiryFlow, type ChangeView } from './InquiryFlow.tsx'
 import { InquirySweep } from './InquirySweep.tsx'
+import { InquiryCatalog } from './InquiryCatalog.tsx'
 import { InquiryProbe } from './InquiryProbe.tsx'
 import './inquiry.css'
 
@@ -365,6 +366,7 @@ function Details({
 
 export function InquiryLab({ original, view, setView, paused, visit, open }: Props) {
   const [batch, show] = useState(false)
+  const [catalog, showCatalog] = useState(false)
   const { actor, topic, fork } = view
   const issue = original.issues[topic]
   const start = useMemo(() => branchAt(original, fork), [original, fork])
@@ -439,9 +441,14 @@ export function InquiryLab({ original, view, setView, paused, visit, open }: Pro
               ))}
             </select>
           </label>
-          <Action compact icon={ChartColumn} disabled={!run} onClick={() => show(true)}>
-            换种子复核
-          </Action>
+          <div className="sx-inline iq-tools">
+            <Action compact onClick={() => showCatalog(true)}>
+              已完成实验
+            </Action>
+            <Action compact icon={ChartColumn} disabled={!run} onClick={() => show(true)}>
+              换种子复核
+            </Action>
+          </div>
         </div>
       </section>
       {run ? (
@@ -451,7 +458,7 @@ export function InquiryLab({ original, view, setView, paused, visit, open }: Pro
           view={view}
           set={update}
           visit={visit}
-          paused={paused || batch}
+          paused={paused || batch || catalog}
         />
       ) : (
         <section className="sx-card sx-pad sx-stack">
@@ -501,6 +508,15 @@ export function InquiryLab({ original, view, setView, paused, visit, open }: Pro
         </p>
         <p>内置个案为事后挑选，只用于复盘。批量比较时不根据运行结果挑选种子。</p>
       </details>
+      {catalog && (
+        <InquiryCatalog
+          close={() => showCatalog(false)}
+          open={(w, v) => {
+            showCatalog(false)
+            open(w, v)
+          }}
+        />
+      )}
       {batch && (
         <InquirySweep
           start={start}

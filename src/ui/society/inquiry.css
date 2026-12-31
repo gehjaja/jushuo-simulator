@@ -927,3 +927,113 @@
     width: 68%;
   }
 }
+.iq-options .iq-tools .sx-btn:first-child {
+  background: white;
+  color: #424960;
+  border-color: var(--sx-stroke);
+}
+.iq-archive h3 + .sx-prose {
+  margin-top: 7px;
+}
+.iq-comparisons {
+  display: grid;
+  gap: 3px;
+}
+.iq-comparisons button {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 151px minmax(0, 1fr) 80px;
+  padding: 6px 10px;
+  align-items: center;
+  font-size: 13px;
+  text-align: left;
+  color: #49536b;
+  border-radius: 7px;
+}
+.iq-comparisons button:last-child {
+  margin-top: 4px;
+  border-top: 1px solid var(--sx-line);
+}
+.iq-comparisons b {
+  text-align: right;
+}
+.iq-comparisons button:is(:hover, [aria-pressed='true']) {
+  color: var(--sx-purple);
+  background: #f3efff;
+}
+.iq-diff {
+  background: #eceff7;
+  height: 10px;
+  border-radius: 3px;
+  display: flex;
+  justify-content: flex-end;
+}
+.iq-diff i {
+  display: block;
+  height: 100%;
+  background: #9380e6;
+  border-radius: inherit;
+}
+.iq-comparisons button[aria-pressed='true'] .iq-diff i {
+  background: #6943d3;
+}
+.iq-sample {
+  border-top: 1px solid var(--sx-line);
+  padding-top: 16px;
+}
+.iq-sample label {
+  font-size: 15px;
+  font-weight: 650;
+}
+@media (max-width: 1020px) {
+  .iq-lab .iq-options {
+    gap: 11px;
+  }
+  .iq-options .iq-tools .sx-btn {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 730px) {
+  .iq-lab .iq-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .iq-tools {
+    grid-column: 1/-1;
+  }
+  .iq-tools .sx-btn {
+    flex: 1;
+  }
+  .sx-lab .iq-options label select {
+    flex: 1;
+    width: 100%;
+  }
+  .iq-comparisons button {
+    grid-template-columns: 126px minmax(0, 1fr) 65px;
+    gap: 7px;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .iq-lab .iq-options {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 9px;
+  }
+  .iq-lab .iq-options label:first-child select {
+    width: 100%;
+  }
+  .iq-lab .iq-options label select {
+    flex: auto;
+  }
+  .iq-sample select {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .iq-comparisons button {
+    grid-template-columns: 112px minmax(0, 1fr) 62px;
+    gap: 4px;
+  }
+}

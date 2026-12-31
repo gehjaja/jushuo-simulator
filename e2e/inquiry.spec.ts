@@ -268,3 +268,42 @@ test('a custom seed window still works without Worker support, filters transient
   expect(start.config.rules.checking).toBe(0)
   expect(start.commands.at(-1)?.tick).toBe(2)
 })
+
+test('the bundled study catalog works offline and opens the inspected environment instead of the live one', async ({
+  page: p,
+}) => {
+  test.setTimeout(60000)
+  const errors: string[] = []
+  p.on('request', (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url())
+  })
+  p.on('pageerror', (e) => errors.push(e.message))
+  await p.context().setOffline(true)
+  await p.setContent(await readFile('dist/society.html', 'utf8'))
+  await button(p, '一人查证').click()
+  await button(p, '已完成实验').click({ timeout: 4000 })
+  const d = p.getByRole('dialog')
+  await expect(d).toContainText('822 组已读')
+  await expect(d).toContainText('−15.05')
+  await sel(p, '复盘范围').selectOption('offset')
+  await expect(sel(p, '复盘种子').locator('option')).toHaveCount(3)
+  expect(await download(p, '查证配对 CSV')).toBe(
+    await readFile('benchmarks/inquiry/confirmation.csv', 'utf8'),
+  )
+  await sel(p, '实验样本').selectOption('resume')
+  await expect(d).toContainText('828 组已读')
+  await expect(d).toContainText('−0.20')
+  await sel(p, '复盘种子').selectOption('40000')
+  for (const width of [320, 375, 512, 760, 1120]) {
+    await p.setViewportSize({ width, height: 780 })
+    expect(await d.evaluate((el) => el.scrollWidth - el.clientWidth), 'overflow ' + width).toBeLessThan(2)
+  }
+  await button(p, '复盘这组').click()
+  const { start, view } = openInquiry(await download(p, '导出查证回放'))
+  expect(view.left).toBe('C')
+  expect(view.right).toBe('D')
+  expect(start.config.seed).toBe(40000)
+  expect(start.config.rules.checking).toBe(0)
+  expect(start.rules.checking).toBe(0.055)
+  expect(errors).toEqual([])
+})

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChartColumn, Download, Play, ScanSearch } from 'lucide-react'
-import { arms, conditions, type Arm } from '../../society/inquiry.ts'
+import { arms, conditions, compareAt, runInquiry, type Arm } from '../../society/inquiry.ts'
+import { inspectSample } from '../../society/inquiry-catalog.ts'
 import type { InquiryView } from '../../society/inquiry-record.ts'
 import {
-  batchStart,
   difference,
   filters,
   followups,
@@ -28,7 +28,8 @@ type Props = {
 }
 const fmt = (v: number | null) => (v === null ? '—' : v.toFixed(2).replace('-', '−'))
 
-function Results({ start, view, rows, open, plan }: Props & { rows: Measurement[]; plan: BatchPlan }) {
+export function Results({ start, view, rows, open, plan }: Props & { rows: Measurement[]; plan: BatchPlan }) {
+  const [error, warn] = useState('')
   const [left, toLeft] = useState(view.left)
   const [right, toRight] = useState(view.right)
   const [selected, select] = useState(rows.find((r) => r.eligible)?.seed)
@@ -61,8 +62,24 @@ function Results({ start, view, rows, open, plan }: Props & { rows: Measurement[
     </select>
   )
   function inspect(row: Measurement) {
-    const w = batchStart(plan, row.seed)
-    open(w, { ...view, left, right, tick: start.config.duration, focus: view.actor })
+    try {
+      const w = inspectSample(plan, row)
+      const tick = w.config.duration
+      let focus = view.actor
+      if (filter !== 'eligible') {
+        const { flow, first } = compareAt(runInquiry(w, view.actor, view.topic), left, right, tick)
+        const target =
+          filter === 'offset'
+            ? flow.links.find((l) => l.from === 'no' && l.to === 'yes')?.ids[0]
+            : filter === 'exposure'
+              ? flow.exposure[0]
+              : undefined
+        focus = target ?? flow.switched[0] ?? first[0]?.id ?? flow.exposure[0] ?? view.actor
+      }
+      open(w, { ...view, left, right, tick, focus })
+    } catch (e) {
+      warn((e as Error).message)
+    }
   }
   return (
     <>
@@ -94,6 +111,7 @@ function Results({ start, view, rows, open, plan }: Props & { rows: Measurement[
           查证配对 CSV
         </Action>
       </div>
+      {error && <Message error>{error}</Message>}
       {!count ? (
         <Message>这一批种子里没有人选满足已读条件，无法估计已读者的配对差异。可改用更晚的查证时点。</Message>
       ) : (

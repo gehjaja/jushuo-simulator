@@ -20,6 +20,7 @@
     "audit:knowledge": "node scripts/audit-knowledge.ts",
     "verify:offline": "npm run build && node scripts/verify-offline.ts",
     "verify:society": "npm run build && node scripts/verify-society-offline.ts",
+    "verify:inquiry": "npm run build && node scripts/verify-inquiry-offline.ts",
     "robustness": "node scripts/robustness.ts",
     "test:e2e": "npm run build && playwright test",
     "model": "node scripts/with-model.ts",
