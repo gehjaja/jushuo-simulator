@@ -1,12 +1,39 @@
-# 据说 · 微型人类社会实验室 V2.0
+# 据说 · 微型人类社会实验室 V2.1
 
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 用同一组虚拟居民对照传播机制。规则编辑器、命令行、网页批量实验和回放共用 TypeScript 内核。默认全程本地运行，不需要账号、数据库或模型服务。
 
-[下载完整离线包（ZIP）](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip) · [剧本、模型与复现方法](experiments/society-guide.md) · [100 种子实验报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/report.md) · [分支明细](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/pairs.csv)
+[一人查证与复现指南](experiments/inquiry-guide.md) · [全部查证样本](benchmarks/inquiry/README.md) · [社会实验室总指南](experiments/society-guide.md) · [渡轮自定义复核方案](experiments/inquiry-ferry.json)
 
-解压后用浏览器打开 `dist/society.html` 即可开始。[V2.0 离线包](https://github.com/gehjaja/jushuo-simulator/releases/tag/society-v2.0.0)含两套实验室、实验报告与回放数据。从源码启动时，请使用 Node.js 22.18 或更高版本，依次执行 `npm ci` 和 `npm run dev`。
+**直接体验**　从完整包解压后打开 `dist/society.html`，选「剧本库 → 一人查证示例」。从源码启动请使用 Node.js 22.18 或更高版本，执行 `npm ci` 和 `npm run dev`，在开发服务器地址后加上 `/?society=morning&inquiry=example`。执行 `npm run build` 可自行生成单文件离线版。
+
+## 一人查证，谁会改变行动？
+
+赵一诺听说“明天的早八课取消了”。让她沉默一步、只看课表、口头转告或带签转发，观察同一群人会怎么做。可以同步倒回第一次分歧，点头像核对一位居民的判断，或调整规则、选另一批种子重新运行。实验者只干预一次交流，之后每个人都自行决定是否到课。
+
+![早八示例 1115，同时回看四个分支，沿行动流向查看赵一诺在两侧的个人判断](experiments/inquiry-preview.png)
+
+**当大家都能自己查课表，带签转发还有多大影响？** 在另一批 1,000 组配对校园里，828 组的赵一诺在第 2 步结束时已读过传言。持续关闭自主查证时，带签转发比口头转告平均少 14.64 人缺席。保留相同的前两步经历，恢复自主查证后，差距缩小到 0.20 人。实验给可核验记录很高的证据权重，结果只适用于本模型。
+
+- 在「一人查证 → 已完成实验」浏览 8 份样本，筛选两种方向同时出现、曾经分歧又持平等情况。7,100 行记录来自 2,100 个不同种子。
+- 在「载入案例」选 30050，末步两边均无人缺席，点「分歧峰值」回到第 7 步，当时有 17 人选择不同。选 30296，点击「拆解这一步」看王浩为什么没收到回执却改变了行动。
+- 用「换种子复核」重跑自己的议题。保存「复核方案 JSON」后可以在实验存档导入重算，也可用命令行逐列验证。
+
+```sh
+npm run inquiry:replay -- experiments/inquiry-ferry.json
+npm run society:inquiry
+npm run audit:inquiry
+npm run society:sensitivity
+npm run audit:sensitivity
+npm run verify:inquiry
+```
+
+主实验和补充实验的结果分别写入 `results/inquiry` 与 `results/inquiry-sensitivity`。最后一步需要 Chromium 和两套完整结果，核对离线版中存下的样本、重新计算的明细和命令行输出。完整分母、时间对照和适用条件见[实验指南](experiments/inquiry-guide.md)。
+
+## 社会现场和制度对照
+
+[V2.0 历史离线包](https://github.com/gehjaja/jushuo-simulator/releases/tag/society-v2.0.0) · [V2.0 的 100 种子实验报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/report.md) · [分支明细](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/pairs.csv)
 
 ![种子 42 的第 5 步，王浩有 34.8% 的把握相信停课，却认为同伴大都相信，因而选择缺席](experiments/society-preview.png)
 

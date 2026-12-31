@@ -1,8 +1,10 @@
-# 《据说》微型人类社会实验室 V2.0
+# 《据说》微型人类社会实验室 V2.1
 
-[下载离线包](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip) · [配对报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/report.md) · [逐种子数据](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/pairs.csv) · [早八四世界回放](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/morning-script/comparison.json)
+[一人查证指南](inquiry-guide.md) · [查证样本](../benchmarks/inquiry/README.md) · [V2.0 历史离线包](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip) · [制度对照报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/report.md) · [逐种子数据](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/pairs.csv) · [早八四世界回放](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/morning-script/comparison.json)
 
 配套报告与回放文件位于离线包的 `results/` 目录。也可以在上方回放链接打开的 GitHub 文件页选择「Download raw file」，保存 JSON 后在「实验存档」中导入。
+
+V2.1 新增「一人查证」。从「剧本库 → 一人查证示例」开始，比较同一个人沉默、只看回执、口述和带签转发的四种选择。选中「行动流向」中的一条连线，查看改变决定的居民，再用「拆解这一步」核对他依据的消息和对同伴的估计。「已完成实验」内置八份样本，「换种子复核」支持自定义议题。居民模式的「私下查证」也可以指定回执的转述方式，默认原样转发保留签名，兼容旧版选择。
 
 ## 先看一名居民如何改变主意
 
@@ -38,6 +40,8 @@
 | 路径 | 用途 |
 | --- | --- |
 | `/?society=morning&seed=42&t=5` | 观察王浩面对的选择 |
+| `/?society=morning&inquiry=example` | 直接打开赵一诺的四分支查证示例 |
+| `/?society=morning&seed=1115&audience=neighbors&checking=0&t=2&inquiry=9` | 用显式种子、时点和居民编号进入查证对照 |
 | `/?society=morning&compare=institutions` | 直接查看制度对照终局 |
 | `/?society=morning&compare=script` | 直接比较自主查证倾向 |
 | `/?society=morning&seed=1115&audience=neighbors&compare=script` | 回放局部首发后首次命中的新种子 |
