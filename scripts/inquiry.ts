@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { advance, createSociety } from '../src/society/engine.ts'
 import { arms, conditions, inquiryWorld, runInquiry } from '../src/society/inquiry.ts'
+import { exampleInquiry, inquiryReport, peopleTable, saveInquiry } from '../src/society/inquiry-record.ts'
 import { current } from '../src/society/metrics.ts'
 import { restore, serialize } from '../src/society/snapshot.ts'
 import {
@@ -43,6 +44,18 @@ const start = setup(1115)
 const demo = runInquiry(start, actor, topic)
 const example = measure(start, actor, topic)
 await save('start.json', serialize(start, true))
+for (const [key, seed] of [
+  ['inquiry', 1115],
+  ['reverse', 30296],
+  ['offset', 30746],
+] as const) {
+  const { start: base, view } = exampleInquiry(seed)
+  const trial = key === 'inquiry' ? demo : runInquiry(base, actor, topic)
+  assert.deepEqual(base, setup(seed))
+  await save(key + '.json', saveInquiry(base, view))
+  await save(key + '.md', inquiryReport(trial, view))
+  await save(key === 'inquiry' ? 'people.csv' : key + '.csv', peopleTable(trial, view))
+}
 for (const a of arms) {
   const w = inquiryWorld(demo, a, 12)
   const file = serialize(w, true)
@@ -92,6 +105,17 @@ const byTime = times.map((fork) => {
   )
   return { fork, ...block(at) }
 })
+const eligible = confirmation.filter((r) => r.eligible)
+const different = eligible.map((r) => difference(r, 'C', 'D'))
+const sum = (f: (r: (typeof different)[number]) => number) => different.reduce((s, x) => s + f(x), 0)
+const movements = {
+  fewer: sum((x) => x.fewer),
+  more: sum((x) => x.more),
+  exposure: sum((x) => x.exposure),
+  exposureNet: sum((x) => x.exposureNet),
+  moreSeeds: eligible.filter((_, i) => different[i].more > 0).map((r) => r.seed),
+  sameAfterEarlierDifference: sum((x) => Number(x.delta === 0 && x.first !== null)),
+}
 const summary = {
   design: { actor, topic, config: start.config, times, quick },
   example,
@@ -100,6 +124,7 @@ const summary = {
   original: block(replication),
   newSeeds: block(confirmation),
   byTime,
+  movements,
 }
 await save('confirmation.csv', inquiryTable(confirmation))
 await save('timing.csv', inquiryTable(timing))
@@ -125,10 +150,8 @@ const head = [
   '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
 ]
 const s = summary.confirmation
-const eligible = confirmation.filter((r) => r.eligible)
-const different = eligible.map((r) => difference(r, 'C', 'D'))
-const mean = (f: (r: (typeof different)[number]) => number) =>
-  fmt(different.reduce((sum, x) => sum + f(x), 0) / different.length)
+const level = (a: (typeof arms)[number]) =>
+  fmt(eligible.reduce((n, x) => n + x.arms[a].acting, 0) / eligible.length)
 const lines = [
   '# 口述和可核验转发，会带来相同的选择吗？',
   '',
@@ -147,15 +170,27 @@ const lines = [
     (s.total - s.count) +
     ' 组在起点尚未读到消息，四条路径均保持自主，差值为零。方向列和标准差只计已读组。区间按种子内的配对差计算，为均值加减 1.96 倍标准误。',
   '',
-  '在已读组中，从 C 到 D，平均有 ' +
-    mean((x) => x.fewer) +
-    ' 人从缺席转为到课，' +
-    mean((x) => x.more) +
-    ' 人从到课转为缺席。另有 ' +
-    mean((x) => x.exposure) +
-    ' 人仅在一边知晓消息，贡献了 ' +
-    mean((x) => x.exposureNet) +
-    ' 人的净差。未读没有算作到课。',
+  '新样本的已读组中，平均每组缺席人数在 C 为 ' +
+    level('C') +
+    '，在 D 为 ' +
+    level('D') +
+    '。从 C 到 D，合计有 ' +
+    movements.fewer +
+    ' 人次从缺席改为到课，' +
+    movements.more +
+    ' 人次从到课改为缺席，后者分布在 ' +
+    movements.moreSeeds.length +
+    ' 组。另有 ' +
+    movements.exposure +
+    ' 人次仅在一侧已读，贡献了 ' +
+    movements.exposureNet +
+    ' 人次的净差。未读没有算作到课。',
+  '',
+  '总人数相同也可能经历不同的过程。在末步总缺席人数持平的 ' +
+    s.same +
+    ' 组中，有 ' +
+    movements.sameAfterEarlierDifference +
+    ' 组曾出现至少一名两边都已读、行动不同的居民。',
   '',
   '## 拆开不同的交流方式',
   '',
@@ -177,7 +212,13 @@ const lines = [
   '',
   '## 回放和复核',
   '',
-  '种子 1115 是此前选取的个案，不纳入以上样本。打开社会实验室「一人查证」中的早八示例，或导入[起点](./start.json)。',
+  '在「实验存档」中导入以下回放。种子 1115 是上一版个案，不纳入统计。其余两组看过完整新样本后挑选，只用于解释数字，不另作检验。',
+  '',
+  '- [早八示例 1115](./inquiry.json) · [逐人明细](./people.csv) · [查证人判断](./inquiry.md)。对照 A 与 D，观察回执送达和改变行动的先后。',
+  '- [反向个案 30296](./reverse.json) · [逐人明细](./reverse.csv) · [王浩的判断](./reverse.md)。比较 A 和 D，检查一个没有收到本次回执的人。',
+  '- [相反选择 30746](./offset.json) · [逐人明细](./offset.csv) · [单步判断](./offset.md)。比较 C 和 D，查看一组内相互抵消的行动。',
+  '',
+  '也可以直接导入种子 1115 的[起点](./start.json)或任意一条时间线。',
   '',
   ...arms.map(
     (a) =>
@@ -196,7 +237,9 @@ const lines = [
   '',
   '运行 npm run society:inquiry 可从头复算。列名 acting 为缺席人数，known 为已读，doubt 为不信却缺席，reached 为收到这一回执或其同源说法的人数，held 为步末记忆中仍保有本次签名的人数。D_minus_C 等列为配对差，more 和 fewer 按两边都已读者分别计数，exposure 与 exposure_net 为知晓范围变化的人数和净贡献，first 为首次出现可比较行动分歧的步数，空白表示未观察到。',
   '',
-  '有效签名使居民强烈相信记录，并减轻从众压力。结果只描述这些模型假设下的差异，不能据此外推现实社会中的查证效果。回执到达某人和此人后来改变决定也不构成单一路径的因果证明。',
+  '运行 `npm run audit:inquiry` 可通过常规居民操作逐组重建并核对数据。该核对与实验共享仿真引擎，单独计算到达人数、持签、逐人分歧和汇总。',
+  '',
+  '早八剧本中，仍有效的反对签名使相信停课的概率成为 1.5%，从众项权重乘以 0.24。签名还会影响信任和后续转述。这些属于模型设定。结果不能据此外推现实社会中的查证效果。回执到达某人和此人后来改变决定也不构成单一路径的因果证明。',
   '',
 ]
 await save('report.md', lines.join('\n'))
