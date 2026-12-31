@@ -22,6 +22,7 @@ export function copyReading({
   quality,
   signed,
   asOf,
+  transfer,
 }: Reading): Reading {
   return {
     id,
@@ -35,6 +36,7 @@ export function copyReading({
     tick,
     quality,
     signed,
+    ...(transfer ? { transfer } : {}),
     ...(asOf === undefined ? {} : { asOf }),
   }
 }
@@ -323,7 +325,10 @@ function react(inbox: Reading[], memory: Reading[], b: Beliefs) {
 function retell(m: Mind, b: Beliefs, letters: Reading[], roll: () => number): Speech | null {
   const t = b.traits
   const latest = letters
-    .filter((r) => r.side !== 0 && r.from !== b.id && r.hop < 9 && !m.sent.includes(r.id))
+    .filter(
+      (r) =>
+        r.side !== 0 && r.transfer !== 'private' && r.from !== b.id && r.hop < 9 && !m.sent.includes(r.id),
+    )
     .sort((x, y) => Number(y.signed) - Number(x.signed) || y.tick - x.tick || y.quality - x.quality)[0]
   if (!latest) return null
   const recipients = b.contacts

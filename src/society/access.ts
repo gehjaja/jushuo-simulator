@@ -2,7 +2,7 @@ import { inRange } from '../core/world.ts'
 import { requireText } from '../core/slots.ts'
 import { viewOf } from './cognition.ts'
 import { keysOf, issueInput, policy } from './scenarios.ts'
-import type { Mode, Operation, PlayerMove, Society, Speech } from './types.ts'
+import type { Check, Mode, Operation, PlayerMove, Society, Speech } from './types.ts'
 
 // The UI renders the resident panel using only this projection. No global
 // context, routing graph, other characters' states or control objects survive it.
@@ -65,9 +65,12 @@ function validMove(w: Society, id: number, m: PlayerMove): PlayerMove {
     (l) => l.topic === topic && l.id === m.message && l.side !== 0,
   )
   if (talk === 'check') {
-    keysOf(m, [...base, 'message'])
+    keysOf(m, [...base, 'message', 'transfer'])
     if (m.message !== undefined && !item) throw new Error('只能查证本人收到的消息')
-    return { ...body, talk, ...(item ? { message: item.id } : {}) }
+    const { transfer } = m
+    if (transfer !== undefined && transfer !== 'private' && transfer !== 'oral')
+      throw new Error('未知的回执转述方式')
+    return { ...body, talk, ...(item ? { message: item.id } : {}), ...(transfer ? { transfer } : {}) }
   }
   const contact = self.contacts.find((c) => c.id === m.to && !c.excluded)
   if (!contact) throw new Error('请选择自己的可联系对象')
@@ -78,6 +81,7 @@ function validMove(w: Society, id: number, m: PlayerMove): PlayerMove {
   }
   keysOf(m, [...base, 'to', 'message'])
   if (!item || !['relay', 'challenge'].includes(talk)) throw new Error('只能引用自己听过且还记得的说法')
+  if (item.transfer === 'private') throw new Error('这张回执仅本人可见，不能引用转发')
   if (item.hop >= 9) throw new Error('这条消息已达转述上限')
   return { ...body, talk, to, message: item.id }
 }
@@ -137,7 +141,7 @@ export function authorized(w: Society, mode: Mode, op: Operation): Operation {
 export function enact(view: PrivateView, m: PlayerMove) {
   const { topic, talk } = m
   const speak: Speech[] = []
-  const checks: { topic: number; message: number | null }[] = []
+  const checks: Check[] = []
   let text = '保持沉默'
   const parent = [...view.inbox, ...view.memory].find((r) => r.id === m.message)
   if (m.message !== undefined && !parent) {
@@ -145,8 +149,10 @@ export function enact(view: PrivateView, m: PlayerMove) {
   } else if (talk === 'auto') {
     text = '保留自主交流'
   } else if (talk === 'check') {
-    checks.push({ topic, message: m.message ?? null })
-    text = '申请查阅记录'
+    checks.push({ topic, message: m.message ?? null, ...(m.transfer ? { transfer: m.transfer } : {}) })
+    text =
+      '申请查阅记录' +
+      (m.transfer === 'private' ? '（仅本人看）' : m.transfer === 'oral' ? '（只能口述）' : '')
   } else if (talk !== 'silent') {
     const to = [m.to!]
     const contact = view.contacts.find((c) => c.id === m.to)!

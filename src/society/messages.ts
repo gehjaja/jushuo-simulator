@@ -1,7 +1,7 @@
 import { inRange } from '../core/world.ts'
 import { copyReading } from './cognition.ts'
 import { promptFor } from './scenarios.ts'
-import type { Reading, Society, Speech, Transmission } from './types.ts'
+import type { Reading, Society, Speech, Transfer, Transmission } from './types.ts'
 
 export function trace(world: Society, id: number) {
   let m = world.messages[inRange(id, 0, world.messages.length - 1)]
@@ -70,7 +70,12 @@ function deliver(w: Society, m: Transmission) {
 export function transmit(w: Society, from: number, s: Speech, broadcast = false) {
   const id = w.messages.length
   const prior = s.parent === null ? null : w.messages[s.parent]
-  const signed = !!prior?.signed && s.kind === 'share' && s.text === prior.text && s.side === prior.side
+  // Apply the same restrictions to automatic relays and explicit player moves.
+  // Only this receipt is affected, never a second inquiry or a public bulletin.
+  if (prior?.transfer === 'private') return
+  const oral = prior?.transfer === 'oral' && s.kind === 'share'
+  const signed =
+    !!prior?.signed && !oral && s.kind === 'share' && s.text === prior.text && s.side === prior.side
   const source = prior ? (s.cite ? prior.source : null) : from
   const to = s.to.filter((p) => broadcast || !w.people[p].contacts.some((c) => c.id === from && c.excluded))
   const message: Transmission = {
@@ -90,7 +95,7 @@ export function transmit(w: Society, from: number, s: Speech, broadcast = false)
     root: prior?.root ?? id,
     parent: s.parent,
     reference: null,
-    change: s.change,
+    change: oral ? '口述回执，未附签名' : s.change,
     ...(signed && prior?.asOf !== undefined ? { asOf: prior.asOf } : {}),
   }
   if (to.length) deliver(w, message)
@@ -118,6 +123,7 @@ export function official(
   to: number[],
   kind: 'public' | 'agency' | 'check',
   reference: number | null = null,
+  transfer?: Transfer,
 ) {
   const issue = w.issues[topic]
   const available = issue.onFile
@@ -149,6 +155,7 @@ export function official(
     hop: 0,
     root: id,
     signed: available,
+    ...(available && kind === 'check' && transfer ? { transfer } : {}),
     ...(available && (issue.mechanism === 'join' || issue.mechanism === 'commons') ? { asOf: w.tick } : {}),
   })
 }
