@@ -1,6 +1,6 @@
 import { localSeed, randomStream, round, unit } from '../core/random.ts'
 import { promptFor } from './scenarios.ts'
-import type { Citizen, Contact, Mind, Policy, Reading, Review, Signal, Speech } from './types.ts'
+import type { Citizen, Contact, Mind, Policy, Reading, Review, Speech } from './types.ts'
 
 function freeze<T>(value: T): T {
   if (value && typeof value === 'object') {
@@ -22,6 +22,7 @@ export function copyReading({
   quality,
   signed,
   asOf,
+  transfer,
 }: Reading): Reading {
   return {
     id,
@@ -35,6 +36,7 @@ export function copyReading({
     tick,
     quality,
     signed,
+    ...(transfer ? { transfer } : {}),
     ...(asOf === undefined ? {} : { asOf }),
   }
 }
@@ -173,25 +175,45 @@ export function weigh(
   return { evidence: round(evidence), sources: known.size, assumed, voices: voices.size, certified }
 }
 
-function localEstimate(m: Mind, letters: Reading[], signals: Signal[], b: Beliefs) {
-  const { traits: t } = b
-  const peer = signals.filter((s) => s.topic === m.prompt.id && s.from !== b.id)
-  const voices = new Map<number, number>()
+type Cue = { from: number; value: number } & ({ via: 'speech'; message: number } | { via: 'action' })
+
+// The observer may inspect this same calculation after a decision. Values are
+// the resident's estimates, never readings of the sender's private beliefs.
+export function peerCues(topic: number, letters: Reading[], b: Beliefs) {
+  const voices = new Map<number, Cue>()
   // This intervention affects only the inferred opinions of others. Keeping
   // the same readings is essential for the private evidence comparison.
   const channel = b.rules.peerEvidence
   // A copy of my own public post is a memory, not an observation of another person.
   if (channel === 'both' || channel === 'speech') {
     for (const message of letters)
-      if (message.side && message.from >= 0 && message.from !== b.id)
-        voices.set(message.from, message.side === 1 ? 0.94 : 0.06)
+      if (message.topic === topic && message.side && message.from >= 0 && message.from !== b.id)
+        voices.set(message.from, {
+          from: message.from,
+          via: 'speech',
+          message: message.id,
+          value: message.side === 1 ? 0.94 : 0.06,
+        })
   }
   if (channel === 'both' || channel === 'actions') {
-    for (const observation of peer) voices.set(observation.from, observation.act ? 0.97 : 0.03)
+    for (const observation of b.signals)
+      if (observation.topic === topic && observation.from !== b.id)
+        voices.set(observation.from, {
+          from: observation.from,
+          via: 'action',
+          value: observation.act ? 0.97 : 0.03,
+        })
   }
+  return [...voices.values()]
+}
+
+function localEstimate(m: Mind, letters: Reading[], b: Beliefs) {
+  const { traits: t } = b
+  const peer = b.signals.filter((s) => s.topic === m.prompt.id && s.from !== b.id)
+  const voices = peerCues(m.prompt.id, letters, b)
   let norm = 0.5
-  if (voices.size) {
-    const sample = ([...voices.values()].reduce((s, v) => s + v, 0) + 0.22) / (voices.size + 0.44)
+  if (voices.length) {
+    const sample = (voices.reduce((s, v) => s + v.value, 0) + 0.22) / (voices.length + 0.44)
     norm = 0.18 * m.expectation + 0.82 * sample
   } else if (m.heard) norm = 0.5 + (m.expectation - 0.5) * 0.7
   const usage = letters.filter((l) => l.side !== 0 && l.from >= 0 && l.from !== b.id && !l.signed)
@@ -230,7 +252,7 @@ function localEstimate(m: Mind, letters: Reading[], signals: Signal[], b: Belief
     voices: senders,
     sources,
     assumed,
-    peerCount: voices.size,
+    peerCount: voices.length,
     certified,
   }
 }
@@ -323,7 +345,10 @@ function react(inbox: Reading[], memory: Reading[], b: Beliefs) {
 function retell(m: Mind, b: Beliefs, letters: Reading[], roll: () => number): Speech | null {
   const t = b.traits
   const latest = letters
-    .filter((r) => r.side !== 0 && r.from !== b.id && r.hop < 9 && !m.sent.includes(r.id))
+    .filter(
+      (r) =>
+        r.side !== 0 && r.transfer !== 'private' && r.from !== b.id && r.hop < 9 && !m.sent.includes(r.id),
+    )
     .sort((x, y) => Number(y.signed) - Number(x.signed) || y.tick - x.tick || y.quality - x.quality)[0]
   if (!latest) return null
   const recipients = b.contacts
@@ -395,7 +420,7 @@ export function decide(inbox: Reading[], beliefs: Beliefs) {
     const topic = prev.prompt.id
     const letters = memory.filter((m) => m.topic === topic)
     const received = inbox.filter((m) => m.topic === topic)
-    const { certified, ...state } = localEstimate(prev, letters, b.signals, b)
+    const { certified, ...state } = localEstimate(prev, letters, b)
     const mind: Mind = {
       ...prev,
       ...state,

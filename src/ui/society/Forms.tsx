@@ -13,6 +13,7 @@ import {
   Plus,
   Radio,
   ScrollText,
+  ScanSearch,
   Settings2,
   ShieldAlert,
   Sparkles,
@@ -182,12 +183,14 @@ export function Gallery({
   example,
   volunteer,
   compareLocal,
+  inquire,
 }: {
   world: Society
   create: (w: Society, mode: Mode) => void
   example: () => void
   volunteer: () => void
   compareLocal: () => void
+  inquire: () => void
 }) {
   const [scene, set] = useState<Scene>(world.config.scenario)
   const [error, warn] = useState('')
@@ -334,6 +337,10 @@ export function Gallery({
       </button>
       <div className="sx-line sx-wrap-row">
         <small>可回放示例</small>
+        <button type="button" className="sx-link" onClick={inquire}>
+          <ScanSearch size={16} />
+          一人查证示例
+        </button>
         <button type="button" className="sx-link" onClick={compareLocal}>
           <Radio size={16} />
           局部首发对照

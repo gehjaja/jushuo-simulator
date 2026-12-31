@@ -38,6 +38,9 @@ export type Config = {
 export type Settings = Partial<Omit<Config, 'rules'>> & { rules?: Partial<Policy> }
 export type Side = 1 | -1 | 0
 export type Kind = 'claim' | 'share' | 'edit' | 'challenge' | 'check' | 'public' | 'agency' | 'lost'
+// Omission preserves the transferable signature of a V2.0 receipt.
+export type Transfer = 'private' | 'oral'
+export type Check = { topic: number; message: number | null; transfer?: Transfer }
 export type Reading = {
   id: number
   from: number
@@ -50,6 +53,7 @@ export type Reading = {
   hop: number
   quality: number
   signed: boolean
+  transfer?: Transfer
   asOf?: number
 }
 export type Transmission = Reading & {
@@ -139,6 +143,7 @@ export type PlayerMove = {
   to?: number
   side?: 1 | -1
   message?: number
+  transfer?: Transfer
   text?: string
 }
 export type Mode = { role: 'observer' } | { role: 'god' } | { role: 'resident'; id: number }

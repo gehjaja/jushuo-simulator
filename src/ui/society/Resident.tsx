@@ -73,6 +73,7 @@ export function Resident({
             '标注来源为' + names(r.source)
           )}{' '}
           · {r.hop} 跳 · {stance(r.side)}
+          {r.transfer && (r.transfer === 'private' ? ' · 仅本人看' : ' · 只能口述')}
         </small>
       </div>
     )
@@ -263,10 +264,11 @@ function Compose({
 }) {
   const { prompt } = self.minds.find((m) => m.prompt.id === topic)!
   const contacts = self.contacts.filter((c) => !c.excluded)
-  const messages = [...self.memory, ...self.inbox]
+  const received = [...self.memory, ...self.inbox]
     .filter((r) => r.topic === topic && r.side && r.hop < 9)
     .reverse()
   const [talk, setTalk] = useState<PlayerMove['talk']>('silent')
+  const messages = received.filter((r) => r.transfer !== 'private')
   const target = talk !== 'silent' && talk !== 'check'
   function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -275,6 +277,8 @@ function Compose({
     if (values.get('act') !== 'auto') move.act = values.get('act') === 'yes'
     if (target) move.to = Number(values.get('to'))
     if (values.get('message')) move.message = Number(values.get('message'))
+    const transfer = values.get('transfer')
+    if (talk === 'check' && (transfer === 'oral' || transfer === 'private')) move.transfer = transfer
     if (talk === 'assert') {
       move.text = String(values.get('text'))
       move.side = values.get('side') === '1' ? 1 : -1
@@ -328,12 +332,23 @@ function Compose({
           引用的消息
           <select name="message">
             {talk === 'check' && <option value="">直接查阅该议题的记录</option>}
-            {messages.map((r) => (
+            {(talk === 'check' ? received : messages).map((r) => (
               <option key={r.id} value={r.id}>
                 {stamp(r.tick)} · {r.text.slice(0, 40)}
               </option>
             ))}
           </select>
+        </label>
+      )}
+      {talk === 'check' && (
+        <label>
+          回执转述方式
+          <select name="transfer" aria-label="回执转述方式">
+            <option value="">原样转发时保留签名</option>
+            <option value="private">仅本人看，不能引用转发</option>
+            <option value="oral">只能口述，转发不带签名</option>
+          </select>
+          <small>查证结果只发给你。此选项决定以后如何转述，不会立即把回执发给其他人。</small>
         </label>
       )}
       {talk === 'assert' && (

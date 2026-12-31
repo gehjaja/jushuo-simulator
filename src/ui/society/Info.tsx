@@ -8,6 +8,7 @@ import {
   GitCompareArrows,
   History,
   Info,
+  ScanSearch,
   ShieldCheck,
 } from 'lucide-react'
 import { saveFile } from '../common.tsx'
@@ -26,6 +27,8 @@ export function Library({
   load,
   save,
   paused,
+  blocked,
+  review,
 }: {
   w: Society
   items: Saved[]
@@ -33,6 +36,8 @@ export function Library({
   load: (s: Saved) => void
   save: () => void
   paused: boolean
+  blocked: boolean
+  review?: { label: string; file: string; read: () => string }
 }) {
   const [error, warn] = useState('')
   const [stored, storedAs] = useState(false)
@@ -57,13 +62,24 @@ export function Library({
           种子 {w.config.seed} · {stamp(w.tick)}
         </small>
       </div>
-      {paused ? (
+      {blocked ? (
+        <Message>浏览器未开放本机存储。可将进度导出为文件，稍后在此导入。</Message>
+      ) : paused ? (
         <Message error>自动保存已暂停。另存到本机时会先备份原记录，再恢复自动保存。</Message>
       ) : (
         <small>最多保留 10 份历史记录，切换实验或从过去改写时也会自动留存。</small>
       )}
+      {review && (
+        <>
+          <Action solid icon={Download} onClick={() => saveFile(review.read(), review.file)}>
+            {review.label}
+          </Action>
+          <small>回放保留分支和当前查看位置。下方的世界快照只保存原世界。</small>
+        </>
+      )}
       <div className="sx-grid2">
         <Action
+          disabled={blocked}
           onClick={() => {
             try {
               save()
@@ -78,7 +94,11 @@ export function Library({
         >
           {stored ? '已保存在本机' : '另存到本机'}
         </Action>
-        <Action solid icon={Download} onClick={() => saveFile(serialize(w), 'society.snapshot.json')}>
+        <Action
+          solid={!review}
+          icon={Download}
+          onClick={() => saveFile(serialize(w), 'society.snapshot.json')}
+        >
           导出世界快照
         </Action>
       </div>
@@ -87,7 +107,7 @@ export function Library({
       </Action>
       <label className="sx-upload">
         <FileUp size={18} />
-        导入快照或对照回放
+        导入快照、回放或复核方案
         <input
           type="file"
           accept=".json,application/json"
@@ -97,7 +117,9 @@ export function Library({
           }}
         />
       </label>
-      <Message>文件包含原始设定和操作历史，仅限实验者使用。导入时会重新运行并核对结果。</Message>
+      <Message>
+        文件包含原始设定和操作历史，仅限实验者使用。快照和回放会在导入时重建。复核方案需点击重算后才能查看结果。
+      </Message>
       {error && <Message error>{error}</Message>}
       {!!items.length && (
         <>
@@ -108,11 +130,15 @@ export function Library({
           <div>
             {items.map((s, i) => {
               const title = scenarios[s.data.config.scenario]?.title ?? '存档'
+              const marker = s.inquiry ? '查证' : s.comparison ? '对照' : ''
+              const at = s.inquiry && Number.isInteger(s.inquiry.tick) ? s.inquiry.tick : s.tick
+              const description =
+                s.data.config.population + ' 人 · 种子 ' + s.data.config.seed + ' · ' + stamp(at)
               return (
                 <button
                   key={i}
                   className="sx-save-row"
-                  aria-label={`载入 ${title} ${s.data.config.population} 人 · 种子 ${s.data.config.seed} · ${stamp(s.tick)}`}
+                  aria-label={'载入' + marker + ' ' + title + ' ' + description}
                   onClick={() => {
                     try {
                       load(s)
@@ -122,10 +148,11 @@ export function Library({
                   }}
                 >
                   <span>
-                    <b>{title}</b>
-                    <small>
-                      {s.data.config.population} 人 · 种子 {s.data.config.seed} · {stamp(s.tick)}
-                    </small>
+                    <b>
+                      {marker && marker + ' '}
+                      {title}
+                    </b>
+                    <small>{description}</small>
                   </span>
                   <ArrowRight size={17} />
                 </button>
@@ -212,6 +239,13 @@ export function Guide({ w }: { w: Society }) {
       </h3>
       <p className="sx-prose">
         选择过去任意一步作为起点，保留该步已经发生的干预。四个世界使用同一个种子，切换到其他分支会自动保留原进度。对照回放可在实验存档导入。
+      </p>
+      <h3>
+        <ScanSearch size={17} />
+        一人查证
+      </h3>
+      <p className="sx-prose">
+        让同一居民沉默一步、只看回执、口头转告或带签转发。先看行动流向，再点击头像和「拆解这一步」核对个人信念与群体预期。查证发出后要经过两步，回执才可能影响判断。点击分歧峰值可以回到最多人选择不同的时刻。
       </p>
       <div className="sx-tags">
         {[

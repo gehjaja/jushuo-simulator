@@ -13,6 +13,17 @@ import { apply, step } from '../../society/engine.ts'
 import { residentView } from '../../society/access.ts'
 import { restore, parseFile, reviseMove } from '../../society/snapshot.ts'
 import { echoExample, localExample, volunteerExample } from '../../society/examples.ts'
+import { canAsk } from '../../society/inquiry.ts'
+import { openRecipe, type Recipe } from '../../society/inquiry-recipe.ts'
+import {
+  branchAt,
+  defaultInquiry,
+  exampleInquiry,
+  openInquiry,
+  saveInquiry,
+  validateView,
+  type InquiryView,
+} from '../../society/inquiry-record.ts'
 import { scenarios } from '../../society/scenarios.ts'
 import {
   explanation,
@@ -47,6 +58,8 @@ import { Relations } from './Relations.tsx'
 import { Sources } from './Sources.tsx'
 import { Resident } from './Resident.tsx'
 import { Parallel } from './Parallel.tsx'
+import { InquiryLab } from './InquiryLab.tsx'
+import { InquirySweep } from './InquirySweep.tsx'
 
 const titles = {
   help: '实验说明',
@@ -64,8 +77,10 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const [s, set] = useState(initial.s)
   const [mode, setMode] = useState<Mode>(initial.role)
   const [playing, play] = useState(false)
-  const [tab, switchTab] = useState<Tab>(initial.comparison ? 'compare' : 'map')
+  const [tab, switchTab] = useState<Tab>(initial.inquiry ? 'inquiry' : initial.comparison ? 'compare' : 'map')
+  const [inquiry, configure] = useState<InquiryView | undefined>(initial.inquiry)
   const [panel, display] = useState<Overlay | null>(null)
+  const [recipe, loadRecipe] = useState<Recipe>()
   const [proposed, propose] = useState<Mode['role']>('observer')
   const [message, focusMessage] = useState<number | null>(null)
   const [comparison, compare] = useState<Comparison | null>(initial.comparison ?? null)
@@ -83,26 +98,52 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const Place = config.scenario === 'utopia' ? House : GraduationCap
   useEffect(() => {
     const old = document.title
-    document.title = '据说 · 微型人类社会实验室 V2.0'
+    document.title = '据说 · 微型人类社会实验室 V2.1'
     setSocietyRoute(true)
     return () => {
       document.title = old
     }
   }, [])
   const activeComparison = tab === 'compare' ? (comparison ?? undefined) : undefined
+  const activeInquiry = tab === 'inquiry' ? inquiry : undefined
+  const blocked = initial.storageBlocked
   const storageFailure = '无法保存到本机，请在实验存档中导出备份。'
+  function exportReview() {
+    if (activeInquiry) {
+      const start = branchAt(w, activeInquiry.fork)
+      if (!canAsk(start, activeInquiry.actor, activeInquiry.topic)) return
+      return {
+        label: '导出查证回放',
+        file: 'inquiry-' + w.config.seed + '-t' + activeInquiry.fork + '-' + activeInquiry.actor + '.json',
+        read: () => saveInquiry(start, activeInquiry),
+      }
+    }
+    if (activeComparison) {
+      return {
+        label: '导出对照回放',
+        file: 'comparison-' + w.config.seed + '.json',
+        read: () => saveComparison({ ...activeComparison, topic }),
+      }
+    }
+  }
   useEffect(() => {
     if (paused) return
     try {
-      storeSession(s, mode, visit, activeComparison)
+      storeSession(s, mode, visit, activeComparison, false, activeInquiry)
     } catch {
       warn(storageFailure)
+      pauseSaving(true)
     }
-  }, [s, mode, visit, paused, activeComparison])
+  }, [s, mode, visit, paused, activeComparison, activeInquiry])
+  function preserved() {
+    if (activeInquiry) return archive(s, { inquiry: activeInquiry })
+    if (activeComparison) return archive(s, { comparison: saveComparison({ ...activeComparison, topic }) })
+    return archive(s)
+  }
   function saveCopy() {
-    const next = { ...s, past: archive(s) }
+    const next = { ...s, past: preserved() }
     try {
-      storeSession(next, mode, visit, activeComparison, paused)
+      storeSession(next, mode, visit, activeComparison, paused, activeInquiry)
     } catch {
       throw new Error(storageFailure)
     }
@@ -121,6 +162,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         mode.role === 'resident' ||
         panel ||
         tab === 'compare' ||
+        tab === 'inquiry' ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
@@ -130,10 +172,12 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         return
       if (e.code === 'Space') {
         e.preventDefault()
+        configure(undefined)
         compare(null)
         if (done) set((s) => seek(s, 0))
         play((p) => !p)
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        configure(undefined)
         compare(null)
         play(false)
         set((s) => seek(s, Math.min(config.duration, Math.max(0, s.tick + (e.key === 'ArrowLeft' ? -1 : 1)))))
@@ -147,12 +191,34 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     display(p)
   }
   function close() {
+    loadRecipe(undefined)
     display(null)
   }
   function browse(t: Tab) {
     play(false)
     close()
-    if (t === 'compare' && !visit && !comparison) {
+    if (t === 'inquiry' || t === 'compare') {
+      if (visit && ('inquiry' in visit ? t === 'inquiry' : t === 'compare')) {
+        try {
+          const source = recall(visit.source, preserved())
+          if ('inquiry' in visit) {
+            const view = validateView(visible(source), visit.inquiry)
+            replace(source, 'inquiry')
+            configure(view)
+          } else replace(source, 'compare', resumeComparison(visit.comparison))
+        } catch {
+          warn('这份对照记录无法恢复。可以将当前进度保留为独立世界。')
+        }
+        return
+      }
+      if (visit) notify('已保留当前世界。原对照可在实验存档中找回。')
+      setVisit(undefined)
+    }
+    if (t === 'inquiry' && tab !== 'inquiry') {
+      configure(inquiry ?? defaultInquiry(w, person, topic))
+      compare(null)
+    }
+    if (t === 'compare' && !comparison) {
       try {
         const fork = Math.max(w.issues[topic].opened, w.commands.at(-1)?.tick ?? 0)
         compare(progress(launch(w, fork)))
@@ -161,20 +227,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         return
       }
     }
-    if (t === 'compare' && visit) {
-      try {
-        const source = recall(visit.source, archive(s))
-        const batch = resumeComparison(visit.comparison)
-        set(source)
-        setMode(observer)
-        compare(batch)
-        setVisit(undefined)
-        focusMessage(null)
-      } catch {
-        warn('这份对照记录无法恢复。可以将当前进度保留为独立世界。')
-        return
-      }
-    }
+    if (t !== tab && (activeInquiry || activeComparison)) set({ ...s, past: preserved() })
     switchTab(t)
     window.scrollTo(0, 0)
   }
@@ -186,15 +239,18 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     setMode(r)
     close()
     if (r.role === 'resident') {
+      configure(undefined)
       set((s) => ({ ...s, person: r.id }))
       notify('')
       browse('map')
     }
   }
   function pick(person: number) {
+    if (person !== s.person) configure(undefined)
     set((s) => ({ ...s, person }))
   }
   function change(topic: number) {
+    configure(undefined)
     compare(null)
     set((s) => ({ ...s, topic }))
     focusMessage(null)
@@ -215,6 +271,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   function replace(next: Session, target: Tab = 'map', batch: Comparison | null = null) {
     set(next)
     setVisit(undefined)
+    configure(undefined)
     focusMessage(null)
     setMode(observer)
     compare(batch)
@@ -224,18 +281,19 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     window.scrollTo(0, 0)
   }
   function start(world: Society, role: Mode = observer) {
-    const next = fresh(world, archive(s))
+    const next = fresh(world, preserved())
     if (role.role === 'resident') next.person = role.id
     replace(next)
     setMode(role)
   }
   function echo() {
     const { world, person, topic } = echoExample()
-    replace({ ...fresh(world, archive(s)), person, topic }, 'sources')
+    replace({ ...fresh(world, preserved()), person, topic }, 'sources')
     focusMessage(world.messages.at(-1)!.id)
   }
   function intervene(op: Operation) {
     const next = apply(w, mode, op)
+    configure(undefined)
     set(amend(s, next))
     focusMessage(null)
     compare(null)
@@ -258,15 +316,30 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     }
   }
   function jump(to: number) {
+    configure(undefined)
     compare(null)
     set((s) => seek(s, to))
     focusMessage(null)
   }
   function openTrial(c: Comparison) {
-    replace({ ...fresh(c.lanes[0].world, archive(s)), topic: c.topic ?? 0 }, 'compare', c)
+    replace({ ...fresh(c.lanes[0].world, preserved()), topic: c.topic ?? 0 }, 'compare', c)
+  }
+  function openInquiryRun(start: Society, view: InquiryView) {
+    replace({ ...fresh(start, preserved()), topic: view.topic, person: view.actor }, 'inquiry')
+    configure(view)
+  }
+  function useExample(seed?: number) {
+    const { start, view } = exampleInquiry(seed)
+    openInquiryRun(start, view)
   }
   function upload(input: string) {
-    if (parseFile(input)?.format === 'jushuo-comparison/2') {
+    const format = parseFile(input)?.format
+    if (format === 'jushuo-inquiry-batch/1') {
+      loadRecipe(openRecipe(input))
+    } else if (format === 'jushuo-inquiry/1') {
+      const { start, view } = openInquiry(input)
+      openInquiryRun(start, view)
+    } else if (format === 'jushuo-comparison/2') {
       openTrial(resumeComparison(input))
     } else start(restore(input))
   }
@@ -284,6 +357,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             example={echo}
             volunteer={() => start(volunteerExample())}
             compareLocal={() => openTrial(localExample())}
+            inquire={() => useExample()}
           />
         )
       case 'help':
@@ -311,8 +385,20 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             items={s.past}
             upload={upload}
             paused={paused}
+            blocked={blocked}
+            review={exportReview()}
             save={saveCopy}
-            load={(saved) => replace(recall(saved, archive(s)))}
+            load={(saved) => {
+              const source = recall(saved, preserved())
+              if (saved.inquiry) {
+                const view = validateView(visible(source), saved.inquiry)
+                replace(source, 'inquiry')
+                configure(view)
+              } else if (saved.comparison) {
+                const batch = resumeComparison(saved.comparison)
+                replace(source, 'compare', batch)
+              } else replace(source)
+            }}
           />
         )
     }
@@ -337,7 +423,12 @@ export function SocietyApp({ exit }: { exit: () => void }) {
       <main className="sx-wrap">
         {error && (
           <div className="sx-line sx-error" role="alert">
-            {error} {paused && '自动保存已暂停，请在实验存档中另存进度。'}
+            {error}{' '}
+            {blocked
+              ? '进度只在当前页面保留。关闭前请在实验存档中选择「' +
+                (exportReview()?.label ?? '导出世界快照') +
+                '」。'
+              : paused && '自动保存已暂停，请在实验存档中另存进度。'}
             <Icon label="关闭提示" icon={X} onClick={() => warn('')} />
           </div>
         )}
@@ -364,11 +455,27 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             </span>
           </div>
           <div className="sx-actions">
-            {past && tab !== 'compare' && <span className="sx-past">回看中</span>}
+            {past && tab !== 'compare' && !activeInquiry && <span className="sx-past">回看中</span>}
+            {activeInquiry && (
+              <select
+                aria-label="查证案例"
+                className="iq-examples"
+                value=""
+                onChange={(e) => useExample(+e.target.value)}
+              >
+                <option value="" disabled>
+                  载入案例
+                </option>
+                <option value="1115">早八示例 · 1115</option>
+                <option value="30296">反向个案 · 30296</option>
+                <option value="30746">相反选择 · 30746</option>
+                <option value="30050">终局持平 · 30050</option>
+              </select>
+            )}
             <Action icon={Layers} label="剧本库" onClick={() => open('gallery')} other="sx-open-scenes">
               剧本库
             </Action>
-            {tab !== 'compare' && (
+            {tab !== 'compare' && !activeInquiry && (
               <>
                 <Action
                   onClick={() => role(mode.role)}
@@ -394,13 +501,29 @@ export function SocietyApp({ exit }: { exit: () => void }) {
               <Action compact onClick={() => setVisit(undefined)}>
                 保留为独立世界
               </Action>
-              <Action compact solid onClick={() => browse('compare')}>
-                返回四世界对照
+              <Action compact solid onClick={() => browse('inquiry' in visit ? 'inquiry' : 'compare')}>
+                {'inquiry' in visit ? '返回一人查证' : '返回四世界对照'}
               </Action>
             </div>
           </div>
         )}
-        {tab === 'compare' && comparison ? (
+        {activeInquiry ? (
+          <InquiryLab
+            original={w}
+            view={activeInquiry}
+            setView={configure}
+            open={openInquiryRun}
+            paused={!!panel}
+            visit={(world, key, personId, letter) => {
+              replace(
+                { ...fresh(world, preserved()), topic: activeInquiry.topic, person: personId },
+                letter === undefined ? 'map' : 'sources',
+              )
+              setVisit({ source: remember(s), inquiry: activeInquiry, lane: key })
+              if (letter !== undefined) focusMessage(letter)
+            }}
+          />
+        ) : tab === 'compare' && comparison ? (
           <Parallel
             key={[config.scenario, config.seed, comparison.fork, comparison.plan, topic].join('-')}
             original={w}
@@ -411,7 +534,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
               const lane = batch.lanes[index]
               const next = lane.world
               replace({
-                ...fresh(next, archive(s)),
+                ...fresh(next, preserved()),
                 topic: Math.min(topic, next.issues.length - 1),
                 person: selected ?? Math.min(person, next.people.length - 1),
               })
@@ -482,15 +605,25 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         )}
         <footer className="sx-foot">{explanation}</footer>
       </main>
-      {panel && (
-        <Modal
-          title={titles[panel]}
+      {panel === 'archive' && recipe ? (
+        <InquirySweep
+          start={w}
+          view={activeInquiry ?? defaultInquiry(w, person, topic)}
+          preset={recipe}
+          open={openInquiryRun}
           close={close}
-          drawer={panel === 'person' || panel === 'intervention'}
-          wide={panel === 'gallery'}
-        >
-          {overlay()}
-        </Modal>
+        />
+      ) : (
+        panel && (
+          <Modal
+            title={titles[panel]}
+            close={close}
+            drawer={panel === 'person' || panel === 'intervention'}
+            wide={panel === 'gallery'}
+          >
+            {overlay()}
+          </Modal>
+        )
       )}
       {toast && (
         <div className="sx-toast" role="status">

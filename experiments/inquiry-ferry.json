@@ -1,0 +1,54 @@
+{
+  "format": "jushuo-inquiry-batch/1",
+  "plan": {
+    "base": {
+      "format": "jushuo-society/2",
+      "config": {
+        "scenario": "custom",
+        "population": 24,
+        "seed": 17,
+        "density": 0.24,
+        "duration": 14,
+        "firstSpeaker": 3,
+        "rules": {
+          "pressure": 0.68,
+          "sharing": 0.72,
+          "checking": 0.06,
+          "mutation": 0.15,
+          "capacity": 7,
+          "resources": 1.25,
+          "open": false,
+          "institution": false,
+          "countVoices": false
+        },
+        "custom": {
+          "claim": "渡轮今晚提前收班",
+          "yes": "提前乘船",
+          "no": "按原计划到港",
+          "truth": true,
+          "fact": "码头已发布 18 点末班船通知，晚于 18 点的航班停开。"
+        }
+      },
+      "tick": 2,
+      "commands": [
+        {
+          "tick": 2,
+          "op": {
+            "type": "rules",
+            "patch": {
+              "pressure": 0.73
+            }
+          }
+        }
+      ]
+    },
+    "topic": 0,
+    "actor": 3,
+    "first": 200000,
+    "total": 10,
+    "setting": "resume"
+  },
+  "left": "D",
+  "right": "B",
+  "expected": "seed,actor,topic,fork,tick,eligible,A_acting,A_known,A_doubt,A_reached,A_held,A_missing,B_acting,B_known,B_doubt,B_reached,B_held,B_missing,C_acting,C_known,C_doubt,C_reached,C_held,C_missing,D_acting,D_known,D_doubt,D_reached,D_held,D_missing,B_minus_A,B_minus_A_more,B_minus_A_fewer,B_minus_A_exposure,B_minus_A_exposure_net,B_minus_A_first,C_minus_A,C_minus_A_more,C_minus_A_fewer,C_minus_A_exposure,C_minus_A_exposure_net,C_minus_A_first,D_minus_A,D_minus_A_more,D_minus_A_fewer,D_minus_A_exposure,D_minus_A_exposure_net,D_minus_A_first,C_minus_B,C_minus_B_more,C_minus_B_fewer,C_minus_B_exposure,C_minus_B_exposure_net,C_minus_B_first,D_minus_B,D_minus_B_more,D_minus_B_fewer,D_minus_B_exposure,D_minus_B_exposure_net,D_minus_B_first,D_minus_C,D_minus_C_more,D_minus_C_fewer,D_minus_C_exposure,D_minus_C_exposure_net,D_minus_C_first\n200000,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,12,0,0,24,24,0,18,12,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200001,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,2,0,0,24,24,0,4,0,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200002,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,13,0,0,24,24,0,24,24,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200003,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,3,0,0,24,24,0,20,14,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200004,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,2,0,0,24,24,0,12,11,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200005,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,3,0,0,24,24,0,24,18,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200006,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,3,0,0,24,24,0,18,17,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200007,3,0,2,14,1,24,24,1,0,0,0,24,24,1,1,0,0,24,24,1,3,0,0,24,24,1,17,6,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200008,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,7,0,0,24,24,0,22,22,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n200009,3,0,2,14,1,24,24,0,0,0,0,24,24,0,1,0,0,24,24,0,3,0,0,24,24,0,23,23,0,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,,0,0,0,0,0,\n"
+}

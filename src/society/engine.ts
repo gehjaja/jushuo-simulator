@@ -6,7 +6,7 @@ import { announce, erase, notifyPolicy, official, transmit } from './messages.ts
 import { record } from './metrics.ts'
 import { makeCitizens, newMind, opening, policy, setup, signalLabels } from './scenarios.ts'
 import { adapt, organize } from './social.ts'
-import type { Citizen, Mode, Operation, Settings, Society, Speech } from './types.ts'
+import type { Check, Citizen, Mode, Operation, Settings, Society, Speech } from './types.ts'
 
 const all = (w: Society) => w.people.map((p) => p.id)
 function updateFacts(w: Society) {
@@ -194,7 +194,7 @@ export function step(world: Society) {
   const w = draft(world)
   const tick = ++w.tick
   const outbox: { from: number; speech: Speech }[] = []
-  const requests: { from: number; topic: number; message: number | null }[] = []
+  const requests: (Check & { from: number })[] = []
   // No actor may see another actor's work-in-progress, even when the latter
   // has a smaller array index. Queue all messages until every decision finishes.
   for (const p of w.people) {
@@ -203,7 +203,7 @@ export function step(world: Society) {
     const result = decide(inbox, beliefs)
     const move = world.pending[id]
     let speech = result.speak
-    let checks: { topic: number; message: number | null }[] = result.checks
+    let checks: Check[] = result.checks
     if (move) {
       const manual = enact(residentView(world, id), move)
       if (move.talk !== 'auto') {
@@ -267,8 +267,8 @@ export function step(world: Society) {
   updateFacts(w)
   for (const { from, speech } of outbox) transmit(w, from, speech)
   if (w.config.scenario === 'erasure' && tick === 3 && w.issues[0].onFile) erase(w, 0)
-  for (const { from, topic, message } of requests) {
-    official(w, topic, [from], 'check', message)
+  for (const { from, topic, message, transfer } of requests) {
+    official(w, topic, [from], 'check', message, transfer)
     w.events.push({
       tick,
       kind: '查证',

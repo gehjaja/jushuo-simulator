@@ -1,14 +1,20 @@
 import { advance, createSociety } from '../../society/engine.ts'
 import { book, replay, restore } from '../../society/snapshot.ts'
 import { localOpening, sceneIds } from '../../society/scenarios.ts'
+import {
+  defaultInquiry,
+  exampleInquiry,
+  validateView,
+  type InquiryView,
+} from '../../society/inquiry-record.ts'
 import { launch, plans, progress, type Comparison, type Plan } from '../../society/parallel.ts'
 import type { Book, Mode, Scene, Society } from '../../society/types.ts'
 
 export const sessionKey = 'jushuo:human-lab:2'
 type Cursor = { topic: number; person: number; tick: number }
-export type Saved = Cursor & { data: Book }
+export type Saved = Cursor & { data: Book; inquiry?: InquiryView; comparison?: string }
 export type Session = Cursor & { full: Society; past: Saved[] }
-export type Visit = { source: Saved; comparison: string; lane: string }
+export type Visit = { source: Saved; lane: string } & ({ comparison: string } | { inquiry: InquiryView })
 
 const valid = (n: number, high: number) => Number.isInteger(n) && n >= 0 && n <= high
 export function remember(s: Session): Saved {
@@ -26,10 +32,11 @@ export function recall(x: Saved, past: Saved[]): Session {
   return { full, tick: x.tick, person: x.person, topic: x.topic, past }
 }
 
-export function archive(s: Session) {
-  const item = remember(s)
-  const code = JSON.stringify(item.data)
-  return [item, ...s.past.filter((x) => JSON.stringify(x.data) !== code)].slice(0, 10)
+export function archive(s: Session, review?: { inquiry: InquiryView } | { comparison: string }) {
+  const item = { ...remember(s), ...review }
+  const code = (x: Saved) => JSON.stringify([x.data, x.inquiry, x.comparison])
+  const target = code(item)
+  return [item, ...s.past.filter((x) => code(x) !== target)].slice(0, 10)
 }
 
 export function fresh(full: Society, past: Saved[] = []): Session {
@@ -55,11 +62,13 @@ export function storeSession(
   visit?: Visit,
   comparison?: Comparison,
   preserve = false,
+  inquiry?: InquiryView,
 ) {
   const payload = JSON.stringify({
     current: remember(s),
     visit,
     past: s.past,
+    ...(inquiry && mode.role !== 'resident' ? { inquiry } : {}),
     ...(comparison && mode.role !== 'resident'
       ? {
           comparison: {
@@ -78,32 +87,50 @@ export function storeSession(
   localStorage.setItem(sessionKey, payload)
 }
 
-export function openSession(): {
+export function openSession() {
+  let raw: string | null
+  try {
+    raw = localStorage.getItem(sessionKey)
+  } catch {
+    return { ...readSession(null), storageBlocked: true, warning: '浏览器未开放本机存储。' }
+  }
+  return { ...readSession(raw), storageBlocked: false }
+}
+
+function readSession(raw: string | null): {
   s: Session
   warning: string
   role: Mode
   visit?: Visit
   comparison?: Comparison
+  inquiry?: InquiryView
 } {
   const p = new URLSearchParams(location.search)
   const linked = p.get('society') as Scene
   const resident = p.get('resident')
+  const queryInquiry = p.get('inquiry')
   const plan = p.get('compare') as Plan | null
   const observer = { role: 'observer' } as const
   let warning = ''
   let past: Saved[] = []
   try {
-    const raw = localStorage.getItem(sessionKey)
     if (raw) {
       const file = JSON.parse(raw)
       past = Array.isArray(file.past) ? file.past.filter(readable).slice(0, 10) : []
       if (!Array.isArray(file.past) || past.length !== file.past.length)
         warning = '部分历史存档无法读取，已保留可用记录。'
       const s = recall(file.current, past)
-      if (!linked && resident === null && !plan) {
+      if (!linked && resident === null && !plan && queryInquiry === null) {
         const role: Mode = valid(file.actor, s.full.people.length - 1)
           ? { role: 'resident', id: file.actor }
           : observer
+        if (role.role === 'observer' && file.inquiry && !file.visit) {
+          try {
+            return { s, warning, role, inquiry: validateView(visible(s), file.inquiry) }
+          } catch {
+            return { s, warning: '查证位置无法恢复，已保留原世界。', role }
+          }
+        }
         if (role.role === 'observer' && file.comparison && !file.visit) {
           try {
             const { fork, plan, tick } = file.comparison
@@ -119,15 +146,21 @@ export function openSession(): {
           s,
           warning,
           role,
-          ...(file.visit && typeof file.visit.comparison === 'string' && typeof file.visit.lane === 'string'
+          ...(file.visit &&
+          (typeof file.visit.comparison === 'string' || file.visit.inquiry) &&
+          typeof file.visit.lane === 'string'
             ? { visit: file.visit }
             : {}),
         }
       }
-      past = archive(s)
+      past = archive(s, file.inquiry ? { inquiry: file.inquiry } : undefined)
     }
   } catch {
     warning = '本机记录无法恢复，已载入示例。可通过实验存档导入备份。'
+  }
+  if (resident === null && queryInquiry === 'example') {
+    const { start, view } = exampleInquiry()
+    return { s: { ...fresh(start, past), person: view.actor }, warning, role: observer, inquiry: view }
   }
   const scenario = sceneIds.includes(linked) ? linked : 'morning'
   const seed = p.get('seed')
@@ -164,6 +197,13 @@ export function openSession(): {
       .sort((a, b) => distance(a.position) - distance(b.position))[0]
     if (example) s.person = example.id
   }
+  if (queryInquiry !== null && /^\d+$/.test(queryInquiry) && valid(+queryInquiry, world.people.length - 1))
+    return {
+      s: { ...s, person: +queryInquiry },
+      warning,
+      role: observer,
+      inquiry: defaultInquiry(world, +queryInquiry, 0),
+    }
   if (plan && Object.hasOwn(plans, plan))
     return { s, warning, role: observer, comparison: progress(launch(world, 0, plan)) }
   return { s, warning, role: observer }
