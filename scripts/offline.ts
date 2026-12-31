@@ -25,9 +25,12 @@ function embed(url: string) {
   const mime = url.endsWith('.woff2') ? 'font/woff2' : 'image/svg+xml'
   return 'data:' + mime + ';base64,' + load(url).toString('base64')
 }
-const notice = ['react', 'react-dom', 'scheduler', 'lucide-react', '@fontsource-variable/inter']
-  .map((name) => name + '\n\n' + readFileSync(join('node_modules', name, 'LICENSE'), 'utf8'))
-  .join('\n\n')
+const notice = [
+  '据说 · jushuo-simulator\n\n' + readFileSync('LICENSE', 'utf8'),
+  ...['react', 'react-dom', 'scheduler', 'lucide-react', '@fontsource-variable/inter'].map(
+    (name) => name + '\n\n' + readFileSync(join('node_modules', name, 'LICENSE'), 'utf8'),
+  ),
+].join('\n\n')
 const html = load('index.html')
   .toString()
   .replace(/<script type="module"[^>]* src="([^"]+)"[^>]*><\/script>/g, (_, src) => {
