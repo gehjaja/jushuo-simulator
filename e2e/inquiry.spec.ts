@@ -1,0 +1,151 @@
+import { expect, test, type Page } from '@playwright/test'
+import { AxeBuilder } from '@axe-core/playwright'
+import { readFile } from 'node:fs/promises'
+import { openInquiry, peopleTable } from '../src/society/inquiry-record.ts'
+import { runInquiry } from '../src/society/inquiry.ts'
+import { inquiryTable, measure, seedStart } from '../src/society/inquiry-study.ts'
+import { book } from '../src/society/snapshot.ts'
+const demo = '/?society=morning&inquiry=example'
+const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
+const sel = (p: Page, name: string) => p.getByRole('combobox', { name, exact: true })
+async function download(p: Page, label: string) {
+  const waiting = p.waitForEvent('download')
+  await button(p, label).click()
+  return readFile(await (await waiting).path(), 'utf8')
+}
+test('select an individual intervention, watch its causal lag and reopen a selected branch', async ({
+  page: p,
+}) => {
+  await p.goto('/?society=morning')
+  await button(p, '一人查证').click()
+  await sel(p, '查证案例').selectOption('1115')
+  await expect(sel(p, '查证人')).toHaveValue('9')
+  await expect(sel(p, '查证时点')).toHaveValue('2')
+  const flow = p.getByRole('region', { name: '行动流向' })
+  await expect(flow).toContainText('29 人改变行动')
+  await expect(flow).toContainText('首次分歧')
+  await button(p, '回到分支起点').click()
+  await expect(flow).toContainText('0 人改变行动')
+  await button(p, '同步单步').click()
+  await expect(flow).toContainText('0 人改变行动')
+  await expect(p.getByRole('region', { name: '个人对照' })).toContainText('尚未处理')
+  await button(p, '同步单步').click()
+  await expect(flow).toContainText('1 人改变行动')
+  await button(p, '运行至结束').click()
+  await button(p, '查看 D 的回执路径').click()
+  await expect(p.locator('.sx-chain')).toContainText('查阅原始记录')
+  await p.reload()
+  await button(p, '返回一人查证').click()
+  await expect(flow).toContainText('29 人改变行动')
+  await sel(p, '对照左侧').selectOption('C')
+  await expect(flow).toContainText('28 人改变行动')
+  await p.reload()
+  await expect(sel(p, '对照左侧')).toHaveValue('C')
+  await button(p, '交换两侧').click()
+  await expect(sel(p, '对照右侧')).toHaveValue('C')
+  await button(p, '进入 D 世界').click()
+  await expect(p.getByRole('region', { name: '社会指标' })).toBeVisible()
+  await button(p, '返回一人查证').click()
+  await expect(sel(p, '对照左侧')).toHaveValue('D')
+})
+test('the flow distinguishes offsetting responses and missing observations, importing replays at the same cursor', async ({
+  page: p,
+}) => {
+  await p.goto(demo)
+  await sel(p, '查证案例').selectOption('30746')
+  const flow = p.getByRole('region', { name: '行动流向' })
+  await expect(flow).toContainText('15 人改变行动')
+  await expect(flow).toContainText('1 人仅一边已读')
+  await expect(flow).toContainText('−11')
+  await button(p, '照常到课 → 不去上课，2 人').click()
+  await expect(p.getByRole('region', { name: '个人对照' })).toContainText('不去上课')
+  await button(p, '同步后退').click()
+  const json = await download(p, '导出查证回放')
+  const { start, view } = openInquiry(json)
+  expect(view.tick).toBe(11)
+  expect(view.left).toBe('C')
+  expect(await download(p, '逐人 CSV')).toBe(peopleTable(runInquiry(start, view.actor, view.topic), view))
+  expect(await download(p, '查证报告')).toContain('第 11 步')
+  await sel(p, '查证案例').selectOption('30296')
+  await expect(flow).toContainText('1 人改变行动')
+  await expect(p.getByRole('region', { name: '个人对照' })).toContainText('王浩')
+  await button(p, '实验存档').click()
+  await p
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'saved.json', mimeType: 'application/json', buffer: Buffer.from(json) })
+  await expect(p.getByRole('dialog')).toBeHidden()
+  await expect(p.getByRole('slider', { name: '对照时间' })).toHaveValue('11')
+  expect(JSON.parse(await download(p, '导出查证回放'))).toEqual(JSON.parse(json))
+})
+test('the resident can restrict a receipt without receiving access to the observer experiment', async ({
+  page: p,
+}) => {
+  await p.goto('/?society=morning&seed=1115&audience=neighbors&checking=0&t=2&resident=9')
+  await expect(button(p, '一人查证')).toHaveCount(0)
+  await sel(p, '交流方式').selectOption('check')
+  await sel(p, '回执转述方式').selectOption('private')
+  await button(p, '提交并推进一步').click()
+  await expect(p.locator('.sx-letter').filter({ hasText: '教务处排课表' })).toContainText('仅本人看')
+  await sel(p, '交流方式').selectOption('relay')
+  await expect(sel(p, '引用的消息')).not.toContainText('教务处排课表')
+  await button(p, '结束扮演').click()
+  await expect(button(p, '一人查证')).toBeVisible()
+})
+test('local batch supports cancel, exact CSV replication and individual seed review offline', async ({
+  page: p,
+}) => {
+  test.setTimeout(120000)
+  const errors: string[] = []
+  p.on('request', (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url())
+  })
+  p.on('pageerror', (e) => errors.push(e.message))
+  await p.context().setOffline(true)
+  await p.setContent(await readFile('dist/society.html', 'utf8'))
+  await button(p, '剧本库').click()
+  await button(p, '一人查证示例').click()
+  const { start } = openInquiry(await download(p, '导出查证回放'))
+  await button(p, '换种子复核').click()
+  await button(p, '运行 100 组').click()
+  await button(p, '停止计算').click()
+  await button(p, '运行 100 组').click()
+  await expect(p.getByRole('dialog')).toContainText('84 组已读', { timeout: 90000 })
+  const csv = await download(p, '查证配对 CSV')
+  expect(csv).toBe(
+    inquiryTable(Array.from({ length: 100 }, (_, seed) => measure(seedStart(book(start), seed), 9, 0))),
+  )
+  await sel(p, '复盘种子').selectOption('0')
+  await button(p, '复盘这组').click()
+  await expect(p.getByRole('dialog')).toBeHidden()
+  await expect(sel(p, '查证人')).toHaveValue('9')
+  await expect(p.locator('.sx-world-meta')).toContainText('种子 0')
+  expect(errors).toEqual([])
+})
+test('the lab stays legible at mobile and desktop widths and has no high-priority accessibility violations', async ({
+  page: p,
+}) => {
+  await p.goto(demo)
+  await expect(sel(p, '查证时点')).toHaveValue('2')
+  for (const width of [320, 360, 390, 475, 560, 660, 730, 812, 923, 1024, 1160, 1300, 1440, 1900]) {
+    await p.setViewportSize({ width, height: 860 })
+    await p.evaluate(() => document.fonts.ready)
+    const overflow = await p.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.sx-lab button,.sx-lab select,.sx-card,.iq-flow rect')]
+        .filter((el) => {
+          const r = el.getBoundingClientRect()
+          return r.width && (r.x < -1 || r.right > document.documentElement.clientWidth + 1)
+        })
+        .map((el) => el.tagName + ' ' + el.textContent?.slice(0, 20)),
+    )
+    expect.soft(overflow, 'width ' + width).toEqual([])
+    expect
+      .soft(await p.evaluate(() => document.documentElement.scrollWidth), 'page ' + width)
+      .toBeLessThanOrEqual(width + 1)
+  }
+  const { violations } = await new AxeBuilder({ page: p })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations.map((v) => [v.id, v.nodes.slice(0, 3).map((n) => [n.target, n.failureSummary])])).toEqual(
+    [],
+  )
+})

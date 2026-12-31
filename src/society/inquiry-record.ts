@@ -35,12 +35,20 @@ export function defaultInquiry(w: Society, actor: number, topic: number, at = w.
   const fork = Math.min(last, Math.max(w.issues[topic].opened + 1, at))
   return { actor, topic, fork, tick: w.config.duration, left: 'A', right: 'D', focus: actor }
 }
-export function exampleInquiry() {
+// The latter two cases are post-hoc selections from the fixed replication.
+// They set the focus and contrast only. All outcomes come from the engine.
+export function exampleInquiry(seed = 1115) {
   const start = advance(
-    createSociety({ scenario: 'morning', seed: 1115, audience: 'neighbors', rules: { checking: 0 } }),
+    createSociety({ scenario: 'morning', seed, audience: 'neighbors', rules: { checking: 0 } }),
     2,
   )
-  return { start, view: defaultInquiry(start, 9, 0) }
+  const view = defaultInquiry(start, 9, 0)
+  if (seed === 30296) view.focus = 14
+  if (seed === 30746) {
+    view.left = 'C'
+    view.focus = 16
+  }
+  return { start, view }
 }
 export function validateView(w: Society, v: InquiryView) {
   keysOf(v, ['actor', 'topic', 'fork', 'tick', 'left', 'right', 'focus'])

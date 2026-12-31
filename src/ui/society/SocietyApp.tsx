@@ -13,6 +13,13 @@ import { apply, step } from '../../society/engine.ts'
 import { residentView } from '../../society/access.ts'
 import { restore, parseFile, reviseMove } from '../../society/snapshot.ts'
 import { echoExample, localExample, volunteerExample } from '../../society/examples.ts'
+import {
+  defaultInquiry,
+  exampleInquiry,
+  openInquiry,
+  validateView,
+  type InquiryView,
+} from '../../society/inquiry-record.ts'
 import { scenarios } from '../../society/scenarios.ts'
 import {
   explanation,
@@ -47,6 +54,7 @@ import { Relations } from './Relations.tsx'
 import { Sources } from './Sources.tsx'
 import { Resident } from './Resident.tsx'
 import { Parallel } from './Parallel.tsx'
+import { InquiryLab } from './InquiryLab.tsx'
 
 const titles = {
   help: '实验说明',
@@ -64,7 +72,8 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const [s, set] = useState(initial.s)
   const [mode, setMode] = useState<Mode>(initial.role)
   const [playing, play] = useState(false)
-  const [tab, switchTab] = useState<Tab>(initial.comparison ? 'compare' : 'map')
+  const [tab, switchTab] = useState<Tab>(initial.inquiry ? 'inquiry' : initial.comparison ? 'compare' : 'map')
+  const [inquiry, configure] = useState<InquiryView | undefined>(initial.inquiry)
   const [panel, display] = useState<Overlay | null>(null)
   const [proposed, propose] = useState<Mode['role']>('observer')
   const [message, focusMessage] = useState<number | null>(null)
@@ -83,26 +92,27 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const Place = config.scenario === 'utopia' ? House : GraduationCap
   useEffect(() => {
     const old = document.title
-    document.title = '据说 · 微型人类社会实验室 V2.0'
+    document.title = '据说 · 微型人类社会实验室 V2.1'
     setSocietyRoute(true)
     return () => {
       document.title = old
     }
   }, [])
   const activeComparison = tab === 'compare' ? (comparison ?? undefined) : undefined
+  const activeInquiry = tab === 'inquiry' ? inquiry : undefined
   const storageFailure = '无法保存到本机，请在实验存档中导出备份。'
   useEffect(() => {
     if (paused) return
     try {
-      storeSession(s, mode, visit, activeComparison)
+      storeSession(s, mode, visit, activeComparison, false, activeInquiry)
     } catch {
       warn(storageFailure)
     }
-  }, [s, mode, visit, paused, activeComparison])
+  }, [s, mode, visit, paused, activeComparison, activeInquiry])
   function saveCopy() {
     const next = { ...s, past: archive(s) }
     try {
-      storeSession(next, mode, visit, activeComparison, paused)
+      storeSession(next, mode, visit, activeComparison, paused, activeInquiry)
     } catch {
       throw new Error(storageFailure)
     }
@@ -121,6 +131,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         mode.role === 'resident' ||
         panel ||
         tab === 'compare' ||
+        tab === 'inquiry' ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
@@ -152,26 +163,33 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   function browse(t: Tab) {
     play(false)
     close()
-    if (t === 'compare' && !visit && !comparison) {
+    if (t === 'inquiry' || t === 'compare') {
+      if (visit && ('inquiry' in visit ? t === 'inquiry' : t === 'compare')) {
+        try {
+          const source = recall(visit.source, archive(s))
+          if ('inquiry' in visit) {
+            const view = validateView(visible(source), visit.inquiry)
+            replace(source, 'inquiry')
+            configure(view)
+          } else replace(source, 'compare', resumeComparison(visit.comparison))
+        } catch {
+          warn('这份对照记录无法恢复。可以将当前进度保留为独立世界。')
+        }
+        return
+      }
+      if (visit && !window.confirm('目前正查看另一项实验的分支。要保留此世界并结束原对照吗？')) return
+      setVisit(undefined)
+    }
+    if (t === 'inquiry' && tab !== 'inquiry') {
+      configure(defaultInquiry(w, person, topic))
+      compare(null)
+    }
+    if (t === 'compare' && !comparison) {
       try {
         const fork = Math.max(w.issues[topic].opened, w.commands.at(-1)?.tick ?? 0)
         compare(progress(launch(w, fork)))
       } catch (e) {
         warn((e as Error).message + '。可回到更早的时间再分支。')
-        return
-      }
-    }
-    if (t === 'compare' && visit) {
-      try {
-        const source = recall(visit.source, archive(s))
-        const batch = resumeComparison(visit.comparison)
-        set(source)
-        setMode(observer)
-        compare(batch)
-        setVisit(undefined)
-        focusMessage(null)
-      } catch {
-        warn('这份对照记录无法恢复。可以将当前进度保留为独立世界。')
         return
       }
     }
@@ -215,6 +233,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   function replace(next: Session, target: Tab = 'map', batch: Comparison | null = null) {
     set(next)
     setVisit(undefined)
+    configure(undefined)
     focusMessage(null)
     setMode(observer)
     compare(batch)
@@ -265,8 +284,20 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   function openTrial(c: Comparison) {
     replace({ ...fresh(c.lanes[0].world, archive(s)), topic: c.topic ?? 0 }, 'compare', c)
   }
+  function openInquiryRun(start: Society, view: InquiryView) {
+    replace({ ...fresh(start, archive(s)), topic: view.topic, person: view.actor }, 'inquiry')
+    configure(view)
+  }
+  function useExample(seed?: number) {
+    const { start, view } = exampleInquiry(seed)
+    openInquiryRun(start, view)
+  }
   function upload(input: string) {
-    if (parseFile(input)?.format === 'jushuo-comparison/2') {
+    const format = parseFile(input)?.format
+    if (format === 'jushuo-inquiry/1') {
+      const { start, view } = openInquiry(input)
+      openInquiryRun(start, view)
+    } else if (format === 'jushuo-comparison/2') {
       openTrial(resumeComparison(input))
     } else start(restore(input))
   }
@@ -284,6 +315,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             example={echo}
             volunteer={() => start(volunteerExample())}
             compareLocal={() => openTrial(localExample())}
+            inquire={() => useExample()}
           />
         )
       case 'help':
@@ -364,11 +396,26 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             </span>
           </div>
           <div className="sx-actions">
-            {past && tab !== 'compare' && <span className="sx-past">回看中</span>}
+            {past && tab !== 'compare' && !activeInquiry && <span className="sx-past">回看中</span>}
+            {activeInquiry && (
+              <select
+                aria-label="查证案例"
+                className="iq-examples"
+                value=""
+                onChange={(e) => useExample(+e.target.value)}
+              >
+                <option value="" disabled>
+                  载入案例
+                </option>
+                <option value="1115">早八示例 · 1115</option>
+                <option value="30296">反向个案 · 30296</option>
+                <option value="30746">相反选择 · 30746</option>
+              </select>
+            )}
             <Action icon={Layers} label="剧本库" onClick={() => open('gallery')} other="sx-open-scenes">
               剧本库
             </Action>
-            {tab !== 'compare' && (
+            {tab !== 'compare' && !activeInquiry && (
               <>
                 <Action
                   onClick={() => role(mode.role)}
@@ -394,13 +441,29 @@ export function SocietyApp({ exit }: { exit: () => void }) {
               <Action compact onClick={() => setVisit(undefined)}>
                 保留为独立世界
               </Action>
-              <Action compact solid onClick={() => browse('compare')}>
-                返回四世界对照
+              <Action compact solid onClick={() => browse('inquiry' in visit ? 'inquiry' : 'compare')}>
+                {'inquiry' in visit ? '返回一人查证' : '返回四世界对照'}
               </Action>
             </div>
           </div>
         )}
-        {tab === 'compare' && comparison ? (
+        {activeInquiry ? (
+          <InquiryLab
+            original={w}
+            view={activeInquiry}
+            setView={configure}
+            open={openInquiryRun}
+            paused={!!panel}
+            visit={(world, key, personId, letter) => {
+              replace(
+                { ...fresh(world, archive(s)), topic: activeInquiry.topic, person: personId },
+                letter === undefined ? 'map' : 'sources',
+              )
+              setVisit({ source: remember(s), inquiry: activeInquiry, lane: key })
+              if (letter !== undefined) focusMessage(letter)
+            }}
+          />
+        ) : tab === 'compare' && comparison ? (
           <Parallel
             key={[config.scenario, config.seed, comparison.fork, comparison.plan, topic].join('-')}
             original={w}

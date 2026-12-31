@@ -14,6 +14,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  ScanSearch,
   SkipBack,
   StepForward,
   Sun,
@@ -30,6 +31,7 @@ const tabs = [
   { id: 'sources', title: '消息溯源', icon: Waypoints },
   { id: 'groups', title: '关系演化', icon: UsersRound },
   { id: 'compare', title: '平行世界', icon: GitCompareArrows },
+  { id: 'inquiry', title: '一人查证', icon: ScanSearch },
 ] as const
 export type Tab = (typeof tabs)[number]['id']
 export const roles = {
@@ -127,7 +129,7 @@ export function Header({
           <img src="/mark.svg" alt="" />
           <strong>据说</strong>
           <span>微型人类社会实验室</span>
-          <b>V2.0</b>
+          <b>V2.1</b>
         </button>
         <nav aria-label="社会实验室">
           {tabs.map(({ id, title, icon: Glyph }) => (
