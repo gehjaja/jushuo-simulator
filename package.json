@@ -31,6 +31,7 @@
     "society:reach": "node scripts/society.ts --config experiments/society-local.json --out results/society-local && node scripts/audit-society.ts --out results/society-local",
     "audit:society": "node scripts/audit-society.ts",
     "society:inquiry": "node scripts/inquiry.ts",
+    "inquiry:replay": "node scripts/replay-inquiry.ts",
     "society:sensitivity": "node scripts/inquiry-sensitivity.ts",
     "audit:inquiry": "node scripts/audit-inquiry.ts",
     "audit:sensitivity": "node scripts/audit-inquiry.ts --sensitivity"

@@ -8,6 +8,8 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import { chromium } from '@playwright/test'
 import { advance, createSociety } from '../src/society/engine.ts'
+import { planFor } from '../src/society/inquiry-catalog.ts'
+import { openRecipe } from '../src/society/inquiry-recipe.ts'
 import { defaultInquiry, saveInquiry } from '../src/society/inquiry-record.ts'
 
 const {
@@ -93,6 +95,10 @@ try {
     const archived = (await save('查证配对 CSV')).trimEnd().split('\n')
     assert.equal(archived.length, expected.length, key + ' 样本库行数')
     archived.forEach((row, i) => assert.equal(row, expected[i], key + ' 样本库第 ' + (i + 1) + ' 行'))
+    const template = openRecipe(await save('复核方案 JSON'))
+    assert.deepEqual(template.plan, planFor(key))
+    assert.deepEqual([template.left, template.right], ['C', 'D'])
+    assert.equal(template.expected, archived.join('\n') + '\n')
     await page.keyboard.press('Escape')
     await button('换种子复核').click()
     await page.getByRole('spinbutton', { name: '起始种子' }).fill(String(first))
@@ -103,6 +109,9 @@ try {
     const actual = (await save('查证配对 CSV')).trimEnd().split('\n')
     assert.equal(actual.length, n + 1)
     actual.forEach((row, i) => assert.equal(row, expected[i], key + ' 第 ' + (i + 1) + ' 行'))
+    const rerun = openRecipe(await save('复核方案 JSON'))
+    assert.deepEqual(rerun.plan, { ...template.plan, total: n })
+    assert.equal(rerun.expected, actual.join('\n') + '\n')
     await page.keyboard.press('Escape')
     checked += n
     console.log(key, n, '组逐列一致，累计', checked, '组。')

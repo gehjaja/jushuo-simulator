@@ -107,7 +107,7 @@ export function Library({
       </Action>
       <label className="sx-upload">
         <FileUp size={18} />
-        导入快照或对照回放
+        导入快照、回放或复核方案
         <input
           type="file"
           accept=".json,application/json"
@@ -117,7 +117,9 @@ export function Library({
           }}
         />
       </label>
-      <Message>文件包含原始设定和操作历史，仅限实验者使用。导入时会重新运行并核对结果。</Message>
+      <Message>
+        文件包含原始设定和操作历史，仅限实验者使用。快照和回放会在导入时重建。复核方案需点击重算后才能查看结果。
+      </Message>
       {error && <Message error>{error}</Message>}
       {!!items.length && (
         <>

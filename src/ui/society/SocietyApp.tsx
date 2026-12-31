@@ -14,6 +14,7 @@ import { residentView } from '../../society/access.ts'
 import { restore, parseFile, reviseMove } from '../../society/snapshot.ts'
 import { echoExample, localExample, volunteerExample } from '../../society/examples.ts'
 import { canAsk } from '../../society/inquiry.ts'
+import { openRecipe, type Recipe } from '../../society/inquiry-recipe.ts'
 import {
   branchAt,
   defaultInquiry,
@@ -58,6 +59,7 @@ import { Sources } from './Sources.tsx'
 import { Resident } from './Resident.tsx'
 import { Parallel } from './Parallel.tsx'
 import { InquiryLab } from './InquiryLab.tsx'
+import { InquirySweep } from './InquirySweep.tsx'
 
 const titles = {
   help: '实验说明',
@@ -78,6 +80,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   const [tab, switchTab] = useState<Tab>(initial.inquiry ? 'inquiry' : initial.comparison ? 'compare' : 'map')
   const [inquiry, configure] = useState<InquiryView | undefined>(initial.inquiry)
   const [panel, display] = useState<Overlay | null>(null)
+  const [recipe, loadRecipe] = useState<Recipe>()
   const [proposed, propose] = useState<Mode['role']>('observer')
   const [message, focusMessage] = useState<number | null>(null)
   const [comparison, compare] = useState<Comparison | null>(initial.comparison ?? null)
@@ -188,6 +191,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     display(p)
   }
   function close() {
+    loadRecipe(undefined)
     display(null)
   }
   function browse(t: Tab) {
@@ -330,7 +334,9 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   }
   function upload(input: string) {
     const format = parseFile(input)?.format
-    if (format === 'jushuo-inquiry/1') {
+    if (format === 'jushuo-inquiry-batch/1') {
+      loadRecipe(openRecipe(input))
+    } else if (format === 'jushuo-inquiry/1') {
       const { start, view } = openInquiry(input)
       openInquiryRun(start, view)
     } else if (format === 'jushuo-comparison/2') {
@@ -599,15 +605,25 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         )}
         <footer className="sx-foot">{explanation}</footer>
       </main>
-      {panel && (
-        <Modal
-          title={titles[panel]}
+      {panel === 'archive' && recipe ? (
+        <InquirySweep
+          start={w}
+          view={activeInquiry ?? defaultInquiry(w, person, topic)}
+          preset={recipe}
+          open={openInquiryRun}
           close={close}
-          drawer={panel === 'person' || panel === 'intervention'}
-          wide={panel === 'gallery'}
-        >
-          {overlay()}
-        </Modal>
+        />
+      ) : (
+        panel && (
+          <Modal
+            title={titles[panel]}
+            close={close}
+            drawer={panel === 'person' || panel === 'intervention'}
+            wide={panel === 'gallery'}
+          >
+            {overlay()}
+          </Modal>
+        )
       )}
       {toast && (
         <div className="sx-toast" role="status">

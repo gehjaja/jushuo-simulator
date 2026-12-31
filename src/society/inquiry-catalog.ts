@@ -59,6 +59,9 @@ function invalid(): never {
 }
 export function readSample(key: Dataset, raw: string) {
   const plan = planFor(key)
+  return { plan, rows: readRows(plan, raw) }
+}
+export function readRows(plan: BatchPlan, raw: string): Measurement[] {
   const text = raw.replaceAll('\r\n', '\n')
   const [header, ...lines] = text.trimEnd().split('\n')
   if (header + '\n' !== inquiryTable([]) || lines.length !== plan.total) invalid()
@@ -112,7 +115,7 @@ export function readSample(key: Dataset, raw: string) {
     if (offset !== values.length) invalid()
     return { seed, actor, topic, fork, tick, eligible: !!eligible, arms: counts, gaps }
   })
-  return { rows, plan }
+  return rows
 }
 
 export function inspectSample(plan: BatchPlan, row: Measurement) {

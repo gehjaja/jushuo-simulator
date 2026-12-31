@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChartColumn, Download, Play, ScanSearch } from 'lucide-react'
+import { ChartColumn, Download, FileUp, Play, ScanSearch } from 'lucide-react'
 import { arms, conditions, compareAt, runInquiry, type Arm } from '../../society/inquiry.ts'
 import { inspectSample } from '../../society/inquiry-catalog.ts'
-import type { InquiryView } from '../../society/inquiry-record.ts'
+import { defaultInquiry, type InquiryView } from '../../society/inquiry-record.ts'
+import {
+  discrepancy,
+  openRecipe,
+  recipeLimit,
+  recipeName,
+  saveRecipe,
+  type Recipe,
+} from '../../society/inquiry-recipe.ts'
 import {
   difference,
   filters,
@@ -87,29 +95,22 @@ export function Results({ start, view, rows, open, plan }: Props & { rows: Measu
         <h3 role="status">
           {count} 组已读 · {total - count} 组未读
         </h3>
-        <Action
-          compact
-          icon={Download}
-          onClick={() =>
-            saveFile(
-              inquiryTable(rows),
-              'inquiry-pairs-' +
-                view.actor +
-                '-t' +
-                view.fork +
-                '-' +
-                plan.setting +
-                '-' +
-                plan.first +
-                '-' +
-                plan.total +
-                '.csv',
-              'text/csv',
-            )
-          }
-        >
-          查证配对 CSV
-        </Action>
+        <div className="sx-inline sx-wrap-row">
+          <Action
+            compact
+            icon={Download}
+            onClick={() => saveFile(saveRecipe(plan, left, right, rows), recipeName(plan) + '.json')}
+          >
+            复核方案 JSON
+          </Action>
+          <Action
+            compact
+            icon={Download}
+            onClick={() => saveFile(inquiryTable(rows), recipeName(plan) + '.csv', 'text/csv')}
+          >
+            查证配对 CSV
+          </Action>
+        </div>
       </div>
       {error && <Message error>{error}</Message>}
       {!count ? (
@@ -204,23 +205,60 @@ export function Results({ start, view, rows, open, plan }: Props & { rows: Measu
   )
 }
 
-export function InquirySweep({ start, view, open, close }: Props & { close: () => void }) {
+export function InquirySweep({
+  start: current,
+  view: initialView,
+  open,
+  close,
+  preset,
+}: Props & { close: () => void; preset?: Recipe }) {
   const [completed, set] = useState(0)
   const [running, active] = useState(false)
   const [error, warn] = useState('')
   const [rows, setRows] = useState<Measurement[]>([])
   const cancel = useRef<() => void>(() => {})
   const [initial, from] = useState('0')
-  const [total, size] = useState(100)
-  const [setting, adjust] = useState<BatchPlan['setting']>('keep')
+  const [number, size] = useState(100)
+  const [option, adjust] = useState<BatchPlan['setting']>('keep')
   const [local, inPage] = useState(false)
-  const first = Number(initial)
+  const [recipe, load] = useState<Recipe | undefined>(preset)
+  const [reading, busy] = useState(false)
+  const start = recipe?.start ?? current
+  const view = recipe
+    ? {
+        ...defaultInquiry(start, recipe.plan.actor, recipe.plan.topic),
+        left: recipe.left,
+        right: recipe.right,
+      }
+    : initialView
   const { actor, topic } = view
-  const plan = { base: book(start), actor, topic, first, total, setting }
+  const plan = recipe?.plan ?? {
+    base: book(start),
+    actor,
+    topic,
+    first: Number(initial),
+    total: number,
+    setting: option,
+  }
+  const { first, total, setting } = plan
   const valid = /^\d+$/.test(initial) && Number.isSafeInteger(first) && first + total <= 4294967296
   const moved = start.commands.some((c) => c.op.type === 'move')
   const full = setting !== 'keep' && start.commands.length >= 255
   const review = !!rows.length
+  const mismatch = review && recipe ? discrepancy(recipe.expected, rows) : null
+  async function read(file?: File) {
+    if (!file || reading) return
+    busy(true)
+    warn('')
+    try {
+      if (file.size > recipeLimit) throw new Error('复核方案不能超过 2 MB')
+      load(openRecipe(await file.text()))
+    } catch (e) {
+      warn((e as Error).message)
+    } finally {
+      busy(false)
+    }
+  }
   function stop() {
     cancel.current()
     active(false)
@@ -254,13 +292,26 @@ export function InquirySweep({ start, view, open, close }: Props & { close: () =
           </Message>
         ) : (
           <>
-            {review || running ? (
+            {review || running || recipe ? (
               <div className="sx-line sx-wrap-row">
                 <span className="sx-prose">
                   种子 {first}–{first + total - 1} · {followups[setting].name} · 运行到{' '}
                   {stamp(start.config.duration)}
                 </span>
-                {review && (
+                {recipe && !running && (
+                  <Action
+                    compact
+                    onClick={() => {
+                      if (preset) return close()
+                      load(undefined)
+                      setRows([])
+                      warn('')
+                    }}
+                  >
+                    返回当前实验
+                  </Action>
+                )}
+                {review && !recipe && (
                   <Action compact onClick={() => setRows([])}>
                     调整复核条件
                   </Action>
@@ -315,8 +366,19 @@ export function InquirySweep({ start, view, open, close }: Props & { close: () =
                   <Message error>起始种子须为非负整数，最后一组不能超过 4294967295。</Message>
                 )}
                 {full && <Message error>操作记录剩余的容量只够安排一次查证，请沿用原有规则。</Message>}
-                <Action solid disabled={!valid || full} icon={Play} onClick={run}>
+                <Action solid disabled={!valid || full || reading} icon={Play} onClick={run}>
                   运行 {total} 组
+                </Action>
+              </>
+            )}
+            {recipe && !running && !review && (
+              <>
+                <Message>
+                  已载入 {start.people.length} 人的复核方案。两侧为 {view.left} 和 {view.right}
+                  。原世界保持不变，重算后会核对每个种子的全部列。
+                </Message>
+                <Action solid icon={Play} onClick={run}>
+                  重算 {total} 组
                 </Action>
               </>
             )}
@@ -334,10 +396,38 @@ export function InquirySweep({ start, view, open, close }: Props & { close: () =
                 {local && <small>此浏览器未启用后台线程，正在逐组计算。仍可停止或关闭。</small>}
               </>
             )}
+            {recipe &&
+              review &&
+              (mismatch ? (
+                <Message error>
+                  结果不一致，首处差异在种子 {mismatch.seed} 的 {mismatch.field}{' '}
+                  列。下方只显示本次重算的结果。
+                </Message>
+              ) : (
+                <Message>与方案中的记录对比，{total} 组逐列一致。</Message>
+              ))}
             {review && <Results start={start} view={view} open={open} rows={rows} plan={plan} />}
-            {error && <Message error>{error}</Message>}
           </>
         )}
+        {!review && !running && !recipe && (
+          <>
+            <label className="sx-upload">
+              <FileUp size={17} />
+              导入复核方案
+              <input
+                type="file"
+                disabled={reading}
+                accept=".json,application/json"
+                onChange={(e) => {
+                  void read(e.target.files?.[0])
+                  e.target.value = ''
+                }}
+              />
+            </label>
+            <small>复核方案包含议题原文、世界设定、干预记录和全部种子结果。导入后可在本机重新计算。</small>
+          </>
+        )}
+        {error && <Message error>{error}</Message>}
       </div>
     </Modal>
   )
