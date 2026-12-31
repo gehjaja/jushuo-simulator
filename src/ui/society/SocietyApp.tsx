@@ -13,10 +13,13 @@ import { apply, step } from '../../society/engine.ts'
 import { residentView } from '../../society/access.ts'
 import { restore, parseFile, reviseMove } from '../../society/snapshot.ts'
 import { echoExample, localExample, volunteerExample } from '../../society/examples.ts'
+import { canAsk } from '../../society/inquiry.ts'
 import {
+  branchAt,
   defaultInquiry,
   exampleInquiry,
   openInquiry,
+  saveInquiry,
   validateView,
   type InquiryView,
 } from '../../society/inquiry-record.ts'
@@ -100,13 +103,33 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   }, [])
   const activeComparison = tab === 'compare' ? (comparison ?? undefined) : undefined
   const activeInquiry = tab === 'inquiry' ? inquiry : undefined
+  const blocked = initial.storageBlocked
   const storageFailure = '无法保存到本机，请在实验存档中导出备份。'
+  function exportReview() {
+    if (activeInquiry) {
+      const start = branchAt(w, activeInquiry.fork)
+      if (!canAsk(start, activeInquiry.actor, activeInquiry.topic)) return
+      return {
+        label: '导出查证回放',
+        file: 'inquiry-' + w.config.seed + '-t' + activeInquiry.fork + '-' + activeInquiry.actor + '.json',
+        read: () => saveInquiry(start, activeInquiry),
+      }
+    }
+    if (activeComparison) {
+      return {
+        label: '导出对照回放',
+        file: 'comparison-' + w.config.seed + '.json',
+        read: () => saveComparison({ ...activeComparison, topic }),
+      }
+    }
+  }
   useEffect(() => {
     if (paused) return
     try {
       storeSession(s, mode, visit, activeComparison, false, activeInquiry)
     } catch {
       warn(storageFailure)
+      pauseSaving(true)
     }
   }, [s, mode, visit, paused, activeComparison, activeInquiry])
   function preserved() {
@@ -356,6 +379,8 @@ export function SocietyApp({ exit }: { exit: () => void }) {
             items={s.past}
             upload={upload}
             paused={paused}
+            blocked={blocked}
+            review={exportReview()}
             save={saveCopy}
             load={(saved) => {
               const source = recall(saved, preserved())
@@ -392,7 +417,12 @@ export function SocietyApp({ exit }: { exit: () => void }) {
       <main className="sx-wrap">
         {error && (
           <div className="sx-line sx-error" role="alert">
-            {error} {paused && '自动保存已暂停，请在实验存档中另存进度。'}
+            {error}{' '}
+            {blocked
+              ? '进度只在当前页面保留。关闭前请在实验存档中选择「' +
+                (exportReview()?.label ?? '导出世界快照') +
+                '」。'
+              : paused && '自动保存已暂停，请在实验存档中另存进度。'}
             <Icon label="关闭提示" icon={X} onClick={() => warn('')} />
           </div>
         )}

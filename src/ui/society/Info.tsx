@@ -27,6 +27,8 @@ export function Library({
   load,
   save,
   paused,
+  blocked,
+  review,
 }: {
   w: Society
   items: Saved[]
@@ -34,6 +36,8 @@ export function Library({
   load: (s: Saved) => void
   save: () => void
   paused: boolean
+  blocked: boolean
+  review?: { label: string; file: string; read: () => string }
 }) {
   const [error, warn] = useState('')
   const [stored, storedAs] = useState(false)
@@ -58,13 +62,24 @@ export function Library({
           种子 {w.config.seed} · {stamp(w.tick)}
         </small>
       </div>
-      {paused ? (
+      {blocked ? (
+        <Message>浏览器未开放本机存储。可将进度导出为文件，稍后在此导入。</Message>
+      ) : paused ? (
         <Message error>自动保存已暂停。另存到本机时会先备份原记录，再恢复自动保存。</Message>
       ) : (
         <small>最多保留 10 份历史记录，切换实验或从过去改写时也会自动留存。</small>
       )}
+      {review && (
+        <>
+          <Action solid icon={Download} onClick={() => saveFile(review.read(), review.file)}>
+            {review.label}
+          </Action>
+          <small>回放保留分支和当前查看位置。下方的世界快照只保存原世界。</small>
+        </>
+      )}
       <div className="sx-grid2">
         <Action
+          disabled={blocked}
           onClick={() => {
             try {
               save()
@@ -79,7 +94,11 @@ export function Library({
         >
           {stored ? '已保存在本机' : '另存到本机'}
         </Action>
-        <Action solid icon={Download} onClick={() => saveFile(serialize(w), 'society.snapshot.json')}>
+        <Action
+          solid={!review}
+          icon={Download}
+          onClick={() => saveFile(serialize(w), 'society.snapshot.json')}
+        >
           导出世界快照
         </Action>
       </div>

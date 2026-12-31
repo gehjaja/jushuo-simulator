@@ -307,3 +307,30 @@ test('the bundled study catalog works offline and opens the inspected environmen
   expect(start.rules.checking).toBe(0.055)
   expect(errors).toEqual([])
 })
+
+test('blocked browser storage suggests exporting the actual comparison and never calls it a broken archive', async ({
+  page: p,
+}) => {
+  await p.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Browser policy', 'SecurityError')
+      },
+    })
+  })
+  await p.goto(demo)
+  const status = p.getByRole('alert')
+  await expect(status).toContainText('浏览器未开放本机存储')
+  await expect(status).toContainText('导出查证回放')
+  await expect(status).not.toContainText('无法恢复')
+  await button(p, '实验存档').click()
+  await expect(p.getByRole('dialog')).toContainText('导出查证回放')
+  await expect(button(p, '另存到本机')).toBeDisabled()
+  const [file] = await Promise.all([
+    p.waitForEvent('download'),
+    p.getByRole('dialog').getByRole('button', { name: '导出查证回放' }).click(),
+  ])
+  const replay = openInquiry(await readFile(await file.path(), 'utf8'))
+  expect(replay.start.config.seed).toBe(1115)
+  expect(replay.view.tick).toBe(12)
+})

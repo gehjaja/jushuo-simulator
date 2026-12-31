@@ -87,7 +87,17 @@ export function storeSession(
   localStorage.setItem(sessionKey, payload)
 }
 
-export function openSession(): {
+export function openSession() {
+  let raw: string | null
+  try {
+    raw = localStorage.getItem(sessionKey)
+  } catch {
+    return { ...readSession(null), storageBlocked: true, warning: '浏览器未开放本机存储。' }
+  }
+  return { ...readSession(raw), storageBlocked: false }
+}
+
+function readSession(raw: string | null): {
   s: Session
   warning: string
   role: Mode
@@ -104,7 +114,6 @@ export function openSession(): {
   let warning = ''
   let past: Saved[] = []
   try {
-    const raw = localStorage.getItem(sessionKey)
     if (raw) {
       const file = JSON.parse(raw)
       past = Array.isArray(file.past) ? file.past.filter(readable).slice(0, 10) : []
