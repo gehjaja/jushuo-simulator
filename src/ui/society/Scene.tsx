@@ -26,15 +26,15 @@ import { Trajectory } from './Trajectory.tsx'
 import { Action, Empty, Icon, PersonLabel, colorStyle, kinds, pc, stamp } from './controls.tsx'
 
 const measures = [
-  { id: 'know', name: '已知晓', icon: MessagesSquare, color: '#6950d2', desc: '已处理过该议题消息的人数' },
+  { id: 'know', name: '读过消息', icon: MessagesSquare, color: '#6950d2', desc: '已处理过该议题消息的人数' },
   { id: 'affirm', name: '私下相信', icon: Lightbulb, color: '#3671c1', desc: '相信程度高于 50% 的人数' },
-  { id: 'acting', name: '采取行动', icon: Footprints, color: '#128275', desc: '选择肯定行动的人数' },
+  { id: 'acting', name: '', icon: Footprints, color: '#128275', desc: '选择这一做法的人数' },
   {
     id: 'doubtingAction',
-    name: '不信却行动',
+    name: '其中存疑',
     icon: UsersRound,
     color: '#c4621d',
-    desc: '处理过消息、相信程度低于 50% 却选择肯定行动的人数',
+    desc: '作出这一选择的人中，对当前说法的相信程度低于 50% 的人数',
   },
 ] as const
 export function Brief({
@@ -74,13 +74,23 @@ export function Brief({
       </section>
       <section className="sx-measures sx-card" aria-label="社会指标">
         {measures.map(({ name, id, icon: Glyph, color, desc }) => (
-          <button type="button" key={id} onClick={metrics} title={desc} style={colorStyle(color)}>
+          <button
+            type="button"
+            key={id}
+            onClick={metrics}
+            title={(name || issue.yes) + ' · ' + desc}
+            style={colorStyle(color)}
+          >
             <span>
               <Glyph size={16} />
-              {name}
+              <em>{name || issue.yes}</em>
             </span>
             <strong>{f[id]}</strong>
-            <small> / {w.people.length}</small>
+            {id === 'doubtingAction' ? (
+              f.acting > 0 && <small> / {f.acting}</small>
+            ) : (
+              <small> / {w.people.length}</small>
+            )}
           </button>
         ))}
       </section>

@@ -41,10 +41,29 @@ try {
       }
       await navigate()
       await expect(page.locator('.sx-brand')).toContainText('V2.1', { timeout: live ? 45000 : 5000 })
-      await expect(page.locator('.sx-node')).toHaveCount(30)
       await expect
         .poll(() => page.locator('.sx-brand img').evaluate((im: HTMLImageElement) => im.naturalWidth))
         .toBeGreaterThan(0)
+      const classroom = page.getByRole('region', { name: '全班的上课计划' })
+      await expect(classroom.getByRole('button')).toHaveCount(30)
+      await expect(button('查一下课表')).toBeInViewport({ ratio: 1 })
+      await button('查一下课表').click()
+      await button('附上课表原件').click()
+      await button('暂停播放').click()
+      await page.getByLabel('查看第几轮').fill('4')
+      await expect(classroom.locator('path[marker-end]')).toHaveCount(3)
+      await button('直接看结局').click()
+      await expect(classroom).toContainText('去上课29')
+      await button('先不回应，30 人不去').click()
+      await expect(classroom).toContainText('不去30')
+      await button('查看赵一诺的想法').click()
+      await expect(page.getByRole('dialog')).toContainText('同一个源头')
+      await page.keyboard.press('Escape')
+      assert.equal(await page.evaluate(() => localStorage.getItem('jushuo:human-lab:2')), null)
+      await button('进入实验室').click()
+      await expect(page.locator('.sx-node')).toHaveCount(30)
+      await page.reload()
+      await expect(page.locator('.sx-node')).toHaveCount(30)
       await button('传播实验').click()
       await expect(button('模拟实验')).toBeVisible()
       await page.reload()
@@ -69,7 +88,10 @@ try {
       await navigate('?propagation')
       await expect(button('模拟实验')).toBeVisible()
       assert.deepEqual(errors, [])
-      console.log(site, width + 'px 首页、实验切换与刷新、查证样本库、10 组重算、居民入口均通过。')
+      console.log(
+        site,
+        width + 'px 互动教室、结局切换、消息来路、实验切换与刷新、查证样本库、10 组重算、居民入口均通过。',
+      )
       await page.close()
     }
   } finally {

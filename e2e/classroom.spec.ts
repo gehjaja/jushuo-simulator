@@ -1,0 +1,191 @@
+import { expect, test, type Page } from '@playwright/test'
+import { AxeBuilder } from '@axe-core/playwright'
+import { readFile } from 'node:fs/promises'
+
+const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
+const saved = (p: Page) => p.evaluate(() => localStorage.getItem('jushuo:human-lab:2'))
+const choose = async (p: Page, name: string) => {
+  if (name !== '先不回应') await button(p, '查一下课表').click()
+  await button(p, name).click()
+}
+const finish = async (p: Page) => {
+  await button(p, '直接看结局').click()
+  await expect(p.getByRole('group', { name: '对比四种选择' })).toBeVisible()
+}
+test('a playable first decision leads to real endings and a matching laboratory replay', async ({
+  page: p,
+}) => {
+  await p.goto('/?story')
+  await expect(p.getByRole('heading', { level: 1 })).toHaveText('明早的课，真的取消了？')
+  const room = p.getByRole('region', { name: '全班的上课计划' })
+  await expect(room.getByRole('button')).toHaveCount(30)
+  await expect(room).toContainText('不去16')
+  await expect(room).toContainText('还没读11')
+  await expect(p.getByRole('main')).not.toContainText('教务处排课表')
+  await button(p, '查看赵一诺的想法').click()
+  const mind = p.getByRole('dialog')
+  await expect(mind).toContainText('林知夏')
+  await expect(mind).toContainText('张辰')
+  await expect(mind).toContainText('同一个源头')
+  await expect(mind).toContainText('71.9%')
+  await expect(mind).toContainText('另外 29 人里，没有人觉得停课的可能性超过一半')
+  await expect(mind).not.toContainText('教务处排课表')
+  await p.keyboard.press('Escape')
+  await button(p, '查一下课表').click()
+  await expect(p.getByRole('main')).toContainText('教务处排课表仍有明早八点的课')
+  await button(p, '附上课表原件').click()
+  await button(p, '暂停播放').click()
+  const time = p.getByRole('slider', { name: '查看第几轮' })
+  await time.fill('5')
+  await expect(room).toContainText('不去22')
+  await button(p, '查看王浩的想法').click()
+  await expect(mind).toContainText('江悦')
+  await expect(mind).toContainText('还没读')
+  await p.keyboard.press('Escape')
+  await time.fill('6')
+  await button(p, '查看王浩的想法').click()
+  await expect(mind).toContainText('已核对记录')
+  await p.keyboard.press('Escape')
+  await finish(p)
+  await expect(room).toContainText('去上课29')
+  await expect(room).toContainText('不去1')
+  await button(p, '查看王浩的想法').click()
+  await expect(mind).toContainText('在「先不回应」那一局，王浩选择不去上课')
+  await p.keyboard.press('Escape')
+  await button(p, '回看过程').click()
+  await button(p, '暂停播放').click()
+  await time.fill('4')
+  await expect(room.locator('[data-relay=sender]')).toHaveText('赵一诺')
+  await expect(room.locator('[data-relay=recipient]')).toHaveText(['苏晴', '方远', '江悦'])
+  await finish(p)
+  for (const [option, count] of [
+    ['先不回应', 30],
+    ['只给自己看', 29],
+    ['只转述结果', 29],
+    ['附上课表原件', 1],
+  ] as const) {
+    const row = button(p, option + '，' + count + ' 人不去')
+    await row.click()
+    await expect(row).toHaveAttribute('aria-pressed', 'true')
+    await expect(room).toContainText('不去' + count)
+  }
+  expect(await saved(p)).toBe(null)
+  await button(p, '深入对比这局').click()
+  await expect(p.getByRole('region', { name: '行动流向' })).toContainText('29 人改变行动')
+  await p.reload()
+  await expect(p.getByRole('region', { name: '行动流向' })).toContainText('29 人改变行动')
+})
+
+test('the story never moves, rewrites or leaks a saved experiment', async ({ page: p }) => {
+  await p.goto('/?society=morning&seed=55&t=7')
+  const time = p.getByRole('slider', { name: '社会时间' })
+  await expect(time).toHaveValue('7')
+  await expect.poll(() => saved(p)).not.toBeNull()
+  const old = await saved(p)
+  await button(p, '快速体验').click()
+  await p.keyboard.press('ArrowRight')
+  await choose(p, '先不回应')
+  await finish(p)
+  await expect(p.getByRole('heading', { level: 1 })).toContainText('全班')
+  await button(p, '重新选择').click()
+  await choose(p, '只给自己看')
+  await finish(p)
+  await button(p, '重新选择').click()
+  await choose(p, '只转述结果')
+  await finish(p)
+  expect(await saved(p)).toBe(old)
+  await button(p, '进入实验室').click()
+  await expect(time).toHaveValue('7')
+  await expect(p.getByRole('main')).toContainText('种子 55')
+  expect(await saved(p)).toBe(old)
+  await p.goto('/?story&society=morning&resident=4')
+  await expect(p.getByRole('heading', { name: '我是苏晴' })).toBeVisible()
+  await p.goto('/?story')
+  await expect(p.getByRole('heading', { name: '我是苏晴' })).toBeVisible()
+  await expect(button(p, '快速体验')).toHaveCount(0)
+  await expect(p.locator('body')).not.toContainText('教务处排课表')
+})
+test('the opening, choices, replay and people fit on a phone with accessible controls', async ({
+  page: p,
+}) => {
+  test.setTimeout(60000)
+  await p.emulateMedia({ reducedMotion: 'reduce' })
+  await p.goto('/?story')
+  const audit = async () => {
+    const { violations } = await new AxeBuilder({ page: p })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    expect
+      .soft(violations.map((v) => [v.id, v.nodes.slice(0, 2).map((n) => [n.target, n.failureSummary])]))
+      .toEqual([])
+  }
+  for (const width of [320, 375, 540, 768, 900, 1024, 1280]) {
+    await p.setViewportSize({ width, height: 700 })
+    await expect(button(p, '查一下课表')).toBeInViewport({ ratio: 1 })
+    await expect(button(p, '先不回应')).toBeInViewport({ ratio: 1 })
+    expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  }
+  await p.setViewportSize({ width: 375, height: 760 })
+  await audit()
+  await button(p, '查一下课表').click()
+  await audit()
+  await expect(button(p, '只给自己看')).toBeInViewport({ ratio: 1 })
+  await button(p, '只转述结果').click()
+  await button(p, '暂停播放').click()
+  await audit()
+  await button(p, '继续播放').click()
+  await expect(p.getByRole('group', { name: '对比四种选择' })).toBeVisible({ timeout: 18000 })
+  await audit()
+  await button(p, '查看夏桐的想法').click()
+  await expect(p.getByRole('dialog')).toContainText('口头转述')
+  await audit()
+  expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+})
+test('the full laboratory spells out the action and distinguishes trust from the selected student’s messages', async ({
+  page: p,
+}) => {
+  await p.goto('/?society=morning&seed=42&t=5')
+  const counts = p.getByRole('region', { name: '社会指标' })
+  await expect(counts).toContainText('不去上课18 / 30')
+  await expect(counts).toContainText('其中存疑18 / 18')
+  const map = p.getByRole('region', { name: '居民关系图' })
+  const links = map.locator('path[marker-end]')
+  await expect(links).toHaveCount(0)
+  await expect(map).toContainText('王浩选择不去上课')
+  await button(p, '信任').click()
+  await expect(map).toContainText('王浩最信任程野')
+  await button(p, '传播').click()
+  await expect(links).toHaveCount(2)
+  await expect(map).toContainText('王浩收发 2 条')
+  await button(p, '看全部').click()
+  expect(await links.count()).toBeGreaterThan(10)
+  await button(p, '选择居民 王浩').click()
+  await expect(links).toHaveCount(2)
+  await button(p, '追溯最近一条').click()
+  await expect(p.getByRole('heading', { name: '消息链' })).toBeVisible()
+  await expect(p.locator('.sx-chain')).toContainText('刘扬')
+  await button(p, '社会现场').click()
+  await button(p, '回到起点').click()
+  await expect(map).toContainText('王浩还没读到消息')
+  await expect(counts).not.toContainText('/ 0')
+})
+test('the offline classroom uses embedded art and reaches the selected pair with network disabled', async ({
+  page: p,
+}) => {
+  const requests: string[] = []
+  p.on('request', (r) => {
+    if (/^https?:/.test(r.url())) requests.push(r.url())
+  })
+  await p.context().setOffline(true)
+  await p.setContent(await readFile('dist/society.html', 'utf8'))
+  await button(p, '快速体验').click()
+  await expect(p.locator('.qs-wall')).toHaveCSS('background-image', /data:image\/svg\+xml/)
+  await expect
+    .poll(() => p.locator('.sx-brand img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0)
+  await choose(p, '只转述结果')
+  await finish(p)
+  await button(p, '深入对比这局').click()
+  await expect(p.getByRole('region', { name: '行动流向' })).toContainText('28 人改变行动')
+  expect(requests).toEqual([])
+})

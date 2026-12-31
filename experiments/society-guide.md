@@ -1,6 +1,6 @@
 # 《据说》微型人类社会实验室 V2.1
 
-[在线打开](https://gehjaja.github.io/jushuo-simulator/) · [直接开始一人查证](https://gehjaja.github.io/jushuo-simulator/?society=morning&inquiry=example) · [下载离线网页包](https://github.com/gehjaja/jushuo-simulator/archive/refs/heads/gh-pages.zip)
+[快速体验](https://gehjaja.github.io/jushuo-simulator/) · [完整实验室](https://gehjaja.github.io/jushuo-simulator/?society) · [直接开始一人查证](https://gehjaja.github.io/jushuo-simulator/?society=morning&inquiry=example) · [下载离线网页包](https://github.com/gehjaja/jushuo-simulator/archive/refs/heads/gh-pages.zip)
 
 [一人查证指南](inquiry-guide.md) · [查证样本](../benchmarks/inquiry/README.md) · [V2.0 历史离线包](https://github.com/gehjaja/jushuo-simulator/archive/refs/tags/society-v2.0.0.zip) · [制度对照报告](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/report.md) · [逐种子数据](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/pairs.csv) · [早八四世界回放](https://github.com/gehjaja/jushuo-simulator/blob/society-v2.0.0/results/society/morning-script/comparison.json)
 
@@ -8,7 +8,19 @@
 
 V2.1 新增「一人查证」。从「剧本库 → 一人查证示例」开始，比较同一个人沉默、只看回执、口述和带签转发的四种选择。选中「行动流向」中的一条连线，查看改变决定的居民，再用「拆解这一步」核对他依据的消息和对同伴的估计。「已完成实验」内置八份样本，「换种子复核」支持自定义议题。居民模式的「私下查证」也可以指定回执的转述方式，默认原样转发保留签名，兼容旧版选择。
 
-## 先看一名居民如何改变主意
+## 先在教室里试一次
+
+打开公开首页或在实验室点「快速体验」。用本地开发服务器时可直接访问 `/?story`。模拟从第 2 轮结束时开始。帮赵一诺选「先不回应」，或查一次课表，再选她可以分享什么。你控制这一次交流，之后转不转、去不去由每个人自行判断。
+
+黑板上的数字对应座位标记。绿色勾表示打算上课，橙色横线表示打算缺席，灰色省略号表示还没读消息。回放每轮选一条实际消息示意，优先展示课表的新去向。箭头表示送达，下一轮才会阅读。点头像会暂停播放，可以核对同学自己的判断、对别人的猜测和实际传播路径。
+
+试试在第 5 轮暂停「附上课表原件」，看看王浩刚收到什么，再拖到第 6 轮看他如何选择。到了结局，点「只转述结果」可以换一种做法。点「深入对比这局」会把当前做法与附上原件一起带到一人查证。如果当前已经选了附上原件，则与先不回应对照。
+
+这是特选的演示种子 1115，采用局部首发，关闭全体自主查证，只给赵一诺安排一次操作。快速体验不会改写正在做的实验，刷新会重开示例。选择「进入实验室」继续之前的进度。居民模式会优先恢复本人视角，结束扮演后可再打开快速体验。
+
+## 在完整实验室看一名居民如何改变主意
+
+「社会现场」把每个剧本的具体行动直接写在人数上方。「其中存疑」只统计作出该选择且相信程度低于一半的人。关系图切到「传播」先显示所选居民当轮收发的消息，点「看全部」展开，点「追溯最近一条」查看原文和来路。「信任」图的箭头从选中居民指向联系人。
 
 打开 `dist/society.html`，或在原有传播实验中选择「社会实验室」。首次进入展示 30 人校园、种子 42 的第 5 步。点击剧本名可以重新从第 0 步开局。对照回放可从右上角的「实验存档」导入。
 

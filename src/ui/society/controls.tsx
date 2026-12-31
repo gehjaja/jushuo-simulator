@@ -6,6 +6,7 @@ import {
   FileBox,
   FlaskConical,
   Forward,
+  Gamepad2,
   GitCompareArrows,
   Layers,
   Map,
@@ -115,12 +116,14 @@ export function Header({
   exit,
   help,
   files,
+  story,
 }: {
   tab: Tab
   change: (t: Tab) => void
   exit: () => void
   help: () => void
   files: () => void
+  story: () => void
 }) {
   return (
     <header className="sx-header">
@@ -140,6 +143,9 @@ export function Header({
           ))}
         </nav>
         <div className="sx-actions">
+          <Action label="快速体验" icon={Gamepad2} onClick={story} compact other="sx-story-link">
+            快速体验
+          </Action>
           <Icon icon={CircleHelp} label="实验说明" onClick={help} />
           <Icon icon={FileBox} label="实验存档" onClick={files} />
           <span className="sx-sep" />

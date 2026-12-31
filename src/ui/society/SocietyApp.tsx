@@ -49,7 +49,8 @@ import {
   type Session,
   type Visit,
 } from './session.ts'
-import { setSocietyRoute } from './route.ts'
+import { setSocietyRoute, storyRoute } from './route.ts'
+import { ClassroomStory } from './ClassroomStory.tsx'
 import { ChooseRole, Gallery, Intervention } from './Forms.tsx'
 import { Guide, Library, Metrics } from './Info.tsx'
 import { Brief, PersonInfo, Profile, Results } from './Scene.tsx'
@@ -74,6 +75,7 @@ type Overlay = keyof typeof titles
 const observer = { role: 'observer' } as const
 export function SocietyApp({ exit }: { exit: () => void }) {
   const [initial] = useState(openSession)
+  const [story, showStory] = useState(() => initial.role.role !== 'resident' && storyRoute())
   const [s, set] = useState(initial.s)
   const [mode, setMode] = useState<Mode>(initial.role)
   const [playing, play] = useState(false)
@@ -99,11 +101,11 @@ export function SocietyApp({ exit }: { exit: () => void }) {
   useEffect(() => {
     const old = document.title
     document.title = '据说 · 微型人类社会实验室 V2.1'
-    setSocietyRoute(true)
+    setSocietyRoute(true, story)
     return () => {
       document.title = old
     }
-  }, [])
+  }, [story])
   const activeComparison = tab === 'compare' ? (comparison ?? undefined) : undefined
   const activeInquiry = tab === 'inquiry' ? inquiry : undefined
   const blocked = initial.storageBlocked
@@ -127,14 +129,14 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     }
   }
   useEffect(() => {
-    if (paused) return
+    if (paused || story) return
     try {
       storeSession(s, mode, visit, activeComparison, false, activeInquiry)
     } catch {
       warn(storageFailure)
       pauseSaving(true)
     }
-  }, [s, mode, visit, paused, activeComparison, activeInquiry])
+  }, [s, mode, visit, paused, activeComparison, activeInquiry, story])
   function preserved() {
     if (activeInquiry) return archive(s, { inquiry: activeInquiry })
     if (activeComparison) return archive(s, { comparison: saveComparison({ ...activeComparison, topic }) })
@@ -157,6 +159,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     return () => clearTimeout(timer)
   }, [toast])
   useEffect(() => {
+    if (story) return
     const key = (e: KeyboardEvent) => {
       if (
         mode.role === 'resident' ||
@@ -185,7 +188,7 @@ export function SocietyApp({ exit }: { exit: () => void }) {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [tab, mode, panel, done, config.duration])
+  }, [tab, mode, panel, done, config.duration, story])
   function open(p: Overlay) {
     play(false)
     display(p)
@@ -416,10 +419,32 @@ export function SocietyApp({ exit }: { exit: () => void }) {
         leave={() => enter(observer)}
       />
     )
+  function toggleStory(visible: boolean) {
+    play(false)
+    showStory(visible)
+    window.scrollTo(0, 0)
+  }
+  if (story)
+    return (
+      <ClassroomStory
+        leave={() => toggleStory(false)}
+        explore={(start, view) => {
+          toggleStory(false)
+          openInquiryRun(start, view)
+        }}
+      />
+    )
   const detail = () => open('person')
   return (
     <div className="sx-lab">
-      <Header tab={tab} change={browse} exit={exit} help={() => open('help')} files={() => open('archive')} />
+      <Header
+        tab={tab}
+        change={browse}
+        exit={exit}
+        help={() => open('help')}
+        files={() => open('archive')}
+        story={() => toggleStory(true)}
+      />
       <main className="sx-wrap">
         {error && (
           <div className="sx-line sx-error" role="alert">
@@ -571,7 +596,14 @@ export function SocietyApp({ exit }: { exit: () => void }) {
               />
               {tab === 'map' && (
                 <div className="sx-primary">
-                  <MapBoard w={w} topic={topic} focus={person} pick={pick} detail={detail} />
+                  <MapBoard
+                    w={w}
+                    topic={topic}
+                    focus={person}
+                    pick={pick}
+                    detail={detail}
+                    inspect={inspect}
+                  />
                   <Profile
                     w={w}
                     topic={topic}

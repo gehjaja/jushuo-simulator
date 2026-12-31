@@ -2,17 +2,23 @@
 
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**[打开社会实验室](https://gehjaja.github.io/jushuo-simulator/)** · [直接体验一人查证](https://gehjaja.github.io/jushuo-simulator/?society=morning&inquiry=example) · [扮演一名居民](https://gehjaja.github.io/jushuo-simulator/?society=morning&resident=4) · [进入传播实验](https://gehjaja.github.io/jushuo-simulator/?propagation)
+**[先玩一局「明早的课，真的取消了？」](https://gehjaja.github.io/jushuo-simulator/)** · [进入完整实验室](https://gehjaja.github.io/jushuo-simulator/?society) · [一人查证](https://gehjaja.github.io/jushuo-simulator/?society=morning&inquiry=example) · [扮演一名居民](https://gehjaja.github.io/jushuo-simulator/?society=morning&resident=4) · [进入传播实验](https://gehjaja.github.io/jushuo-simulator/?propagation)
+
+班级群里有人说早八取消了。你会让赵一诺查一下课表，还是先不回应？选一次，看看全班 30 人的上课计划怎么变。**点头像**能看这个人怎么想、消息从谁那里来。到了结局，**点另一种做法**就能看同一班人会怎么选。
+
+[![快速体验，帮赵一诺决定下一步，右边的座位图显示每个人的上课计划](experiments/classroom-preview.png)](https://gehjaja.github.io/jushuo-simulator/)
+
+这局选用种子 1115，只有赵一诺能主动查证。结局由模型计算，换一组人或规则可能得到不同结果。选择「深入对比这局」可以打开同一局的完整回放。
 
 用同一组虚拟居民对照传播机制。规则编辑器、命令行、网页批量实验和回放共用 TypeScript 内核。默认全程本地运行，不需要账号、数据库或模型服务。
 
 [一人查证与复现指南](experiments/inquiry-guide.md) · [全部查证样本](benchmarks/inquiry/README.md) · [社会实验室总指南](experiments/society-guide.md) · [渡轮自定义复核方案](experiments/inquiry-ferry.json)
 
-**在线体验**　打开上方链接即可运行。进度保存在当前浏览器里。分享示例链接会让对方从示例开始，要保留自己的选择和进度，请在「实验存档」中导出回放。
+**在线体验**　快速体验独立运行，刷新后从头开始。右上角「进入实验室」回到本机的实验进度。若正在扮演居民，将优先恢复该居民的视角。要保留自己的实验进度，请在「实验存档」中导出回放。
 
 **离线使用**　下载 [V2.1 离线网页包](https://github.com/gehjaja/jushuo-simulator/archive/refs/heads/gh-pages.zip)，解压后用浏览器打开 `society.html` 或 `jushuo.html`。这两个文件均可单独复制使用。包含源码和实验报告的完整包里，对应的入口位于 `dist/` 目录。
 
-**从源码启动**　使用 Node.js 22.18 或更高版本，执行 `npm ci` 和 `npm run dev`，在开发服务器地址后加上 `/?society=morning&inquiry=example`。执行 `npm run build` 可自行生成单文件离线版。
+**从源码启动**　使用 Node.js 22.18 或更高版本，执行 `npm ci` 和 `npm run dev`，在开发服务器地址后加上 `/?story` 进入快速体验，或加上 `/?society=morning&inquiry=example` 打开一人查证。执行 `npm run build` 可自行生成单文件离线版。
 
 ## 一人查证，谁会改变行动？
 
@@ -328,7 +334,7 @@ npm run test:e2e
 
 ## 发布和验证 GitHub Pages
 
-公开站点使用 `gh-pages` 分支的根目录。源码位于 `main`。执行 `npm ci` 和 `npm run build:pages` 生成 `dist/pages/`，再运行 `npm run verify:pages`。这个检查在本机模拟项目子路径，覆盖桌面和手机宽度、两个实验室之间的切换、刷新、样本库、批量重算与居民入口。
+公开站点使用 `gh-pages` 分支的根目录。源码位于 `main`。执行 `npm ci` 和 `npm run build:pages` 生成 `dist/pages/`，再运行 `npm run verify:pages`。这个检查在本机模拟项目子路径，覆盖桌面和手机宽度、互动教室、消息来路、结局切换、两个实验室之间的切换、刷新、样本库、批量重算与居民入口。
 
 更新站点时，将 `dist/pages/` 中的文件（含 `.nojekyll`）提交到 `gh-pages` 分支根目录。只更新 `main` 不会更换线上版本。GitHub Pages 部署成功后，运行 `npm run verify:pages -- --live` 可用新的浏览器会话检查公开网址。浏览器检查需要 Chromium。
 
